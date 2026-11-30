@@ -1,36 +1,94 @@
 {% extends "base.html" %}
-{% block title %}Pengumpulan Tugas Mandiri — Mentora-LMS{% endblock %}
+{% block title %}{{ tugas.judul }} — Tugas Mandiri Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-2">
     <div class="col-lg-8">
-        <section class="mentora-workbench" aria-labelledby="tugasHeading">
-            <div class="mentora-workbench-header">
+        <section class="mentora-workbench mb-4" aria-labelledby="tugasHeading">
+            <div class="mentora-workbench-header flex-wrap gap-2">
                 <div>
-                    <h1 id="tugasHeading" class="h4 fw-bold mb-1">{{ tugas.judul|default:"Tugas Mandiri & Analisis Studi Kasus" }}</h1>
-                    <p class="mentora-workbench-subtitle mb-0">Tenggat pengumpulan: <span class="font-tabular">{{ tugas.tenggat|date:"d M Y, H:i"|default:"Sesuai jadwal modul" }}</span></p>
+                    <h1 id="tugasHeading" class="h4 fw-bold mb-1">{{ tugas.judul }}</h1>
+                    <p class="mentora-workbench-subtitle mb-0 font-tabular">
+                        Tenggat: {{ tugas.tenggat|date:"d M Y, H:i" }} WIB
+                    </p>
                 </div>
-                <span class="badge-21st badge-21st-primary">Diperiksa Guru</span>
+                {% if lewat_tenggat %}
+                    <span class="badge-21st badge-21st-warning">Melewati Tenggat (Tetap Diterima)</span>
+                {% else %}
+                    <span class="badge-21st badge-21st-emerald">Dalam Masa Pengumpulan</span>
+                {% endif %}
             </div>
 
             <div class="mentora-workbench-body">
-                <p class="text-secondary small mb-4">
-                    {{ tugas.deskripsi|default:"Unggah berkas jawaban tugas mandirimu dalam format PDF. Guru pengampu akan memberikan skor beserta catatan umpan balik tertulis." }}
-                </p>
+                <div class="mentora-panel-subtle mb-4">
+                    <div class="small fw-bold text-dark mb-1">Instruksi Pengerjaan:</div>
+                    <p class="small text-secondary mb-0">{{ tugas.deskripsi }}</p>
+                </div>
 
-                <form method="post" enctype="multipart/form-data">
+                {% if pesan_galat %}
+                    <div class="mentora-alert-danger mb-3" role="alert">{{ pesan_galat }}</div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
-                    <div class="mb-4">
-                        <label for="id_file_tugas" class="form-label small fw-bold text-dark mb-1">Pilih Berkas Jawaban (PDF)</label>
-                        <input type="file" name="file" id="id_file_tugas" class="form-control mentora-form-control" accept=".pdf" required>
-                        <div class="form-text small text-secondary">Pastikan berkas PDF terbaca jelas sebelum dikirim ke antrean penilaian guru.</div>
+                    <div class="mb-3">
+                        <label for="{{ form.file.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
+                            {{ form.file.label }}
+                        </label>
+                        {{ form.file }}
+                        {% if form.file.errors %}
+                            <div class="mentora-field-error" role="alert">{% for err in form.file.errors %}<span>{{ err }}</span>{% endfor %}</div>
+                        {% endif %}
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                        <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
-                        <button type="submit" class="btn btn-mentora-primary">Unggah &amp; Kirim Tugas</button>
+                        <a href="{% url 'detail_mapel' tugas.modul.mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
+                        <button type="submit" class="btn btn-mentora-primary">Unggah Tugas</button>
                     </div>
                 </form>
+            </div>
+        </section>
+
+        <section class="mentora-workbench" aria-label="Riwayat Pengumpulan Tugas">
+            <div class="mentora-workbench-header">
+                <h2 class="mentora-workbench-title mb-0">Status &amp; Riwayat Pengumpulan</h2>
+            </div>
+            <div class="mentora-workbench-body">
+                {% if riwayat_kiriman %}
+                    <div class="d-flex flex-column gap-2">
+                        {% for pt in riwayat_kiriman %}
+                            <div class="mentora-panel-subtle">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                    <span class="small fw-bold font-tabular text-dark">Dikumpulkan: {{ pt.dikumpulkan_pada|date:"d M Y, H:i" }}</span>
+                                    <div class="d-flex gap-1">
+                                        {% if pt.terlambat %}
+                                            <span class="badge-21st badge-21st-warning">Terlambat</span>
+                                        {% else %}
+                                            <span class="badge-21st badge-21st-emerald">Tepat Waktu</span>
+                                        {% endif %}
+                                        {% if pt.nilai != None %}
+                                            <span class="badge-21st badge-21st-primary font-tabular">Nilai: {{ pt.nilai }} / 100</span>
+                                        {% else %}
+                                            <span class="badge-21st">Menunggu Penilaian Guru</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="small">
+                                    <a href="{{ MEDIA_URL }}{{ pt.file }}" target="_blank" rel="noopener" class="fw-semibold text-primary">Lihat Berkas Terunggah</a>
+                                </div>
+                                {% if pt.catatan %}
+                                    <div class="small text-secondary mt-1">
+                                        <strong>Catatan Guru ({{ pt.dinilai_oleh.nama|default:"Pengampu" }}):</strong> {{ pt.catatan }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="mentora-empty-state py-3">
+                        <p class="small text-secondary mb-0">Belum ada berkas tugas yang diunggah untuk penugasan ini.</p>
+                    </div>
+                {% endif %}
             </div>
         </section>
     </div>

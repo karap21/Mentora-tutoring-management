@@ -6,40 +6,76 @@
     <section class="mentora-workspace-header" aria-labelledby="mapelSayaHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1 id="mapelSayaHeading" class="h3 fw-bold mb-1">Mata Pelajaran Aktif Saya</h1>
-                <p class="text-secondary small mb-0">Pilih mata pelajaran dari paket aktifmu untuk membuka Modul Dasar maupun Modul Lanjutan.</p>
+                <h1 id="mapelSayaHeading" class="h3 fw-bold mb-1">Mata Pelajaran Saya</h1>
+                <p class="text-secondary small mb-0">Daftar mata pelajaran dari gabungan seluruh langganan aktif kamu saat ini.</p>
             </div>
-            <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Dasbor Siswa</a>
+            <div class="d-flex gap-2">
+                <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline">+ Tambah Paket</a>
+                <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Dasbor</a>
+            </div>
         </div>
     </section>
 
-    <div class="row g-4">
-        {% for m in daftar_mapel %}
+    <div class="row g-3 mb-4">
+        {% for item in ringkasan_aktif %}
             <div class="col-md-6 col-lg-4">
                 <article class="mentora-panel-card">
                     <div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">{{ m.kode }}</span>
-                            <span class="badge-21st badge-21st-emerald">Terbuka</span>
+                            <span class="mentora-mapel-code">{{ item.mapel.kode }}</span>
+                            <span class="badge-21st badge-21st-emerald">Langganan Aktif</span>
                         </div>
-                        <h2 class="h5 fw-bold text-dark mb-1">{{ m.nama }}</h2>
-                        <p class="small text-secondary mb-0">Mencakup Modul Dasar (Fondasi) dan Modul Lanjutan (Penalaran HOTS).</p>
+                        <h2 class="h5 fw-bold text-dark mb-2">{{ item.mapel.nama }}</h2>
+                        <div class="d-flex justify-content-between small text-secondary mb-1 font-tabular">
+                            <span>Materi selesai</span>
+                            <strong>{{ item.selesai }} / {{ item.total }} ({{ item.persen }}%)</strong>
+                        </div>
+                        <div class="mentora-progress-bar-track mb-2">
+                            <div class="mentora-progress-bar-fill" style="width: {{ item.persen }}%;"></div>
+                        </div>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small">
-                        <span class="text-secondary">Kurikulum Merdeka</span>
-                        <a href="{% url 'dasbor_siswa' %}" class="fw-bold text-primary text-decoration-none">Buka Modul &rarr;</a>
-                    </div>
+                    <a href="{% url 'detail_mapel' item.mapel.kode %}" class="btn btn-mentora-primary w-100">
+                        Buka Modul &amp; Materi &rarr;
+                    </a>
                 </article>
             </div>
         {% empty %}
             <div class="col-12">
                 <div class="mentora-empty-state">
                     <h2 class="h6 fw-bold text-dark mb-1">Belum ada mata pelajaran aktif</h2>
-                    <p class="small text-secondary mb-3">Aktifkan paket belajar satuan atau bundel untuk mengakses modul mata pelajaran.</p>
-                    <a href="{% url 'beranda' %}#kalkulator-langganan" class="btn btn-mentora-primary">Pilih Paket Belajar</a>
+                    <p class="small text-secondary mb-3">Aktifkan paket belajar satuan atau bundel untuk membuka akses materi, kuis latihan, dan tugas.</p>
+                    <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-primary">Pilih Paket Belajar</a>
                 </div>
             </div>
         {% endfor %}
     </div>
+
+    {% if daftar_belum_langganan %}
+        <section class="mentora-workbench">
+            <div class="mentora-workbench-header">
+                <div>
+                    <h2 class="mentora-workbench-title">Mata Pelajaran Lainnya</h2>
+                    <p class="mentora-workbench-subtitle mb-0">Berlangganan untuk membuka akses modul mata pelajaran di bawah ini</p>
+                </div>
+            </div>
+            <div class="mentora-workbench-body">
+                <div class="row g-2">
+                    {% for m in daftar_belum_langganan %}
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="mentora-panel-subtle d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <span class="font-mono-code small fw-bold text-primary">{{ m.kode }}</span>
+                                    <div class="fw-semibold small text-dark">{{ m.nama }}</div>
+                                </div>
+                                <a href="{% url 'keranjang' %}?paket=MAP-{{ m.kode }}&amp;durasi=12" class="btn btn-mentora-outline py-1 px-2 small">
+                                    Langganan
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
 </div>
 {% endblock %}

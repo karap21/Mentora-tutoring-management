@@ -3,38 +3,45 @@
 
 {% block content %}
 <div class="py-2">
-    <!-- Header Ruang Belajar Siswa -->
     <section class="mentora-workspace-header" aria-labelledby="siswaHeaderTitle">
         <div class="row align-items-center gy-3">
             <div class="col-lg-8">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge-21st badge-21st-primary">Ruang Belajar Siswa</span>
+                    <span class="badge-21st badge-21st-primary">Dasbor Siswa</span>
                     {% if user.profil_siswa %}
                         <span class="badge-21st">Kelas {{ user.profil_siswa.kelas }} SMA</span>
-                        <span class="badge-21st">Email Orang Tua: {{ user.profil_siswa.email_orang_tua }}</span>
+                        <span class="badge-21st">Ortu: {{ user.profil_siswa.email_orang_tua }}</span>
                     {% endif %}
                 </div>
                 <h1 id="siswaHeaderTitle" class="h3 fw-bold mb-1">Selamat belajar, {{ user.nama }}</h1>
                 <p class="text-secondary small mb-0">
-                    Pantau rekomendasi mata pelajaran prioritasmu, akses modul pembelajaran adaptif, dan periksa pembaruan nilai dari guru pengampu.
+                    Pantau rekomendasi mata pelajaran prioritasmu, progres penyelesaian materi, status langganan, dan notifikasi penilaian terbaru.
                 </p>
             </div>
             <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
-                <a href="#jalur-adaptif" class="btn btn-mentora-primary">Lanjutkan Modul</a>
-                <a href="{% url 'keranjang' %}" class="btn btn-mentora-outline">Tambah Paket</a>
+                <a href="{% url 'mapel_saya' %}" class="btn btn-mentora-primary">Mulai Belajar</a>
+                <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline">Katalog Paket</a>
             </div>
         </div>
     </section>
 
-    <!-- Baris Utama: Rekomendasi Mapel Prioritas & Paket Langganan Aktif -->
-    <div class="row g-4 mb-4" id="jalur-adaptif">
-        <!-- Kolom Kiri: Rekomendasi Mapel Prioritas & Jalur Adaptif -->
+    {% if kode_diag_berikutnya %}
+        <div class="mentora-alert-info mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <strong>Pemetaan Diagnostik Belum Lengkap:</strong> Selesaikan sisa tes diagnostik agar prediksi rekomendasi makin akurat.
+            </div>
+            <a href="{% url 'tes_diagnostik' kode_diag_berikutnya %}" class="btn btn-mentora-primary py-1 px-3 small">Lanjutkan Tes Diagnostik</a>
+        </div>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <!-- Kartu Rekomendasi Mapel Prioritas -->
         <div class="col-lg-7">
             <section class="mentora-workbench h-100" aria-labelledby="rekomendasiHeading">
                 <div class="mentora-workbench-header">
                     <div>
                         <h2 id="rekomendasiHeading" class="mentora-workbench-title">Rekomendasi Mapel Prioritas</h2>
-                        <p class="mentora-workbench-subtitle">Urutan fokus belajar berdasarkan kuesioner minat &amp; hasil tes diagnostik</p>
+                        <p class="mentora-workbench-subtitle mb-0">Dihitung dari kuesioner minat &amp; hasil 7 tes diagnostik</p>
                     </div>
                     {% if rekomendasi %}
                         <span class="badge-21st badge-21st-primary font-mono-code">{{ rekomendasi.mapel.kode }}</span>
@@ -43,106 +50,86 @@
                     {% endif %}
                 </div>
 
-                <div class="mentora-workbench-body">
+                <div class="mentora-workbench-body d-flex flex-column justify-content-between">
                     {% if rekomendasi %}
-                        <div class="mentora-rec-box mb-3">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                                <span class="small fw-bold text-primary">Mata Pelajaran Utama Saat Ini</span>
-                                <span class="badge-21st badge-21st-emerald">
-                                    {% if rekomendasi.sumber == 'kuesioner' %}
-                                        Sumber: Kuesioner Minat Awal
-                                    {% elif rekomendasi.sumber == 'pretest' or rekomendasi.sumber == 'diagnostik' %}
-                                        Sumber: Evaluasi Tes Diagnostik
-                                    {% else %}
-                                        Sumber: {{ rekomendasi.sumber|title }}
-                                    {% endif %}
-                                </span>
+                        <div>
+                            <div class="mentora-rec-box mb-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                    <span class="small fw-bold text-primary">Fokus Utama yang Disarankan</span>
+                                    <span class="badge-21st badge-21st-emerald">Sumber: {{ rekomendasi.get_sumber_display }}</span>
+                                </div>
+                                <h3 class="h5 fw-bold text-dark mb-1">
+                                    {{ rekomendasi.mapel.nama }} (<span class="font-mono-code">{{ rekomendasi.mapel.kode }}</span>)
+                                </h3>
+                                <p class="small text-secondary mb-3">{{ alasan_rekomendasi }}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'detail_mapel' rekomendasi.mapel.kode %}" class="btn btn-mentora-primary">
+                                        Buka Modul Dasar {{ rekomendasi.mapel.nama }} &rarr;
+                                    </a>
+                                    <a href="{% url 'kuesioner_minat' %}?ulang=1" class="btn btn-mentora-outline">
+                                        Ubah Minat / Tujuan
+                                    </a>
+                                </div>
                             </div>
-                            <h3 class="h5 fw-bold text-dark mb-1">
-                                {{ rekomendasi.mapel.nama }} (<span class="font-mono-code">{{ rekomendasi.mapel.kode }}</span>)
-                            </h3>
-                            <p class="small text-secondary mb-0">
-                                Disarankan menyelesaikan modul pada mata pelajaran ini terlebih dahulu untuk mencapai target belajarmu secara optimal.
-                            </p>
-                        </div>
 
-                        <div class="mentora-module-track">
-                            <details class="mentora-module-node mentora-module-interactive is-unlocked">
-                                <summary class="mentora-module-summary">
-                                    <div>
-                                        <div class="fw-bold small text-dark">Modul 1 &middot; Tingkat Dasar ({{ rekomendasi.mapel.nama }})</div>
-                                        <div class="mentora-module-desc">Materi bacaan konsep inti, rangkuman PDF, dan kuis latihan dasar (ambang lulus &ge; 75) &middot; <span class="text-primary fw-semibold">Klik untuk rincian</span></div>
-                                    </div>
-                                    <span class="mentora-status-badge unlocked">Terbuka</span>
-                                </summary>
-                                <div class="mentora-module-body small">
-                                    <div class="fw-bold text-dark mb-2">Urutan Materi &amp; Evaluasi Modul Dasar:</div>
-                                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
-                                        <li class="d-flex justify-content-between align-items-center gap-2">
-                                            <span>1.1 Materi Bacaan Konsep Inti {{ rekomendasi.mapel.nama }}</span>
-                                            <span class="badge-21st badge-21st-emerald">Siap Dipelajari</span>
-                                        </li>
-                                        <li class="d-flex justify-content-between align-items-center gap-2">
-                                            <span>1.2 Modul Ringkasan Rumus &amp; Contoh Soal (PDF)</span>
-                                            <span class="badge-21st">Unduhan PDF</span>
-                                        </li>
-                                        <li class="d-flex justify-content-between align-items-center gap-2">
-                                            <span>1.3 Kuis Evaluasi Dasar &amp; Tugas Esai Guru</span>
-                                            <span class="badge-21st badge-21st-primary font-tabular">Syarat Lulus &ge; 75</span>
-                                        </li>
-                                    </ul>
+                            <h3 class="h6 fw-bold text-dark mb-2">Progres Belajar per Mata Pelajaran Aktif</h3>
+                            {% if progres_per_mapel %}
+                                <div class="d-flex flex-column gap-2">
+                                    {% for item in progres_per_mapel %}
+                                        <div class="mentora-panel-subtle">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <a href="{% url 'detail_mapel' item.mapel.kode %}" class="fw-bold text-dark text-decoration-none">
+                                                    <span class="font-mono-code text-primary me-1">{{ item.mapel.kode }}</span> {{ item.mapel.nama }}
+                                                </a>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    {% if item.lanjutan_terbuka %}
+                                                        <span class="badge-21st badge-21st-emerald">Lanjutan Terbuka</span>
+                                                    {% else %}
+                                                        <span class="badge-21st">Modul Dasar</span>
+                                                    {% endif %}
+                                                    <span class="small fw-bold font-tabular">{{ item.persen }}% ({{ item.selesai }}/{{ item.total }})</span>
+                                                </div>
+                                            </div>
+                                            <div class="mentora-progress-bar-track">
+                                                <div class="mentora-progress-bar-fill" style="width: {{ item.persen }}%;"></div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
                                 </div>
-                            </details>
-
-                            <details class="mentora-module-node mentora-module-interactive is-locked">
-                                <summary class="mentora-module-summary">
-                                    <div>
-                                        <div class="fw-bold small text-dark">Modul 2 &middot; Tingkat Lanjutan ({{ rekomendasi.mapel.nama }})</div>
-                                        <div class="mentora-module-desc">Terbuka otomatis bila skor Pretest &ge; 85 atau lulus Kuis Dasar &ge; 75 &middot; <span class="text-primary fw-semibold">Klik untuk rincian</span></div>
-                                    </div>
-                                    <span class="mentora-status-badge locked">Adaptif</span>
-                                </summary>
-                                <div class="mentora-module-body small">
-                                    <div class="fw-bold text-dark mb-1">Aturan Pembukaan Modul Lanjutan:</div>
-                                    <p class="text-secondary mb-2">
-                                        Modul ini berisi latihan soal penalaran tingkat lanjut (setara UTBK-SNBT &amp; Olimpiade) dan terbuka otomatis begitu kamu memenuhi salah satu syarat berikut:
-                                    </p>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <span class="badge-21st font-tabular">Jalur Cepat: Skor Pretest &ge; 85</span>
-                                        <span class="badge-21st font-tabular">Jalur Bertahap: Kuis Dasar &ge; 75</span>
-                                    </div>
+                            {% else %}
+                                <div class="mentora-empty-state py-3">
+                                    <p class="small text-secondary mb-2">Kamu belum memiliki mata pelajaran dalam langganan aktif.</p>
+                                    <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline py-1 px-3 small">Pilih Paket Belajar</a>
                                 </div>
-                            </details>
+                            {% endif %}
                         </div>
                     {% else %}
                         <div class="mentora-empty-state">
-                            <h3 class="h6 fw-bold text-dark mb-1">Belum ada rekomendasi mata pelajaran</h3>
+                            <h3 class="h6 fw-bold text-dark mb-1">Kuesioner minat belum dilengkapi</h3>
                             <p class="small text-secondary mb-3">
-                                Ikuti simulasi pemetaan awal atau pilih paket belajar pertamamu agar sistem dapat menyusun urutan modul prioritas.
+                                Isi kuesioner minat dan kerjakan tes diagnostik untuk menerima rekomendasi mata pelajaran prioritas.
                             </p>
-                            <a href="{% url 'beranda' %}#simulasi-adaptif" class="btn btn-mentora-primary">
-                                Coba Pemetaan Awal
-                            </a>
+                            <a href="{% url 'kuesioner_minat' %}" class="btn btn-mentora-primary">Isi Kuesioner Sekarang</a>
                         </div>
                     {% endif %}
                 </div>
             </section>
         </div>
 
-        <!-- Kolom Kanan: Langganan Aktif Saya -->
-        <div class="col-lg-5" id="langganan-aktif">
+        <!-- Status Langganan Aktif & Pintasan Evaluasi -->
+        <div class="col-lg-5">
             <section class="mentora-workbench h-100" aria-labelledby="langgananHeading">
                 <div class="mentora-workbench-header">
                     <div>
-                        <h2 id="langgananHeading" class="mentora-workbench-title">Langganan Aktif Saya</h2>
-                        <p class="mentora-workbench-subtitle">Status masa aktif paket &amp; akses materi pembelajaran</p>
+                        <h2 id="langgananHeading" class="mentora-workbench-title">Status Langganan Aktif</h2>
+                        <p class="mentora-workbench-subtitle mb-0">Masa berlaku akses materi dan modul belajar</p>
                     </div>
-                    <span class="badge-21st badge-21st-emerald font-tabular">{{ langganan_list|length }} Paket</span>
+                    <span class="badge-21st badge-21st-emerald font-tabular">{{ langganan_list|length }} Aktif</span>
                 </div>
 
-                <div class="mentora-workbench-body d-flex flex-column justify-content-between">
+                <div class="mentora-workbench-body d-flex flex-column justify-content-between gap-3">
                     {% if langganan_list %}
-                        <div class="d-flex flex-column gap-2 mb-3">
+                        <div class="d-flex flex-column gap-2">
                             {% for item in langganan_list %}
                                 <div class="mentora-panel-subtle">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
@@ -152,41 +139,48 @@
                                         </div>
                                         <span class="badge-21st badge-21st-emerald">Aktif</span>
                                     </div>
-                                    <div class="small text-secondary font-tabular mt-1">
-                                        Berlaku: <strong>{{ item.mulai }}</strong> s.d. <strong>{{ item.berakhir }}</strong>
+                                    <div class="small text-secondary font-tabular">
+                                        Periode: <strong>{{ item.mulai|date:"d M Y" }}</strong> &ndash; <strong>{{ item.berakhir|date:"d M Y" }}</strong>
                                     </div>
                                 </div>
                             {% endfor %}
                         </div>
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                            <a href="{% url 'keranjang' %}" class="btn btn-mentora-outline py-1 px-3 small">+ Pesan Paket Baru</a>
-                            <a href="{% url 'beranda' %}#kalkulator-langganan" class="small fw-bold text-primary text-decoration-none">Kalkulator Biaya &rarr;</a>
-                        </div>
                     {% else %}
                         <div class="mentora-empty-state">
-                            <h3 class="h6 fw-bold text-dark mb-1">Belum ada paket langganan aktif</h3>
+                            <h3 class="h6 fw-bold text-dark mb-1">Belum ada langganan aktif</h3>
                             <p class="small text-secondary mb-3">
-                                Pilih paket bundel hemat atau satuan per mata pelajaran. Tautan konfirmasi pembayaran akan dikirimkan ke email orang tua.
+                                Pilih paket per mata pelajaran atau bundel hemat 1–12 bulan, lalu kirim tautan pembayaran ke email orang tua.
                             </p>
-                            <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <a href="{% url 'keranjang' %}" class="btn btn-mentora-primary">Pesan Paket</a>
-                                <a href="{% url 'beranda' %}#kalkulator-langganan" class="btn btn-mentora-outline">Lihat Kalkulator</a>
-                            </div>
+                            <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-primary">Buka Katalog Paket</a>
                         </div>
                     {% endif %}
+
+                    <div class="pt-3 border-top d-flex flex-wrap gap-2 justify-content-between">
+                        <a href="{% url 'gradebook_siswa' %}" class="btn btn-mentora-outline flex-grow-1">Buku Nilai</a>
+                        <a href="{% url 'achievement_siswa' %}" class="btn btn-mentora-outline flex-grow-1">Achievement</a>
+                        <a href="{% url 'riwayat_transaksi' %}" class="btn btn-mentora-outline flex-grow-1">Invoice</a>
+                    </div>
                 </div>
             </section>
         </div>
     </div>
 
-    <!-- Baris Kedua: Notifikasi & Pembaruan Progres -->
-    <section class="mentora-workbench" id="notifikasi-terbaru" aria-labelledby="notifikasiHeading">
-        <div class="mentora-workbench-header">
+    <!-- Notifikasi In-App Terbaru -->
+    <section class="mentora-workbench" aria-labelledby="notifikasiHeading">
+        <div class="mentora-workbench-header flex-wrap gap-2">
             <div>
-                <h2 id="notifikasiHeading" class="mentora-workbench-title">Notifikasi &amp; Pembaruan Belajar</h2>
-                <p class="mentora-workbench-subtitle">Pemberitahuan hasil koreksi tugas esai, pembukaan modul lanjutan, dan laporan orang tua</p>
+                <h2 id="notifikasiHeading" class="mentora-workbench-title">Notifikasi Terbaru</h2>
+                <p class="mentora-workbench-subtitle mb-0">Pemberitahuan otomatis saat nilai kuis esai keluar atau tugas mandiri dinilai guru</p>
             </div>
-            <span class="badge-21st font-tabular">{{ notifikasi_list|length }} Pesan</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge-21st badge-21st-primary font-tabular">{{ jumlah_notif_baru }} Belum Dibaca</span>
+                {% if jumlah_notif_baru > 0 %}
+                    <form method="post" action="{% url 'baca_semua_notifikasi' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-mentora-outline py-1 px-2 small">Tandai Semua Dibaca</button>
+                    </form>
+                {% endif %}
+            </div>
         </div>
 
         <div class="mentora-workbench-body">
@@ -203,16 +197,23 @@
                                 </div>
                                 <p class="small text-secondary mb-0">{{ notif.pesan }}</p>
                             </div>
-                            <span class="small text-secondary font-tabular text-nowrap">
-                                {{ notif.dibuat_pada|date:"d M Y, H:i" }}
-                            </span>
+                            <div class="d-flex flex-column align-items-end gap-1">
+                                <span class="small text-secondary font-tabular text-nowrap">{{ notif.dibuat_pada|date:"d M Y, H:i" }}</span>
+                                {% if notif.tautan or not notif.dibaca %}
+                                    <form method="post" action="{% url 'baca_notifikasi' notif.id %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-link p-0 small fw-bold text-decoration-none">
+                                            {% if notif.tautan %}Buka &rarr;{% else %}Tandai Dibaca{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
                         </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="mentora-panel-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span class="small text-secondary">Belum ada notifikasi baru. Pemberitahuan nilai esai dari guru dan jadwal rapor dwimingguan akan tampil di sini.</span>
-                    <span class="badge-21st">Terpantau Otomatis</span>
+                <div class="mentora-empty-state py-3">
+                    <p class="small text-secondary mb-0">Belum ada notifikasi. Pemberitahuan nilai esai dan tugas dari guru akan tampil di sini.</p>
                 </div>
             {% endif %}
         </div>

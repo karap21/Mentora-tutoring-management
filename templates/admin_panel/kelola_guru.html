@@ -3,93 +3,149 @@
 
 {% block content %}
 <div class="py-2">
-    <!-- Header Panel Admin -->
     <section class="mentora-workspace-header" aria-labelledby="adminHeaderTitle">
         <div class="row align-items-center gy-3">
-            <div class="col-lg-8">
+            <div class="col-lg-7">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="badge-21st badge-21st-primary">Panel Administrator</span>
-                    <span class="badge-21st font-tabular">{{ daftar_guru|length }} Akun Guru Terdaftar</span>
+                    <span class="badge-21st font-tabular">{{ daftar_guru|length }} Akun Guru</span>
                 </div>
-                <h1 id="adminHeaderTitle" class="h3 fw-bold mb-1">Panel Admin: Kelola Akun Guru</h1>
+                <h1 id="adminHeaderTitle" class="h3 fw-bold mb-1">Kelola Akun Guru &amp; Mapel Diampu</h1>
                 <p class="text-secondary small mb-0">
-                    Pantau status aktif mitra guru pengampu, periksa penugasan mata pelajaran, dan kelola akses akun di lingkungan Mentora-LMS.
+                    Tambah guru baru, perbarui penugasan mata pelajaran, atau nonaktifkan akun tanpa menghapus riwayat penilaian lama.
                 </p>
             </div>
-            <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
-                <a href="/django-admin/" class="btn btn-mentora-outline">Konsol Data Utama</a>
-                <a href="#tabel-guru" class="btn btn-mentora-primary">Daftar Guru</a>
+            <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+                <a href="{% url 'kelola_paket' %}" class="btn btn-mentora-outline">Kelola Paket</a>
+                <a href="{% url 'kelola_materi' %}" class="btn btn-mentora-primary">Kelola Materi &amp; Kuis</a>
             </div>
         </div>
     </section>
 
-    <!-- Workbench Tabel Guru dengan Pencarian Cepat -->
-    <section class="mentora-workbench" id="tabel-guru" aria-labelledby="tabelGuruHeading">
-        <div class="mentora-workbench-header flex-wrap">
-            <div>
-                <h2 id="tabelGuruHeading" class="mentora-workbench-title">Daftar Mitra Guru Pengampu</h2>
-                <p class="mentora-workbench-subtitle" id="ringkasan-mapel">Cari berdasarkan nama, email, atau kode mata pelajaran yang diampu</p>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <label for="guruSearchInput" class="visually-hidden">Cari nama atau email guru</label>
-                <input type="search"
-                       id="guruSearchInput"
-                       class="form-control form-control-sm mentora-form-control mentora-search-input"
-                       placeholder="Cari nama, email, atau mapel..."
-                       aria-label="Cari nama, email, atau mata pelajaran guru">
-            </div>
+    <div class="row g-4">
+        <!-- Form Tambah / Ubah Guru -->
+        <div class="col-lg-5">
+            <section class="mentora-workbench" aria-labelledby="formGuruHeading">
+                <div class="mentora-workbench-header">
+                    <h2 id="formGuruHeading" class="mentora-workbench-title mb-0">
+                        {% if guru_edit %}Ubah Data Guru: {{ guru_edit.nama }}{% else %}Tambah Akun Guru Baru{% endif %}
+                    </h2>
+                </div>
+                <div class="mentora-workbench-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="aksi" value="simpan">
+                        {{ form.guru_id }}
+
+                        <div class="mb-3">
+                            <label for="{{ form.nama.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.nama.label }}</label>
+                            {{ form.nama }}
+                            {% if form.nama.errors %}<div class="mentora-field-error">{% for e in form.nama.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="mentora-field-error">{% for e in form.email.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.password.label }}</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}<div class="mentora-field-error">{% for e in form.password.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-dark mb-2">{{ form.mapel.label }}</label>
+                            <div class="mentora-checkbox-grid">{{ form.mapel }}</div>
+                            {% if form.mapel.errors %}<div class="mentora-field-error">{% for e in form.mapel.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            {% if guru_edit %}
+                                <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-outline">Batal</a>
+                            {% endif %}
+                            <button type="submit" class="btn btn-mentora-primary flex-grow-1">
+                                {% if guru_edit %}Simpan Perubahan{% else %}Tambah Akun Guru{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
         </div>
 
-        <div class="mentora-workbench-body p-0">
-            <div class="table-responsive">
-                <table class="table mentora-table align-middle" id="guruDataTable">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="ps-4">ID</th>
-                            <th scope="col">Nama Guru</th>
-                            <th scope="col">Alamat Email</th>
-                            <th scope="col">Mata Pelajaran Diampu</th>
-                            <th scope="col" class="pe-4">Status Akun</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for g in daftar_guru %}
-                        <tr class="js-guru-row">
-                            <td class="ps-4 font-tabular text-secondary">#{{ g.id }}</td>
-                            <td class="fw-bold text-dark">{{ g.nama }}</td>
-                            <td class="font-mono-code small text-secondary">{{ g.email }}</td>
-                            <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    {% for gm in g.mapel_diampu.all %}
-                                        <span class="mentora-mapel-code" title="{{ gm.mapel.nama }}">{{ gm.mapel.kode }}</span>
-                                    {% empty %}
-                                        <span class="small text-secondary">Belum ditugaskan</span>
-                                    {% endfor %}
-                                </div>
-                            </td>
-                            <td class="pe-4">
-                                {% if g.is_active %}
-                                    <span class="badge-21st badge-21st-emerald">Aktif</span>
-                                {% else %}
-                                    <span class="badge-21st">Nonaktif</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="5" class="text-center py-4 text-secondary">
-                                Belum ada data guru pengampu yang terdaftar di sistem.
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            <div id="guruEmptySearch" class="mentora-empty-state m-3" hidden>
-                <p class="small text-secondary mb-0">Tidak ditemukan guru yang cocok dengan kata kunci pencarian.</p>
-            </div>
+        <!-- Tabel Daftar Guru -->
+        <div class="col-lg-7">
+            <section class="mentora-workbench" id="tabel-guru" aria-labelledby="tabelGuruHeading">
+                <div class="mentora-workbench-header flex-wrap gap-2">
+                    <div>
+                        <h2 id="tabelGuruHeading" class="mentora-workbench-title mb-0">Daftar Mitra Guru</h2>
+                        <p class="mentora-workbench-subtitle mb-0" id="ringkasan-mapel">Cari nama, email, atau kode mapel</p>
+                    </div>
+                    <input type="search" id="guruSearchInput" class="form-control form-control-sm mentora-form-control mentora-search-input"
+                           placeholder="Cari nama, email, atau mapel..." aria-label="Cari guru">
+                </div>
+
+                <div class="mentora-workbench-body p-0">
+                    <div class="table-responsive">
+                        <table class="table mentora-table align-middle" id="guruDataTable">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="ps-4">Nama &amp; Email</th>
+                                    <th scope="col">Mapel Diampu</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" class="pe-4 text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for g in daftar_guru %}
+                                <tr class="js-guru-row">
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">{{ g.nama }}</div>
+                                        <div class="font-mono-code small text-secondary">{{ g.email }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for gm in g.mapel_diampu.all %}
+                                                <span class="mentora-mapel-code" title="{{ gm.mapel.nama }}">{{ gm.mapel.kode }}</span>
+                                            {% empty %}
+                                                <span class="small text-secondary">-</span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if g.is_active %}
+                                            <span class="badge-21st badge-21st-emerald">Aktif</span>
+                                        {% else %}
+                                            <span class="badge-21st badge-21st-danger">Nonaktif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="?edit={{ g.id }}" class="btn btn-mentora-outline py-1 px-2 small">Ubah</a>
+                                            <form method="post" class="m-0">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="aksi" value="toggle_status">
+                                                <input type="hidden" name="guru_id" value="{{ g.id }}">
+                                                <button type="submit" class="btn btn-mentora-outline py-1 px-2 small">
+                                                    {% if g.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-secondary">Belum ada akun guru terdaftar.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </div>
-    </section>
+    </div>
 </div>
 {% endblock %}
 
@@ -99,31 +155,15 @@
     "use strict";
     var searchInput = document.getElementById("guruSearchInput");
     var rows = document.querySelectorAll(".js-guru-row");
-    var emptyNotice = document.getElementById("guruEmptySearch");
-
-    if (searchInput && rows.length > 0) {
-        searchInput.addEventListener("input", function () {
-            var q = (searchInput.value || "").toLowerCase().trim();
-            var visibleCount = 0;
-            rows.forEach(function (row) {
-                var text = (row.textContent || "").toLowerCase();
-                var match = !q || text.indexOf(q) !== -1;
-                if (match) {
-                    row.removeAttribute("hidden");
-                    visibleCount += 1;
-                } else {
-                    row.setAttribute("hidden", "hidden");
-                }
-            });
-            if (emptyNotice) {
-                if (visibleCount === 0) {
-                    emptyNotice.removeAttribute("hidden");
-                } else {
-                    emptyNotice.setAttribute("hidden", "hidden");
-                }
-            }
+    if (!searchInput || rows.length === 0) return;
+    searchInput.addEventListener("input", function () {
+        var q = (searchInput.value || "").toLowerCase().trim();
+        rows.forEach(function (row) {
+            var match = !q || (row.textContent || "").toLowerCase().indexOf(q) !== -1;
+            if (match) row.removeAttribute("hidden");
+            else row.setAttribute("hidden", "hidden");
         });
-    }
+    });
 })();
 </script>
 {% endblock %}

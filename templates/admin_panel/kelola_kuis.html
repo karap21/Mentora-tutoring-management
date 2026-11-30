@@ -6,19 +6,167 @@
     <section class="mentora-workspace-header" aria-labelledby="kelolaKuisHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1 id="kelolaKuisHeading" class="h3 fw-bold mb-1">Panel Admin: Kelola Kuis &amp; Bank Soal</h1>
-                <p class="text-secondary small mb-0">Manajemen soal Pretest Diagnostik, Pilihan Ganda, Isian Singkat, dan Esai.</p>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="mentora-mapel-code">{{ mapel.kode }}</span>
+                    <span class="badge-21st badge-21st-primary">
+                        {% if modul %}{{ modul.judul }}{% else %}Tes Diagnostik Mapel{% endif %}
+                    </span>
+                </div>
+                <h1 id="kelolaKuisHeading" class="h3 fw-bold mb-0">Kelola Kuis &amp; Bank Soal</h1>
             </div>
-            <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-outline">&larr; Panel Admin Utama</a>
+            <a href="{% url 'kelola_materi' %}?mapel={{ mapel.kode }}" class="btn btn-mentora-outline">&larr; Kembali ke Modul {{ mapel.nama }}</a>
         </div>
     </section>
 
-    <section class="mentora-workbench">
-        <div class="mentora-workbench-body">
-            <div class="mentora-empty-state">
-                <p class="small text-secondary mb-0">Pilih mata pelajaran dan modul untuk mengelola daftar kuis serta bobot soal.</p>
+    <div class="row g-4">
+        <!-- Form Buat Kuis & Tambah Soal -->
+        <div class="col-lg-5">
+            <section class="mentora-workbench mb-4">
+                <div class="mentora-workbench-header">
+                    <h2 class="mentora-workbench-title mb-0">Buat Kuis Baru</h2>
+                </div>
+                <div class="mentora-workbench-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="aksi" value="buat_kuis">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-dark mb-1">{{ form_kuis.judul.label }}</label>
+                            {{ form_kuis.judul }}
+                        </div>
+                        <button type="submit" class="btn btn-mentora-outline w-100">+ Buat Header Kuis</button>
+                    </form>
+                </div>
+            </section>
+
+            {% if daftar_kuis %}
+                <section class="mentora-workbench">
+                    <div class="mentora-workbench-header">
+                        <h2 class="mentora-workbench-title mb-0">Tambah Butir Soal</h2>
+                    </div>
+                    <div class="mentora-workbench-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="aksi" value="tambah_soal">
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark mb-1">Pilih Kuis</label>
+                                <select name="kuis_id" class="form-select mentora-form-control" required>
+                                    {% for k in daftar_kuis %}
+                                        <option value="{{ k.id }}">{{ k.judul }} ({{ k.get_jenis_display }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.tipe.label }}</label>
+                                    {{ form_soal.tipe }}
+                                </div>
+                                <div class="col-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.bobot.label }}</label>
+                                    {{ form_soal.bobot }}
+                                </div>
+                                <div class="col-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.urutan.label }}</label>
+                                    {{ form_soal.urutan }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.pertanyaan.label }}</label>
+                                {{ form_soal.pertanyaan }}
+                            </div>
+
+                            <div id="blokOpsiPG" class="mentora-panel-subtle mb-3">
+                                <div class="small fw-bold text-primary mb-2">4 Opsi Pilihan Ganda (Tepat 1 Benar)</div>
+                                <div class="mb-2">{{ form_soal.opsi_1 }}</div>
+                                <div class="mb-2">{{ form_soal.opsi_2 }}</div>
+                                <div class="mb-2">{{ form_soal.opsi_3 }}</div>
+                                <div class="mb-2">{{ form_soal.opsi_4 }}</div>
+                                <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.opsi_benar.label }}</label>
+                                {{ form_soal.opsi_benar }}
+                            </div>
+
+                            <div id="blokKunciIsian" class="mentora-panel-subtle mb-3">
+                                <label class="form-label small fw-bold text-primary mb-1">{{ form_soal.kunci_isian.label }}</label>
+                                {{ form_soal.kunci_isian }}
+                            </div>
+
+                            <button type="submit" class="btn btn-mentora-primary w-100">Simpan Soal ke Kuis</button>
+                        </form>
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+
+        <!-- Daftar Kuis & Soal -->
+        <div class="col-lg-7">
+            <div class="d-flex flex-column gap-4">
+                {% for kuis in daftar_kuis %}
+                    <section class="mentora-workbench">
+                        <div class="mentora-workbench-header flex-wrap gap-2">
+                            <div>
+                                <h2 class="mentora-workbench-title mb-0">{{ kuis.judul }}</h2>
+                                <span class="small text-secondary">Jenis: {{ kuis.get_jenis_display }}</span>
+                            </div>
+                            <span class="badge-21st badge-21st-emerald font-tabular">{{ kuis.soal.count }} Soal</span>
+                        </div>
+                        <div class="mentora-workbench-body">
+                            <div class="d-flex flex-column gap-2">
+                                {% for s in kuis.soal.all %}
+                                    <div class="mentora-panel-subtle">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="small fw-bold text-primary font-tabular">#{{ s.urutan }} &middot; {{ s.get_tipe_display }}</span>
+                                            <span class="badge-21st font-tabular">{{ s.bobot }} Poin</span>
+                                        </div>
+                                        <div class="small fw-semibold text-dark mb-1">{{ s.pertanyaan }}</div>
+                                        {% if s.tipe == 'pg' %}
+                                            <ul class="small text-secondary mb-0 ps-3">
+                                                {% for pil in s.pilihan.all %}
+                                                    <li class="{% if pil.benar %}fw-bold text-success{% endif %}">
+                                                        {{ pil.teks }} {% if pil.benar %}(Jawaban Benar){% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% elif s.tipe == 'isian' %}
+                                            <div class="small text-success"><strong>Kunci:</strong> {{ s.kunci_isian }}</div>
+                                        {% else %}
+                                            <div class="small text-secondary"><em>Dinilai manual oleh Guru Pengampu</em></div>
+                                        {% endif %}
+                                    </div>
+                                {% empty %}
+                                    <div class="small text-secondary">Belum ada soal pada kuis ini.</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </section>
+                {% empty %}
+                    <div class="mentora-empty-state">
+                        <p class="small text-secondary mb-0">Belum ada kuis terdaftar. Buat header kuis terlebih dahulu di panel kiri.</p>
+                    </div>
+                {% endfor %}
             </div>
         </div>
-    </section>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+    var selectTipe = document.getElementById("id_tipe_soal");
+    var blokPG = document.getElementById("blokOpsiPG");
+    var blokIsian = document.getElementById("blokKunciIsian");
+    if (!selectTipe || !blokPG || !blokIsian) return;
+
+    function sesuaikanTipe() {
+        var v = selectTipe.value;
+        blokPG.hidden = (v !== "pg");
+        blokIsian.hidden = (v !== "isian");
+    }
+    selectTipe.addEventListener("change", sesuaikanTipe);
+    sesuaikanTipe();
+})();
+</script>
 {% endblock %}

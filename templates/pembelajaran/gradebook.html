@@ -1,53 +1,110 @@
 {% extends "base.html" %}
-{% block title %}Buku Nilai & Rapor Progres — Mentora-LMS{% endblock %}
+{% block title %}Buku Nilai (Gradebook) — Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="gradebookHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1 id="gradebookHeading" class="h3 fw-bold mb-1">Buku Nilai &amp; Riwayat Evaluasi</h1>
-                <p class="text-secondary small mb-0">Rekapitulasi nilai pretest, kuis latihan, dan umpan balik tugas esai yang juga dikirim ke email orang tua tiap 14 hari.</p>
+                <h1 id="gradebookHeading" class="h3 fw-bold mb-1">
+                    {% if mode_guru %}Detail Buku Nilai: {{ siswa_dipantau.nama }}{% else %}Buku Nilai &amp; Rata-Rata per Mata Pelajaran{% endif %}
+                </h1>
+                <p class="text-secondary small mb-0">
+                    Menampilkan nilai kuis tertinggi, hasil penilaian tugas oleh guru, status evaluasi, dan rata-rata per mata pelajaran.
+                </p>
             </div>
-            <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Dasbor Siswa</a>
+            {% if mode_guru %}
+                <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-outline">&larr; Kembali ke Dasbor Guru</a>
+            {% else %}
+                <div class="d-flex gap-2">
+                    <a href="{% url 'achievement_siswa' %}" class="btn btn-mentora-primary">Lihat Achievement</a>
+                    <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Dasbor</a>
+                </div>
+            {% endif %}
         </div>
     </section>
 
-    <section class="mentora-workbench" aria-label="Tabel Buku Nilai">
-        <div class="mentora-workbench-header">
-            <h2 class="mentora-workbench-title">Rekapitulasi Skor &amp; Umpan Balik Guru</h2>
-            <span class="badge-21st badge-21st-emerald">Tersinkronisasi Rapor Orang Tua</span>
+    {% if rekap_mapel %}
+        <div class="d-flex flex-column gap-4">
+            {% for grup in rekap_mapel %}
+                <section class="mentora-workbench">
+                    <div class="mentora-workbench-header flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mentora-mapel-code">{{ grup.mapel.kode }}</span>
+                            <h2 class="mentora-workbench-title mb-0">{{ grup.mapel.nama }}</h2>
+                        </div>
+                        <span class="badge-21st badge-21st-primary font-tabular">
+                            Rata-rata Mapel: {% if grup.rata_rata != None %}{{ grup.rata_rata }}{% else %}-{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="mentora-workbench-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mentora-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="ps-4">Komponen Evaluasi</th>
+                                        <th scope="col">Jenis</th>
+                                        <th scope="col">Skor Otomatis</th>
+                                        <th scope="col">Nilai Akhir</th>
+                                        <th scope="col" class="pe-4">Status / Catatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for k in grup.kuis_list %}
+                                        <tr>
+                                            <td class="ps-4 fw-semibold text-dark">{{ k.kuis.judul }}</td>
+                                            <td><span class="badge-21st">{{ k.kuis.get_jenis_display }} ({{ k.jumlah_percobaan }}x)</span></td>
+                                            <td class="font-tabular">{{ k.skor_otomatis|default:"-" }}</td>
+                                            <td class="font-tabular fw-bold text-primary">{{ k.skor_akhir|default:"-" }}</td>
+                                            <td class="pe-4">
+                                                {% if k.status == 'selesai' %}
+                                                    <span class="badge-21st badge-21st-emerald">Selesai</span>
+                                                {% else %}
+                                                    <span class="badge-21st badge-21st-warning">Menunggu Penilaian</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+
+                                    {% for t in grup.tugas_list %}
+                                        <tr>
+                                            <td class="ps-4 fw-semibold text-dark">{{ t.tugas.judul }}</td>
+                                            <td>
+                                                <span class="badge-21st">Tugas Mandiri</span>
+                                                {% if t.terlambat %}<span class="badge-21st badge-21st-warning">Terlambat</span>{% endif %}
+                                            </td>
+                                            <td class="text-secondary">-</td>
+                                            <td class="font-tabular fw-bold text-primary">{% if t.nilai != None %}{{ t.nilai }}{% else %}-{% endif %}</td>
+                                            <td class="pe-4">
+                                                {% if t.nilai != None %}
+                                                    <span class="badge-21st badge-21st-emerald">Dinilai</span>
+                                                    {% if t.catatan %}<div class="small text-secondary mt-1">{{ t.catatan }}</div>{% endif %}
+                                                {% else %}
+                                                    <span class="badge-21st badge-21st-warning">Menunggu Guru</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+
+                                    {% if not grup.kuis_list and not grup.tugas_list %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-3 text-secondary">Belum ada nilai evaluasi pada mata pelajaran ini.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            {% endfor %}
         </div>
-        <div class="mentora-workbench-body p-0">
-            <div class="table-responsive">
-                <table class="table mentora-table align-middle">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="ps-4">Evaluasi / Tugas</th>
-                            <th scope="col">Skor Otomatis</th>
-                            <th scope="col">Skor Akhir</th>
-                            <th scope="col" class="pe-4">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in riwayat_kuis %}
-                        <tr>
-                            <td class="ps-4 fw-semibold text-dark">{{ item.kuis.judul }}</td>
-                            <td class="font-tabular">{{ item.skor_otomatis|default:"-" }}</td>
-                            <td class="font-tabular fw-bold text-primary">{{ item.skor_akhir|default:"Menunggu Esai" }}</td>
-                            <td class="pe-4"><span class="badge-21st badge-21st-emerald">{{ item.status|title }}</span></td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4" class="text-center py-4 text-secondary">
-                                Belum ada riwayat nilai kuis atau tugas yang tercatat.
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+    {% else %}
+        <div class="mentora-empty-state">
+            <h2 class="h6 fw-bold text-dark mb-1">Belum ada catatan nilai</h2>
+            <p class="small text-secondary mb-3">Kerjakan kuis latihan atau kumpulkan tugas mandiri untuk mulai mengisi buku nilaimu.</p>
+            <a href="{% url 'mapel_saya' %}" class="btn btn-mentora-primary">Buka Mata Pelajaran Saya</a>
         </div>
-    </section>
+    {% endif %}
 </div>
 {% endblock %}

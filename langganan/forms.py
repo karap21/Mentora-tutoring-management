@@ -1,235 +1,204 @@
+"""
+Modul: langganan/forms.py
+Deskripsi: Formulir validasi defensif (`<<boundary>>`) untuk Pencarian Kode Paket (UC-05),
+           Keranjang & Durasi Tagihan (UC-06), Pembayaran Orang Tua Bertoken (UC-08),
+           dan Kelola Paket Admin (UC-07).
+Keterunutan:
+- SKPL: FR-07 s.d. FR-10, FR-14, UC-05 s.d. UC-08, BR-01 s.d. BR-06, BR-10.
+- Materi IMPAL #9 (Defensive Programming: Validasi Tipe, Batas Bawah/Atas, Sanitasi Input).
+"""
+
 from django import forms
+from akun.forms import POLA_SQLI_BERBAHAYA, periksa_teks_aman
+from langganan.models import JenisPaket
+from pembelajaran.models import Mapel
 
 
-PAKET_AKTIF_KATALOG = {
-    "BDL-FULL": ("Paket Bundling Semua Mapel", 450000),
-    "BDL-SAINS": ("Paket Bundling Sains (MTK, FIS, KIM, BIO)", 350000),
-    "BDL-BHS": ("Paket Bundling Bahasa (BIN, BIG)", 200000),
-    "MAP-MTK": ("Paket Matematika SMA", 120000),
-    "MAP-FIS": ("Paket Fisika SMA", 120000),
-    "MAP-KIM": ("Paket Kimia SMA", 120000),
-    "MAP-BIO": ("Paket Biologi SMA", 120000),
-    "MAP-BIN": ("Paket Bahasa Indonesia", 100000),
-    "MAP-BIG": ("Paket Bahasa Inggris", 100000),
-    "MAP-PPK": ("Paket Pendidikan Pancasila", 90000),
-}
-
-PAKET_NONAKTIF_KATALOG = {
-    "PKT-LAMA-2024": "Paket Kurikulum Lama 2024",
-    "BDL-ARSIP": "Paket Bundling Arsip",
-}
-
-
-class PemesananPaketForm(forms.Form):
-    """Form Pemesanan / Keranjang Paket Belajar."""
+class CariKodePaketForm(forms.Form):
+    """Form pencarian kode paket oleh siswa di halaman katalog (UC-05, BR-02)."""
 
     kode_paket = forms.CharField(
         label="Kode Paket",
         required=False,
         widget=forms.TextInput(
             attrs={
-                "class": "form-control",
-                "placeholder": "contoh: BDL-SAINS atau MAP-MTK",
+                "class": "form-control mentora-form-control font-mono-code",
+                "placeholder": "Contoh: MAP-MTK, BDL-SAINS, atau BDL-FULL",
+            }
+        ),
+    )
+
+    def clean_kode_paket(self) -> str:
+        """Menolak kode kosong atau muatan injeksi karakter berbahaya."""
+        kode = (self.cleaned_data.get("kode_paket") or "").strip()
+        if not kode:
+            raise forms.ValidationError("Masukkan kode paket terlebih dahulu.")
+        if any(pola in kode.upper() for pola in POLA_SQLI_BERBAHAYA):
+            raise forms.ValidationError("Kode paket tidak ditemukan")
+        return periksa_teks_aman(kode, "Kode paket")
+
+
+class KeranjangTagihanForm(forms.Form):
+    """Form pemilihan paket dan durasi 1-12 bulan untuk pembuatan tagihan (UC-06, BR-03)."""
+
+    DURASI_MIN = 1
+    DURASI_MAKS = 12
+
+    kode_paket = forms.CharField(
+        label="Kode Paket Terpilih",
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control mentora-form-control font-mono-code",
+                "placeholder": "Contoh: BDL-SAINS atau MAP-MTK",
             }
         ),
     )
     durasi_bulan = forms.CharField(
-        label="Durasi Berlangganan (Bulan)",
+        label="Durasi Berlangganan (1 - 12 Bulan)",
         required=False,
-        widget=forms.TextInput(
+        widget=forms.NumberInput(
             attrs={
-                "class": "form-control",
-                "placeholder": "1 - 12 bulan",
-            }
-        ),
-    )
-    kode_paket_tambahan = forms.CharField(
-        label="Kode Paket Tambahan (Opsional)",
-        required=False,
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Kosongkan jika hanya 1 paket",
-            }
-        ),
-    )
-    kode_diskon = forms.CharField(
-        label="Kode Promo (Opsional)",
-        required=False,
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Masukkan kode promo bila ada",
+                "class": "form-control mentora-form-control font-tabular",
+                "min": "1",
+                "max": "12",
+                "step": "1",
+                "placeholder": "1 - 12",
             }
         ),
     )
 
-    def clean_kode_paket(self):
+    def clean_kode_paket(self) -> str:
+        """Memvalidasi format dasar kode paket sebelum diperiksa oleh `PricingService`."""
         kode = (self.cleaned_data.get("kode_paket") or "").strip()
         if not kode:
             raise forms.ValidationError("Kode paket wajib diisi.")
-        upper_kode = kode.upper()
-        if any(sqli in upper_kode for sqli in ["' OR ", "OR 1=1", "DROP TABLE", "UNION SELECT", "--", ";", "<script"]):
-            raise forms.ValidationError("Format kode paket tidak valid.")
-        if upper_kode in PAKET_NONAKTIF_KATALOG:
-            raise forms.ValidationError("Paket yang dipilih sudah tidak aktif.")
-        if upper_kode not in PAKET_AKTIF_KATALOG:
-            raise forms.ValidationError("Kode paket tidak ditemukan.")
-        return upper_kode
+        if any(pola in kode.upper() for pola in POLA_SQLI_BERBAHAYA):
+            raise forms.ValidationError("Kode paket tidak ditemukan")
+        return periksa_teks_aman(kode, "Kode paket").upper()
 
-    def clean_durasi_bulan(self):
-        raw_durasi = (self.cleaned_data.get("durasi_bulan") or "").strip()
-        if not raw_durasi:
-            raise forms.ValidationError("Durasi berlangganan wajib diisi.")
-
+    def clean_durasi_bulan(self) -> int:
+        """Memvalidasi durasi bilangan bulat 1-12; menolak 0, 13, negatif, desimal, & kosong (BR-03)."""
+        raw = (self.cleaned_data.get("durasi_bulan") or "").strip()
+        if not raw:
+            raise forms.ValidationError("Durasi berlangganan wajib diisi (1-12 bulan).")
+        if "." in raw or "," in raw:
+            raise forms.ValidationError("Durasi harus berupa bilangan bulat tanpa desimal (1-12 bulan).")
         try:
-            if "." in raw_durasi or "," in raw_durasi:
-                raise forms.ValidationError("Durasi harus berupa angka bulat.")
-            durasi = int(raw_durasi)
-        except forms.ValidationError:
-            raise
-        except ValueError:
-            raise forms.ValidationError("Durasi harus berupa angka bulat antara 1 sampai 12.")
+            durasi = int(raw)
+        except ValueError as exc:
+            raise forms.ValidationError("Durasi harus berupa bilangan bulat 1-12 bulan.") from exc
 
-        if durasi < 0:
-            raise forms.ValidationError("Durasi berlangganan tidak boleh bernilai negatif.")
-        if durasi == 0:
-            raise forms.ValidationError("Durasi berlangganan minimal 1 bulan.")
-        if durasi > 12:
-            raise forms.ValidationError("Durasi berlangganan maksimal 12 bulan.")
+        if durasi < self.DURASI_MIN or durasi > self.DURASI_MAKS:
+            raise forms.ValidationError("Durasi harus berada di rentang 1 sampai 12 bulan.")
         return durasi
 
-    def clean_kode_paket_tambahan(self):
-        kode = (self.cleaned_data.get("kode_paket_tambahan") or "").strip().upper()
-        if not kode:
-            return ""  # opsional, boleh kosong
-        if any(s in kode for s in ["' OR ", "OR 1=1", "DROP TABLE", "UNION SELECT", "--", ";", "<SCRIPT"]):
-            raise forms.ValidationError("Format kode paket tambahan tidak valid.")
-        if kode in PAKET_NONAKTIF_KATALOG:
-            raise forms.ValidationError("Paket tambahan yang dipilih sudah tidak aktif.")
-        if kode not in PAKET_AKTIF_KATALOG:
-            raise forms.ValidationError("Kode paket tambahan tidak ditemukan.")
-        return kode
 
-    def clean_kode_diskon(self):
-        kupon = (self.cleaned_data.get("kode_diskon") or "").strip()
-        if not kupon:
-            return ""
-        upper_kupon = kupon.upper()
-        if any(sqli in upper_kupon for sqli in ["'", "OR ", "1=1", "--", ";", "DROP"]):
-            raise forms.ValidationError("Format kode promo tidak valid.")
-        if upper_kupon not in ("HEMAT12", "MENTORA20"):
-            raise forms.ValidationError("Kode promo tidak ditemukan atau sudah tidak berlaku.")
-        return upper_kupon
+class PembayaranOrangTuaForm(forms.Form):
+    """Form pembayaran tagihan oleh orang tua melalui tautan bertoken tanpa login (UC-08, BR-06, BR-10)."""
 
-    def clean(self):
-        cleaned = super().clean()
-        utama = (self.data.get("kode_paket") or "").strip().upper()
-        tambahan = (self.data.get("kode_paket_tambahan") or "").strip().upper()
-        if utama and tambahan and utama == tambahan:
-            self.add_error(
-                "kode_paket_tambahan",
-                "Paket yang sama tidak dapat dipilih dua kali dalam satu transaksi.",
-            )
-        return cleaned
+    NOMINAL_MAKS = 100_000_000
 
-
-class PembayaranTagihanForm(forms.Form):
-    """Form Pembayaran Tagihan Langganan."""
-
-    TOTAL_TAGIHAN_SIMULASI = 350000
-    NOMINAL_MAKSIMAL = 10_000_000
-
-    token = forms.CharField(
-        label="Token Pembayaran",
-        required=False,
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Masukkan token dari email tagihan",
-            }
-        ),
-    )
     nominal_bayar = forms.CharField(
         label="Nominal Pembayaran (Rp)",
         required=False,
-        widget=forms.TextInput(
+        widget=forms.NumberInput(
             attrs={
-                "class": "form-control",
-                "placeholder": "Masukkan nominal sesuai tagihan",
-            }
-        ),
-    )
-    nama_file_bukti = forms.CharField(
-        label="Bukti Pembayaran (PDF/JPG/PNG)",
-        required=False,
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "contoh: bukti_transfer.pdf",
+                "class": "form-control mentora-form-control font-tabular",
+                "min": "1",
+                "step": "1000",
+                "placeholder": "Masukkan nominal pembayaran (dalam Rupiah bulat)",
             }
         ),
     )
     setuju = forms.BooleanField(
-        label="Saya selaku orang tua/wali menyetujui pembayaran tagihan ini",
+        label="Saya selaku Orang Tua / Wali menyetujui Syarat dan Ketentuan serta Kebijakan Privasi atas nama siswa",
         required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
 
-    def clean_token(self):
-        token = (self.cleaned_data.get("token") or "").strip()
-        if not token:
-            raise forms.ValidationError("Token pembayaran wajib diisi.")
-
-        upper_token = token.upper()
-        if any(sqli in upper_token for sqli in ["'", "UNION", "SELECT", "DROP", "OR 1=1", "--", ";"]):
-            raise forms.ValidationError("Format token pembayaran tidak valid.")
-        if upper_token == "TOKEN-KADALUWARSA":
-            raise forms.ValidationError("Token pembayaran sudah kedaluwarsa (melebihi 72 jam).")
-        if upper_token == "TOKEN-SUDAH-LUNAS":
-            raise forms.ValidationError("Tagihan ini sudah lunas dan tidak dapat dibayar ulang.")
-        if upper_token != "TOKEN-AKTIF-2026":
-            raise forms.ValidationError("Token pembayaran tidak ditemukan.")
-        return token
-
-    def clean_nominal_bayar(self):
-        raw_nom = (self.cleaned_data.get("nominal_bayar") or "").strip()
-        if not raw_nom:
+    def clean_nominal_bayar(self) -> int:
+        """Memvalidasi nominal pembayaran berupa bilangan bulat positif yang wajar."""
+        raw = (self.cleaned_data.get("nominal_bayar") or "").strip().replace(".", "").replace(",", "")
+        if not raw:
             raise forms.ValidationError("Nominal pembayaran wajib diisi.")
-
         try:
-            nominal = int(raw_nom)
-        except ValueError:
-            raise forms.ValidationError("Nominal pembayaran harus berupa angka bulat.")
+            nominal = int(raw)
+        except ValueError as exc:
+            raise forms.ValidationError("Nominal pembayaran harus berupa angka bulat Rupiah.") from exc
 
-        if nominal < 0:
-            raise forms.ValidationError("Nominal pembayaran tidak boleh bernilai negatif.")
-        if nominal == 0:
-            raise forms.ValidationError("Nominal pembayaran tidak boleh Rp 0.")
-        if nominal < self.TOTAL_TAGIHAN_SIMULASI:
-            raise forms.ValidationError(
-                f"Nominal pembayaran kurang dari total tagihan (Rp {self.TOTAL_TAGIHAN_SIMULASI:,})."
-            )
-        if nominal > self.NOMINAL_MAKSIMAL:
-            raise forms.ValidationError("Nominal pembayaran melebihi batas maksimal.")
+        if nominal <= 0:
+            raise forms.ValidationError("Nominal pembayaran harus lebih dari Rp0.")
+        if nominal > self.NOMINAL_MAKS:
+            raise forms.ValidationError("Nominal pembayaran melebihi batas transaksi maksimum.")
         return nominal
 
-    def clean_nama_file_bukti(self):
-        nama_file = (self.cleaned_data.get("nama_file_bukti") or "").strip()
-        if not nama_file:
-            raise forms.ValidationError("Bukti pembayaran wajib diisi.")
-
-        if "../" in nama_file or "..\\" in nama_file or "/etc/" in nama_file.lower():
-            raise forms.ValidationError("Nama file tidak valid.")
-
-        lower_file = nama_file.lower()
-        ekstensi_valid = (".pdf", ".jpg", ".jpeg", ".png")
-        if not lower_file.endswith(ekstensi_valid):
-            raise forms.ValidationError("Format file tidak didukung. Gunakan file PDF, JPG, atau PNG.")
-        return nama_file
-
-    def clean_setuju(self):
-        setuju = self.cleaned_data.get("setuju")
+    def clean_setuju(self) -> bool:
+        """Memastikan kotak persetujuan orang tua wajib dicentang (BR-10)."""
+        setuju = bool(self.cleaned_data.get("setuju"))
         if not setuju:
-            raise forms.ValidationError("Persetujuan orang tua/wali wajib dicentang.")
+            raise forms.ValidationError(
+                "Persetujuan Syarat dan Ketentuan serta Kebijakan Privasi wajib dicentang."
+            )
         return setuju
+
+
+class KelolaPaketForm(forms.Form):
+    """Form Admin untuk menambah atau mengubah paket langganan beserta daftar mapel (UC-07)."""
+
+    paket_id = forms.IntegerField(required=False, widget=forms.HiddenInput())
+    kode = forms.CharField(
+        label="Kode Paket",
+        max_length=50,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control mentora-form-control font-mono-code",
+                "placeholder": "Contoh: MAP-MTK atau BDL-SAINS",
+            }
+        ),
+    )
+    nama = forms.CharField(
+        label="Nama Paket",
+        max_length=255,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control mentora-form-control",
+                "placeholder": "Contoh: Bundel Sains SMA",
+            }
+        ),
+    )
+    jenis = forms.ChoiceField(
+        label="Jenis Paket",
+        choices=JenisPaket.choices,
+        widget=forms.Select(attrs={"class": "form-select mentora-form-control"}),
+    )
+    harga_per_bulan = forms.IntegerField(
+        label="Harga per Bulan (Rp)",
+        min_value=1,
+        max_value=50_000_000,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control mentora-form-control font-tabular",
+                "placeholder": "Contoh: 50000",
+            }
+        ),
+    )
+    mapel = forms.ModelMultipleChoiceField(
+        label="Mata Pelajaran yang Tercakup",
+        queryset=Mapel.objects.none(),
+        required=True,
+        widget=forms.CheckboxSelectMultiple(),
+    )
+
+    def __init__(self, *args, **kwargs) -> None:
+        """Memuat daftar 7 mata pelajaran dari database secara dinamis."""
+        super().__init__(*args, **kwargs)
+        self.fields["mapel"].queryset = Mapel.objects.all().order_by("id")
+
+    def clean_kode(self) -> str:
+        """Menormalisasi kode paket menjadi huruf kapital dan bebas karakter berbahaya."""
+        return periksa_teks_aman(self.cleaned_data.get("kode", ""), "Kode paket").upper()
+
+    def clean_nama(self) -> str:
+        """Memastikan nama paket bersih dari tag skrip berbahaya."""
+        return periksa_teks_aman(self.cleaned_data.get("nama", ""), "Nama paket")

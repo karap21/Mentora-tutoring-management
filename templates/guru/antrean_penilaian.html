@@ -6,19 +6,110 @@
     <section class="mentora-workspace-header" aria-labelledby="antreanPageHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1 id="antreanPageHeading" class="h3 fw-bold mb-1">Antrean Penilaian Jawaban Esai &amp; Tugas</h1>
-                <p class="text-secondary small mb-0">Periksa kiriman jawaban siswa pada mata pelajaran yang Anda ampu.</p>
+                <h1 id="antreanPageHeading" class="h3 fw-bold mb-1">Antrean Penilaian Esai &amp; Tugas</h1>
+                <p class="text-secondary small mb-0">Daftar jawaban esai kuis dan unggahan tugas siswa yang belum dinilai pada mata pelajaran Anda.</p>
             </div>
-            <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-outline">&larr; Dasbor Guru</a>
+            <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-outline">&larr; Dasbor Pemantauan</a>
         </div>
     </section>
 
-    <section class="mentora-workbench" aria-label="Daftar Antrean Penilaian">
-        <div class="mentora-workbench-body">
-            <div class="mentora-empty-state">
-                <h2 class="h6 fw-bold text-dark mb-1">Seluruh jawaban esai &amp; tugas telah diperiksa</h2>
-                <p class="small text-secondary mb-0">Kiriman baru dari siswa akan otomatis muncul di daftar antrean ini.</p>
-            </div>
+    <!-- Antrean Jawaban Esai Kuis -->
+    <section class="mentora-workbench mb-4" aria-label="Antrean Jawaban Esai">
+        <div class="mentora-workbench-header">
+            <h2 class="mentora-workbench-title mb-0">Jawaban Esai Kuis Menunggu Nilai</h2>
+            <span class="badge-21st badge-21st-primary font-tabular">{{ antrean_esai|length }} Kiriman</span>
+        </div>
+        <div class="mentora-workbench-body p-0">
+            {% if antrean_esai %}
+                <div class="table-responsive">
+                    <table class="table mentora-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="ps-4">Siswa</th>
+                                <th scope="col">Mapel &amp; Kuis</th>
+                                <th scope="col">Bobot Maks</th>
+                                <th scope="col">Waktu Kumpul</th>
+                                <th scope="col" class="pe-4 text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for j in antrean_esai %}
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">{{ j.percobaan.siswa.nama }}</td>
+                                    <td>
+                                        <span class="mentora-mapel-code me-1">{{ j.percobaan.kuis.mapel.kode }}</span>
+                                        <span class="small fw-semibold text-dark">{{ j.percobaan.kuis.judul }}</span>
+                                    </td>
+                                    <td class="font-tabular">{{ j.soal.bobot }} Poin</td>
+                                    <td class="font-tabular small text-secondary">{{ j.percobaan.dikumpulkan_pada|date:"d M Y, H:i" }}</td>
+                                    <td class="pe-4 text-end">
+                                        <a href="{% url 'form_penilaian_jenis' 'esai' j.id %}" class="btn btn-mentora-primary py-1 px-3 small">
+                                            Nilai Esai
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="mentora-empty-state m-3">
+                    <p class="small text-secondary mb-0">Tidak ada jawaban esai kuis yang menunggu penilaian.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Antrean Tugas Mandiri -->
+    <section class="mentora-workbench" aria-label="Antrean Pengumpulan Tugas">
+        <div class="mentora-workbench-header">
+            <h2 class="mentora-workbench-title mb-0">Berkas Tugas Mandiri Menunggu Nilai</h2>
+            <span class="badge-21st badge-21st-primary font-tabular">{{ antrean_tugas|length }} Kiriman</span>
+        </div>
+        <div class="mentora-workbench-body p-0">
+            {% if antrean_tugas %}
+                <div class="table-responsive">
+                    <table class="table mentora-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="ps-4">Siswa</th>
+                                <th scope="col">Mapel &amp; Judul Tugas</th>
+                                <th scope="col">Ketepatan Waktu</th>
+                                <th scope="col">Waktu Unggah</th>
+                                <th scope="col" class="pe-4 text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in antrean_tugas %}
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">{{ t.siswa.nama }}</td>
+                                    <td>
+                                        <span class="mentora-mapel-code me-1">{{ t.tugas.modul.mapel.kode }}</span>
+                                        <span class="small fw-semibold text-dark">{{ t.tugas.judul }}</span>
+                                    </td>
+                                    <td>
+                                        {% if t.terlambat %}
+                                            <span class="badge-21st badge-21st-warning">Terlambat</span>
+                                        {% else %}
+                                            <span class="badge-21st badge-21st-emerald">Tepat Waktu</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="font-tabular small text-secondary">{{ t.dikumpulkan_pada|date:"d M Y, H:i" }}</td>
+                                    <td class="pe-4 text-end">
+                                        <a href="{% url 'form_penilaian_jenis' 'tugas' t.id %}" class="btn btn-mentora-primary py-1 px-3 small">
+                                            Nilai Tugas
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="mentora-empty-state m-3">
+                    <p class="small text-secondary mb-0">Seluruh berkas tugas mandiri siswa telah selesai diperiksa.</p>
+                </div>
+            {% endif %}
         </div>
     </section>
 </div>

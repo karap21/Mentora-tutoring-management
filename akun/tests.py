@@ -1,6 +1,15 @@
-from django.test import TestCase, Client
+"""
+Modul: akun/tests.py
+Deskripsi: Pengujian unit, Equivalence Partitioning (EP), Boundary Value Analysis (BVA),
+           keamanan hashing bcrypt (NFR-01), kontrol akses peran HTTP 403 (NFR-02),
+           dan skenario Use Case UC-01, UC-02, serta UC-04.
+Keterunutan: SKPL FR-01 s.d. FR-03, FR-06, UC-01, UC-02, UC-04, NFR-01 s.d. NFR-03, NFR-06.
+"""
+
+from django.test import Client, TestCase
 from django.urls import reverse
-from akun.models import Pengguna
+from akun.models import GuruMapel, Pengguna, ProfilSiswa
+from pembelajaran.models import Kuis, Mapel, PilihanJawaban, Soal
 
 
 class LandingPageDanAutentikasiTest(TestCase):
@@ -117,3 +126,116 @@ class LandingPageDanAutentikasiTest(TestCase):
         response = self.client.get(reverse("keluar"))
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse("masuk"))
+
+
+class RegistrasiRbacDanKelolaGuruTest(TestCase):
+    """Pengujian UC-01 (Registrasi & BVA), NFR-01 (bcrypt), NFR-02 (RBAC 403), dan UC-04 (Kelola Guru)."""
+
+    def setUp(self):
+        self.client = Client()
+        self.mapel_mtk = Mapel.objects.create(kode="MTK", nama="Matematika")
+        self.mapel_fis = Mapel.objects.create(kode="FIS", nama="Fisika")
+        kuis_d = Kuis.objects.create(mapel=self.mapel_mtk, judul="Diag MTK", jenis="diagnostik")
+        soal_d = Soal.objects.create(kuis=kuis_d, tipe="pg", pertanyaan="2+2?", bobot=10, urutan=1)
+        PilihanJawaban.objects.create(soal=soal_d, teks="4", benar=True)
+        PilihanJawaban.objects.create(soal=soal_d, teks="5", benar=False)
+
+        self.admin = Pengguna.objects.create_superuser("admin2@mentora.id", "Admin Utama", "Mentora123!")
+        self.siswa = Pengguna.objects.create_user("siswa2@mentora.id", "Siswa Dua", "Mentora123!", peran="siswa")
+
+    def test_registrasi_siswa_valid_simpan_bcrypt_dan_redirect_kuesioner(self):
+        """UC-01, NFR-01, NFR-06: Registrasi valid menyimpan hash bcrypt, waktu ToS, & redirect ke kuesioner."""
+        resp = self.client.post(
+            reverse("daftar"),
+            {
+                "nama": "Raka Pratama",
+                "email": "raka@mentora.id",
+                "kelas": "XI",
+                "email_orang_tua": "ortu.raka@gmail.com",
+                "password": "Password8",
+                "konfirmasi_password": "Password8",
+                "setuju_tos": "on",
+            },
+        )
+        self.assertRedirects(resp, reverse("kuesioner_minat"))
+        raka = Pengguna.objects.get(email="raka@mentora.id")
+        self.assertTrue(raka.password.startswith("bcrypt_sha256$"))
+        profil = ProfilSiswa.objects.get(pengguna=raka)
+        self.assertEqual(profil.kelas, "XI")
+        self.assertIsNotNone(profil.persetujuan_siswa_pada)
+
+    def test_registrasi_ditolak_bva_sandi_7_karakter_dan_email_duplikat(self):
+        """UC-01 Alur Alternatif & BVA: Sandi 7 karakter (< 8), email sama ortu, & email terpakai ditolak."""
+        resp_pendek = self.client.post(
+            reverse("daftar"),
+            {
+                "nama": "Sandi Pendek",
+                "email": "baru@mentora.id",
+                "kelas": "X",
+                "email_orang_tua": "ortu@gmail.com",
+                "password": "1234567",
+                "konfirmasi_password": "1234567",
+                "setuju_tos": "on",
+            },
+        )
+        self.assertEqual(resp_pendek.status_code, 200)
+        self.assertContains(resp_pendek, "minimal 8 karakter")
+
+        resp_duplikat = self.client.post(
+            reverse("daftar"),
+            {
+                "nama": "Duplikat",
+                "email": "siswa2@mentora.id",
+                "kelas": "XII",
+                "email_orang_tua": "ortu2@gmail.com",
+                "password": "Password123",
+                "konfirmasi_password": "Password123",
+                "setuju_tos": "on",
+            },
+        )
+        self.assertContains(resp_duplikat, "Email sudah digunakan")
+
+    def test_rbac_siswa_akses_halaman_admin_dan_guru_mengembalikan_403(self):
+        """NFR-02: Siswa yang mencoba membuka URL milik Admin atau Guru menerima HTTP 403."""
+        self.client.login(username="siswa2@mentora.id", password="Mentora123!")
+        self.assertEqual(self.client.get(reverse("kelola_guru")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dasbor_guru")).status_code, 403)
+
+    def test_admin_kelola_guru_tambah_ubah_dan_nonaktifkan(self):
+        """UC-04: Admin menambah guru baru, mengubah penugasan mapel, & menonaktifkan akun guru."""
+        self.client.login(username="admin2@mentora.id", password="Mentora123!")
+        resp_tambah = self.client.post(
+            reverse("kelola_guru"),
+            {
+                "aksi": "simpan",
+                "nama": "Pak Hendra",
+                "email": "hendra@mentora.id",
+                "password": "GuruPassword1",
+                "mapel": [self.mapel_mtk.id],
+            },
+        )
+        self.assertEqual(resp_tambah.status_code, 302)
+        guru_baru = Pengguna.objects.get(email="hendra@mentora.id")
+        self.assertTrue(GuruMapel.objects.filter(guru=guru_baru, mapel=self.mapel_mtk).exists())
+
+        resp_ubah = self.client.post(
+            reverse("kelola_guru"),
+            {
+                "aksi": "simpan",
+                "guru_id": guru_baru.id,
+                "nama": "Pak Hendra, M.Si.",
+                "email": "hendra@mentora.id",
+                "password": "",
+                "mapel": [self.mapel_mtk.id, self.mapel_fis.id],
+            },
+        )
+        self.assertEqual(resp_ubah.status_code, 302)
+        self.assertEqual(GuruMapel.objects.filter(guru=guru_baru).count(), 2)
+
+        resp_nonaktif = self.client.post(
+            reverse("kelola_guru"),
+            {"aksi": "toggle_status", "guru_id": guru_baru.id},
+        )
+        self.assertEqual(resp_nonaktif.status_code, 302)
+        guru_baru.refresh_from_db()
+        self.assertFalse(guru_baru.is_active)

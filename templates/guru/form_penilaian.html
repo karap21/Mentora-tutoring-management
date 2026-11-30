@@ -1,32 +1,71 @@
 {% extends "base.html" %}
-{% block title %}Formulir Penilaian & Umpan Balik Guru — Mentora-LMS{% endblock %}
+{% block title %}Formulir Penilaian Guru — Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-2">
     <div class="col-lg-8">
         <section class="mentora-workbench" aria-labelledby="formNilaiHeading">
-            <div class="mentora-workbench-header">
+            <div class="mentora-workbench-header flex-wrap gap-2">
                 <div>
-                    <h1 id="formNilaiHeading" class="h4 fw-bold mb-1">Pemeriksaan Jawaban &amp; Catatan Umpan Balik</h1>
-                    <p class="mentora-workbench-subtitle mb-0">Skor dan catatan akan langsung memperbarui Buku Nilai siswa</p>
+                    <h1 id="formNilaiHeading" class="h4 fw-bold mb-1">
+                        {% if tipe_item == 'esai' %}Penilaian Jawaban Esai Kuis{% else %}Penilaian Berkas Tugas Mandiri{% endif %}
+                    </h1>
+                    <p class="mentora-workbench-subtitle mb-0">
+                        Nilai dan catatan otomatis memperbarui buku nilai serta mengirim notifikasi ke siswa
+                    </p>
                 </div>
                 <span class="badge-21st badge-21st-primary">Evaluasi Guru</span>
             </div>
 
             <div class="mentora-workbench-body">
-                <form method="post">
+                {% if pesan_galat %}
+                    <div class="mentora-alert-danger mb-3" role="alert">{{ pesan_galat }}</div>
+                {% endif %}
+
+                {% if tipe_item == 'esai' %}
+                    <div class="mentora-panel-subtle mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-secondary">Siswa: <strong class="text-dark">{{ jawaban.percobaan.siswa.nama }}</strong></span>
+                            <span class="badge-21st font-tabular">Bobot Maks: {{ jawaban.soal.bobot }} Poin</span>
+                        </div>
+                        <div class="small fw-bold text-primary mb-1">Pertanyaan Esai ({{ jawaban.percobaan.kuis.judul }}):</div>
+                        <p class="small text-dark mb-3">{{ jawaban.soal.pertanyaan }}</p>
+                        <div class="small fw-bold text-dark mb-1">Jawaban Tertulis Siswa:</div>
+                        <div class="p-3 bg-white border rounded small text-dark">{{ jawaban.jawaban_teks|default:"(Kosong)"|linebreaksbr }}</div>
+                    </div>
+                {% else %}
+                    <div class="mentora-panel-subtle mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-secondary">Siswa: <strong class="text-dark">{{ pengumpulan.siswa.nama }}</strong></span>
+                            {% if pengumpulan.terlambat %}
+                                <span class="badge-21st badge-21st-warning">Dikumpulkan Terlambat</span>
+                            {% else %}
+                                <span class="badge-21st badge-21st-emerald">Tepat Waktu</span>
+                            {% endif %}
+                        </div>
+                        <div class="small fw-bold text-primary mb-1">{{ pengumpulan.tugas.judul }} ({{ pengumpulan.tugas.modul.mapel.nama }})</div>
+                        <p class="small text-secondary mb-2">{{ pengumpulan.tugas.deskripsi }}</p>
+                        <a href="{{ MEDIA_URL }}{{ pengumpulan.file }}" target="_blank" rel="noopener" class="btn btn-mentora-outline py-1 px-3 small">
+                            Buka / Unduh Berkas Jawaban Siswa
+                        </a>
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
                     {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="id_nilai" class="form-label small fw-bold text-dark mb-1">Skor Penilaian (0–100)</label>
-                        <input type="number" name="nilai" id="id_nilai" class="form-control mentora-form-control font-tabular" min="0" max="100" required>
-                    </div>
-                    <div class="mb-4">
-                        <label for="id_catatan" class="form-label small fw-bold text-dark mb-1">Catatan Umpan Balik untuk Siswa</label>
-                        <textarea name="catatan" id="id_catatan" rows="4" class="form-control mentora-form-control" placeholder="Tuliskan apresiasi dan saran perbaikan konsep untuk siswa..." required></textarea>
-                    </div>
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="mentora-field-error" role="alert">{% for err in field.errors %}<span>{{ err }}</span>{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                        <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-outline">&larr; Kembali ke Dasbor Guru</a>
-                        <button type="submit" class="btn btn-mentora-primary">Simpan Nilai &amp; Umpan Balik</button>
+                        <a href="{% url 'antrean_penilaian' %}" class="btn btn-mentora-outline">&larr; Kembali ke Antrean</a>
+                        <button type="submit" class="btn btn-mentora-primary">Simpan Nilai &amp; Kirim Notifikasi</button>
                     </div>
                 </form>
             </div>

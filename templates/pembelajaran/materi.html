@@ -1,40 +1,58 @@
 {% extends "base.html" %}
-{% block title %}{{ materi.judul|default:"Materi Pembelajaran" }} — Mentora-LMS{% endblock %}
+{% block title %}{{ materi.judul }} — Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-2">
     <div class="col-lg-9">
         <article class="mentora-workbench" aria-labelledby="materiHeading">
-            <div class="mentora-workbench-header">
+            <div class="mentora-workbench-header flex-wrap gap-2">
                 <div>
-                    <h1 id="materiHeading" class="h4 fw-bold mb-1">{{ materi.judul|default:"Materi Konsep & Ringkasan Terstruktur" }}</h1>
-                    <p class="mentora-workbench-subtitle mb-0">
-                        Modul: {{ materi.modul.judul|default:"Modul Dasar" }} &middot; Tipe: {{ materi.tipe|default:"Teks & PDF"|upper }}
-                    </p>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="mentora-mapel-code">{{ mapel.kode }}</span>
+                        <span class="badge-21st badge-21st-primary">{{ materi.modul.judul }}</span>
+                    </div>
+                    <h1 id="materiHeading" class="h4 fw-bold mb-0">{{ materi.judul }}</h1>
                 </div>
-                <span class="badge-21st badge-21st-primary">Materi Belajar</span>
+                {% if sudah_selesai %}
+                    <span class="badge-21st badge-21st-emerald">Sudah Selesai &check;</span>
+                {% else %}
+                    <span class="badge-21st">{{ materi.get_tipe_display }}</span>
+                {% endif %}
             </div>
 
             <div class="mentora-workbench-body p-4">
-                <div class="mentora-prose mb-4">
-                    {{ materi.konten_teks|default:"Pelajari penjelasan konsep di bawah ini secara saksama sebelum mengerjakan latihan kuis untuk mengukur pemahamanmu."|linebreaks }}
-                </div>
-
-                {% if materi.file_pdf %}
-                    <div class="mentora-panel-subtle d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                        <div>
-                            <div class="fw-bold small text-dark">Lampiran Modul PDF</div>
-                            <div class="small text-secondary font-mono-code">{{ materi.file_pdf }}</div>
-                        </div>
-                        <a href="{{ materi.file_pdf }}" class="btn btn-mentora-outline" target="_blank" rel="noopener">Unduh PDF</a>
+                {% if materi.konten_teks %}
+                    <div class="mentora-prose mb-4">
+                        {{ materi.konten_teks|linebreaks }}
                     </div>
                 {% endif %}
 
+                {% if materi.gambar %}
+                    <div class="mb-4 text-center">
+                        <img src="{{ MEDIA_URL }}{{ materi.gambar }}" alt="Ilustrasi {{ materi.judul }}" class="img-fluid rounded border">
+                    </div>
+                {% endif %}
+
+                {% if materi.file_pdf %}
+                    <div class="mentora-panel-subtle d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <div class="fw-bold small text-dark">Dokumen Materi PDF</div>
+                            <div class="small text-secondary">Baca langsung di penampil bawah atau unduh ke perangkatmu</div>
+                        </div>
+                        <a href="{{ MEDIA_URL }}{{ materi.file_pdf }}" class="btn btn-mentora-outline" download>
+                            Unduh PDF
+                        </a>
+                    </div>
+                    <iframe src="{{ MEDIA_URL }}{{ materi.file_pdf }}" title="Penampil PDF {{ materi.judul }}" class="mentora-pdf-frame mb-4"></iframe>
+                {% endif %}
+
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                    <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
+                    <a href="{% url 'detail_mapel' mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke {{ mapel.nama }}</a>
                     <form method="post" class="m-0">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-mentora-primary">Tandai Materi Selesai &check;</button>
+                        <button type="submit" class="btn btn-mentora-primary">
+                            {% if sudah_selesai %}Tercatat Selesai &check;{% else %}Tandai Selesai &check;{% endif %}
+                        </button>
                     </form>
                 </div>
             </div>

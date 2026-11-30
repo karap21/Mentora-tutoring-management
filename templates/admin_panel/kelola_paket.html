@@ -1,24 +1,139 @@
 {% extends "base.html" %}
-{% block title %}Kelola Paket Langganan — Panel Admin Mentora-LMS{% endblock %}
+{% block title %}Kelola Paket & Harga — Panel Admin Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="kelolaPaketHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1 id="kelolaPaketHeading" class="h3 fw-bold mb-1">Panel Admin: Kelola Paket &amp; Harga Langganan</h1>
-                <p class="text-secondary small mb-0">Atur tarif bulanan Paket Satuan (MAP-*) dan Paket Bundel Hemat (BDL-*).</p>
+                <h1 id="kelolaPaketHeading" class="h3 fw-bold mb-1">Kelola Paket &amp; Harga Langganan</h1>
+                <p class="text-secondary small mb-0">
+                    Tambah atau perbarui paket satuan (1 mapel) maupun bundel (&ge; 2 mapel) tanpa menghapus riwayat transaksi.
+                </p>
             </div>
-            <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-outline">&larr; Panel Admin Utama</a>
+            <div class="d-flex gap-2">
+                <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-outline">Kelola Guru</a>
+                <a href="{% url 'kelola_materi' %}" class="btn btn-mentora-outline">Kelola Materi</a>
+            </div>
         </div>
     </section>
 
-    <section class="mentora-workbench">
-        <div class="mentora-workbench-body">
-            <div class="mentora-empty-state">
-                <p class="small text-secondary mb-0">Perubahan harga dan status aktif paket akan langsung disinkronkan ke kalkulator beranda.</p>
-            </div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <section class="mentora-workbench">
+                <div class="mentora-workbench-header">
+                    <h2 class="mentora-workbench-title mb-0">
+                        {% if paket_edit %}Ubah Paket: {{ paket_edit.kode }}{% else %}Tambah Paket Baru{% endif %}
+                    </h2>
+                </div>
+                <div class="mentora-workbench-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="aksi" value="simpan">
+                        {{ form.paket_id }}
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="{{ form.kode.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.kode.label }}</label>
+                                {{ form.kode }}
+                                {% if form.kode.errors %}<div class="mentora-field-error">{% for e in form.kode.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="{{ form.jenis.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.jenis.label }}</label>
+                                {{ form.jenis }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.nama.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.nama.label }}</label>
+                            {{ form.nama }}
+                            {% if form.nama.errors %}<div class="mentora-field-error">{% for e in form.nama.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.harga_per_bulan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.harga_per_bulan.label }}</label>
+                            {{ form.harga_per_bulan }}
+                            {% if form.harga_per_bulan.errors %}<div class="mentora-field-error">{% for e in form.harga_per_bulan.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-dark mb-2">{{ form.mapel.label }}</label>
+                            <div class="mentora-checkbox-grid">{{ form.mapel }}</div>
+                            {% if form.mapel.errors %}<div class="mentora-field-error">{% for e in form.mapel.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            {% if paket_edit %}
+                                <a href="{% url 'kelola_paket' %}" class="btn btn-mentora-outline">Batal</a>
+                            {% endif %}
+                            <button type="submit" class="btn btn-mentora-primary flex-grow-1">Simpan Paket</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
         </div>
-    </section>
+
+        <div class="col-lg-7">
+            <section class="mentora-workbench">
+                <div class="mentora-workbench-header">
+                    <h2 class="mentora-workbench-title mb-0">Katalog Paket Terdaftar</h2>
+                    <span class="badge-21st font-tabular">{{ daftar_paket|length }} Paket</span>
+                </div>
+                <div class="mentora-workbench-body p-0">
+                    <div class="table-responsive">
+                        <table class="table mentora-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="ps-4">Kode &amp; Nama</th>
+                                    <th scope="col">Mapel</th>
+                                    <th scope="col">Harga / Bln</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" class="pe-4 text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in daftar_paket %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="mentora-mapel-code">{{ p.kode }}</span>
+                                        <div class="fw-bold small text-dark mt-1">{{ p.nama }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for pm in p.paket_mapel.all %}
+                                                <span class="badge-21st font-mono-code">{{ pm.mapel.kode }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                    <td class="font-tabular fw-bold text-primary">Rp{{ p.harga_per_bulan }}</td>
+                                    <td>
+                                        {% if p.aktif %}
+                                            <span class="badge-21st badge-21st-emerald">Aktif</span>
+                                        {% else %}
+                                            <span class="badge-21st badge-21st-danger">Nonaktif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="?edit={{ p.id }}" class="btn btn-mentora-outline py-1 px-2 small">Ubah</a>
+                                            <form method="post" class="m-0">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="aksi" value="toggle_status">
+                                                <input type="hidden" name="paket_id" value="{{ p.id }}">
+                                                <button type="submit" class="btn btn-mentora-outline py-1 px-2 small">
+                                                    {% if p.aktif %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
 </div>
 {% endblock %}

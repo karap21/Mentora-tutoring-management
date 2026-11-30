@@ -1,18 +1,83 @@
 {% extends "base.html" %}
-{% block title %}Katalog Paket Langganan — Mentora-LMS{% endblock %}
+{% block title %}Katalog Paket Belajar — Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="katalogLanggananHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1 id="katalogLanggananHeading" class="h3 fw-bold mb-1">Katalog Paket Belajar</h1>
-                <p class="text-secondary small mb-0">Pilih paket satuan atau bundel hemat, atur durasi 1–12 bulan (potongan 20% khusus 12 bulan).</p>
+                <h1 id="katalogLanggananHeading" class="h3 fw-bold mb-1">Katalog Paket Langganan</h1>
+                <p class="text-secondary small mb-0">
+                    Cari paket dengan kode resmi atau pilih langsung dari daftar di bawah. Durasi 12 bulan memperoleh diskon 20%.
+                </p>
             </div>
-            <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Dasbor Siswa</a>
+            <div class="d-flex gap-2">
+                <a href="{% url 'keranjang' %}" class="btn btn-mentora-primary">Buka Keranjang</a>
+                <a href="{% url 'riwayat_transaksi' %}" class="btn btn-mentora-outline">Riwayat Tagihan</a>
+            </div>
         </div>
     </section>
 
+    <!-- Kotak Pencarian Kode Paket (POS Fitur 1 - FR-07) -->
+    <section class="mentora-workbench mb-4" aria-labelledby="cariKodeHeading">
+        <div class="mentora-workbench-header">
+            <div>
+                <h2 id="cariKodeHeading" class="mentora-workbench-title">Cari Paket Berdasarkan Kode</h2>
+                <p class="mentora-workbench-subtitle mb-0">Ketik kode paket (tidak membedakan huruf besar dan kecil) untuk melihat rincian mapel dan harga</p>
+            </div>
+            <span class="badge-21st badge-21st-primary">Pencarian Cepat</span>
+        </div>
+        <div class="mentora-workbench-body">
+            {% if pesan_galat %}
+                <div class="mentora-alert-danger mb-3" role="alert">{{ pesan_galat }}</div>
+            {% endif %}
+
+            <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="aksi" value="cari">
+                <div class="col-md-8 col-lg-9">
+                    <label for="{{ form.kode_paket.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
+                        {{ form.kode_paket.label }}
+                    </label>
+                    {{ form.kode_paket }}
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <button type="submit" class="btn btn-mentora-primary w-100">Cari Kode Paket</button>
+                </div>
+            </form>
+
+            {% if paket_ditemukan %}
+                <div class="mentora-rec-box mt-3">
+                    <div class="row align-items-center gy-3">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="mentora-mapel-code">{{ paket_ditemukan.kode }}</span>
+                                <span class="badge-21st badge-21st-emerald">{{ paket_ditemukan.get_jenis_display }}</span>
+                            </div>
+                            <h3 class="h5 fw-bold text-dark mb-1">{{ paket_ditemukan.nama }}</h3>
+                            <p class="small text-secondary mb-1">
+                                <strong>Cakupan Mata Pelajaran:</strong>
+                                {% for m in paket_ditemukan.daftar_mapel %}
+                                    {{ m.nama }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                            <div class="fw-bold text-primary font-tabular">Harga: Rp{{ paket_ditemukan.harga_per_bulan }} / bulan</div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <form method="post" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="aksi" value="tambah_keranjang">
+                                <input type="hidden" name="kode_paket" value="{{ paket_ditemukan.kode }}">
+                                <button type="submit" class="btn btn-mentora-primary w-100">Tambah ke Keranjang &rarr;</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Daftar Seluruh Paket Aktif -->
     <div class="row g-3">
         {% for pkt in daftar_paket %}
             <div class="col-md-6 col-lg-4">
@@ -20,19 +85,30 @@
                     <div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="mentora-mapel-code">{{ pkt.kode }}</span>
-                            <span class="badge-21st badge-21st-primary">{{ pkt.jenis|title }}</span>
+                            <span class="badge-21st {% if pkt.jenis == 'bundel' %}badge-21st-emerald{% else %}badge-21st-primary{% endif %}">
+                                {{ pkt.get_jenis_display }}
+                            </span>
                         </div>
                         <h2 class="h5 fw-bold text-dark mb-1">{{ pkt.nama }}</h2>
-                        <div class="font-tabular fw-bold text-primary mb-2">Rp {{ pkt.harga_per_bulan }} / bulan</div>
+                        <div class="h6 fw-bold text-primary font-tabular mb-2">Rp{{ pkt.harga_per_bulan }} <span class="small fw-normal text-secondary">/ bulan</span></div>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for pm in pkt.paket_mapel.all %}
+                                <span class="badge-21st font-mono-code">{{ pm.mapel.kode }}</span>
+                            {% endfor %}
+                        </div>
                     </div>
-                    <a href="{% url 'beranda' %}#kalkulator-langganan" class="btn btn-mentora-primary w-100">Hitung &amp; Pilih Paket</a>
+                    <form method="post" class="m-0 pt-2 border-top">
+                        {% csrf_token %}
+                        <input type="hidden" name="aksi" value="tambah_keranjang">
+                        <input type="hidden" name="kode_paket" value="{{ pkt.kode }}">
+                        <button type="submit" class="btn btn-mentora-primary w-100">Tambah ke Keranjang</button>
+                    </form>
                 </article>
             </div>
         {% empty %}
             <div class="col-12">
                 <div class="mentora-empty-state">
-                    <p class="small text-secondary mb-3">Lihat simulasi biaya lengkap paket bundel dan satuan di kalkulator langganan.</p>
-                    <a href="{% url 'beranda' %}#kalkulator-langganan" class="btn btn-mentora-primary">Buka Kalkulator Paket</a>
+                    <p class="small text-secondary mb-0">Belum ada paket belajar aktif yang tersedia di katalog.</p>
                 </div>
             </div>
         {% endfor %}

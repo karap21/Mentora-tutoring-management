@@ -6,19 +6,199 @@
     <section class="mentora-workspace-header" aria-labelledby="kelolaMateriHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <h1 id="kelolaMateriHeading" class="h3 fw-bold mb-1">Panel Admin: Kelola Modul &amp; Materi</h1>
-                <p class="text-secondary small mb-0">Atur urutan materi bacaan teks, berkas PDF, dan tugas pada Modul Dasar &amp; Lanjutan.</p>
+                <h1 id="kelolaMateriHeading" class="h3 fw-bold mb-1">Kelola Modul, Materi, Tugas, &amp; Kuis</h1>
+                <p class="text-secondary small mb-0">Pilih mata pelajaran, kelola modul dasar/lanjutan, unggah materi teks/PDF (maks. 10 MB), dan atur bank kuis.</p>
             </div>
-            <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-outline">&larr; Panel Admin Utama</a>
+            <div class="d-flex flex-wrap gap-2">
+                {% if mapel_aktif %}
+                    <a href="{% url 'kelola_kuis_diagnostik' mapel_aktif.kode %}" class="btn btn-mentora-primary">
+                        Kelola Kuis Diagnostik ({{ mapel_aktif.kode }})
+                    </a>
+                {% endif %}
+                <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-outline">Kelola Guru</a>
+            </div>
+        </div>
+
+        <!-- Tab Pemilih Mata Pelajaran -->
+        <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+            {% for m in daftar_mapel %}
+                <a href="?mapel={{ m.kode }}"
+                   class="btn {% if mapel_aktif and mapel_aktif.id == m.id %}btn-mentora-primary{% else %}btn-mentora-outline{% endif %} py-1 px-3 small">
+                    {{ m.kode }} &mdash; {{ m.nama }}
+                </a>
+            {% endfor %}
         </div>
     </section>
 
-    <section class="mentora-workbench">
-        <div class="mentora-workbench-body">
-            <div class="mentora-empty-state">
-                <p class="small text-secondary mb-0">Pilih mata pelajaran untuk menambah atau memperbarui materi pembelajaran.</p>
+    {% if mapel_aktif %}
+        <div class="row g-4">
+            <!-- Form Tambah Modul & Materi -->
+            <div class="col-lg-5">
+                <section class="mentora-workbench mb-4">
+                    <div class="mentora-workbench-header">
+                        <h2 class="mentora-workbench-title mb-0">1. Buat Modul Baru ({{ mapel_aktif.nama }})</h2>
+                    </div>
+                    <div class="mentora-workbench-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="jenis_form" value="tambah_modul">
+                            <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark mb-1">{{ form_modul.judul.label }}</label>
+                                {{ form_modul.judul }}
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-7">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_modul.level.label }}</label>
+                                    {{ form_modul.level }}
+                                </div>
+                                <div class="col-5">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_modul.urutan.label }}</label>
+                                    {{ form_modul.urutan }}
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-mentora-primary w-100">Simpan Modul</button>
+                        </form>
+                    </div>
+                </section>
+
+                {% if daftar_modul %}
+                    <section class="mentora-workbench mb-4">
+                        <div class="mentora-workbench-header">
+                            <h2 class="mentora-workbench-title mb-0">2. Tambah Materi ke Modul</h2>
+                        </div>
+                        <div class="mentora-workbench-body">
+                            <form method="post" enctype="multipart/form-data" novalidate>
+                                {% csrf_token %}
+                                <input type="hidden" name="jenis_form" value="tambah_materi">
+                                <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">Pilih Modul Tujuan</label>
+                                    <select name="modul_id" class="form-select mentora-form-control" required>
+                                        {% for mod in daftar_modul %}
+                                            <option value="{{ mod.id }}">{{ mod.judul }} ({{ mod.get_level_display }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_materi.judul.label }}</label>
+                                    {{ form_materi.judul }}
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-7">
+                                        <label class="form-label small fw-bold text-dark mb-1">{{ form_materi.tipe.label }}</label>
+                                        {{ form_materi.tipe }}
+                                    </div>
+                                    <div class="col-5">
+                                        <label class="form-label small fw-bold text-dark mb-1">{{ form_materi.urutan.label }}</label>
+                                        {{ form_materi.urutan }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_materi.konten_teks.label }}</label>
+                                    {{ form_materi.konten_teks }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_materi.file_pdf.label }}</label>
+                                    {{ form_materi.file_pdf }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_materi.gambar.label }}</label>
+                                    {{ form_materi.gambar }}
+                                </div>
+                                <button type="submit" class="btn btn-mentora-primary w-100">Tambahkan Materi</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <section class="mentora-workbench">
+                        <div class="mentora-workbench-header">
+                            <h2 class="mentora-workbench-title mb-0">3. Tambah Tugas Mandiri</h2>
+                        </div>
+                        <div class="mentora-workbench-body">
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+                                <input type="hidden" name="jenis_form" value="tambah_tugas">
+                                <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">Modul Tujuan</label>
+                                    <select name="modul_id" class="form-select mentora-form-control" required>
+                                        {% for mod in daftar_modul %}
+                                            <option value="{{ mod.id }}">{{ mod.judul }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_tugas.judul.label }}</label>
+                                    {{ form_tugas.judul }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_tugas.deskripsi.label }}</label>
+                                    {{ form_tugas.deskripsi }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_tugas.tenggat.label }}</label>
+                                    {{ form_tugas.tenggat }}
+                                </div>
+                                <button type="submit" class="btn btn-mentora-outline w-100">Simpan Tugas</button>
+                            </form>
+                        </div>
+                    </section>
+                {% endif %}
+            </div>
+
+            <!-- Daftar Modul & Materi -->
+            <div class="col-lg-7">
+                <div class="d-flex flex-column gap-3">
+                    {% for mod in daftar_modul %}
+                        <section class="mentora-workbench">
+                            <div class="mentora-workbench-header flex-wrap gap-2">
+                                <div>
+                                    <h2 class="mentora-workbench-title mb-0">{{ mod.urutan }}. {{ mod.judul }}</h2>
+                                    <span class="badge-21st {% if mod.level == 'dasar' %}badge-21st-emerald{% else %}badge-21st-primary{% endif %} mt-1">
+                                        Level {{ mod.get_level_display }}
+                                    </span>
+                                </div>
+                                <a href="{% url 'kelola_kuis' mod.id %}" class="btn btn-mentora-primary py-1 px-3 small">
+                                    Kelola Kuis &amp; Soal ({{ mod.kuis.count }}) &rarr;
+                                </a>
+                            </div>
+                            <div class="mentora-workbench-body">
+                                <div class="small fw-bold text-dark mb-2">Urutan Materi ({{ mod.materi.count }}):</div>
+                                <div class="d-flex flex-column gap-2 mb-3">
+                                    {% for mat in mod.materi.all %}
+                                        <div class="mentora-panel-subtle d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong class="small text-dark">{{ mat.urutan }}. {{ mat.judul }}</strong>
+                                                <span class="badge-21st ms-1">{{ mat.get_tipe_display }}</span>
+                                            </div>
+                                            {% if mat.file_pdf %}
+                                                <a href="{{ MEDIA_URL }}{{ mat.file_pdf }}" target="_blank" rel="noopener" class="small fw-semibold text-primary">PDF</a>
+                                            {% endif %}
+                                        </div>
+                                    {% empty %}
+                                        <div class="small text-secondary">Belum ada materi pada modul ini.</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="small fw-bold text-dark mb-1">Tugas Mandiri ({{ mod.tugas.count }}):</div>
+                                <ul class="small text-secondary mb-0">
+                                    {% for tgs in mod.tugas.all %}
+                                        <li><strong>{{ tgs.judul }}</strong> &mdash; Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</li>
+                                    {% empty %}
+                                        <li>Belum ada tugas pada modul ini.</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </section>
+                    {% empty %}
+                        <div class="mentora-empty-state">
+                            <p class="small text-secondary mb-0">Belum ada modul terdaftar pada mata pelajaran {{ mapel_aktif.nama }}.</p>
+                        </div>
+                    {% endfor %}
+                </div>
             </div>
         </div>
-    </section>
+    {% endif %}
 </div>
 {% endblock %}

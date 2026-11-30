@@ -1,0 +1,197 @@
+=====================================================================
+LAPORAN EVALUASI MODEL DECISION TREE REKOMENDASI MAPEL MENTORA-LMS
+=====================================================================
+Jumlah Baris Dataset  : 1000 baris (Latih: 800, Uji: 200)
+Jumlah Fitur Masukan  : 29 kolom
+Kriteria Pemisahan    : Gini Impurity
+max_depth Terpilih    : 11 (5-Fold Stratified Cross-Validation)
+Skor Rata-rata CV     : 88.00%
+Akurasi Data Uji (20%): 88.00% (Target SKPL AI-07 >= 85%)
+
+1. Hasil 5-Fold Cross-Validation (max_depth 3 s.d. 12):
+  - max_depth= 3 : rata-rata akurasi 5-fold CV = 0.5800
+  - max_depth= 4 : rata-rata akurasi 5-fold CV = 0.6800
+  - max_depth= 5 : rata-rata akurasi 5-fold CV = 0.7312
+  - max_depth= 6 : rata-rata akurasi 5-fold CV = 0.7600
+  - max_depth= 7 : rata-rata akurasi 5-fold CV = 0.7863
+  - max_depth= 8 : rata-rata akurasi 5-fold CV = 0.8237
+  - max_depth= 9 : rata-rata akurasi 5-fold CV = 0.8650
+  - max_depth=10 : rata-rata akurasi 5-fold CV = 0.8750
+  - max_depth=11 : rata-rata akurasi 5-fold CV = 0.8800
+  - max_depth=12 : rata-rata akurasi 5-fold CV = 0.8712
+
+2. Classification Report per Mata Pelajaran (Data Uji):
+              precision    recall  f1-score   support
+
+         BIN     0.8857    0.8857    0.8857        35
+         BIG     0.9667    0.9062    0.9355        32
+         MTK     0.7714    0.8710    0.8182        31
+         FIS     0.8214    0.7931    0.8070        29
+         KIM     0.8800    0.8800    0.8800        25
+         BIO     0.9600    0.9231    0.9412        26
+         PPK     0.9091    0.9091    0.9091        22
+
+    accuracy                         0.8800       200
+   macro avg     0.8849    0.8812    0.8824       200
+weighted avg     0.8831    0.8800    0.8809       200
+
+3. Confusion Matrix 7x7 (Data Uji):
+            Pred_BIN  Pred_BIG  Pred_MTK  Pred_FIS  Pred_KIM  Pred_BIO  Pred_PPK
+Aktual_BIN        31         0         1         2         1         0         0
+Aktual_BIG         3        29         0         0         0         0         0
+Aktual_MTK         0         0        27         2         1         0         1
+Aktual_FIS         0         0         4        23         1         0         1
+Aktual_KIM         1         1         1         0        22         0         0
+Aktual_BIO         0         0         2         0         0        24         0
+Aktual_PPK         0         0         0         1         0         1        20
+
+4. Cuplikan Aturan Pohon Keputusan (Kedalaman <= 5):
+|--- idx_terendah <= 2.50
+|   |--- terendah_BIG <= 0.50
+|   |   |--- terendah_BIN <= 0.50
+|   |   |   |--- margin_prioritas <= 5.00
+|   |   |   |   |--- minat_MTK <= 0.50
+|   |   |   |   |   |--- minat_PPK <= 0.50
+|   |   |   |   |   |   |--- truncated branch of depth 6
+|   |   |   |   |   |--- minat_PPK >  0.50
+|   |   |   |   |   |   |--- class: PPK
+|   |   |   |   |--- minat_MTK >  0.50
+|   |   |   |   |   |--- class: MTK
+|   |   |   |--- margin_prioritas >  5.00
+|   |   |   |   |--- skor_PPK <= 75.00
+|   |   |   |   |   |--- class: MTK
+|   |   |   |   |--- skor_PPK >  75.00
+|   |   |   |   |   |--- skor_BIO <= 25.00
+|   |   |   |   |   |   |--- class: FIS
+|   |   |   |   |   |--- skor_BIO >  25.00
+|   |   |   |   |   |   |--- truncated branch of depth 3
+|   |   |--- terendah_BIN >  0.50
+|   |   |   |--- margin_prioritas <= 5.00
+|   |   |   |   |--- minat_BIN <= 0.50
+|   |   |   |   |   |--- minat_MTK <= 0.50
+|   |   |   |   |   |   |--- truncated branch of depth 6
+|   |   |   |   |   |--- minat_MTK >  0.50
+|   |   |   |   |   |   |--- truncated branch of depth 3
+|   |   |   |   |--- minat_BIN >  0.50
+|   |   |   |   |   |--- skor_MTK <= 10.00
+|   |   |   |   |   |   |--- class: MTK
+|   |   |   |   |   |--- skor_MTK >  10.00
+|   |   |   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- margin_prioritas >  5.00
+|   |   |   |   |--- skor_PPK <= 95.00
+|   |   |   |   |   |--- class: BIN
+|   |   |   |   |--- skor_PPK >  95.00
+|   |   |   |   |   |--- minat_FIS <= 0.50
+|   |   |   |   |   |   |--- class: BIN
+|   |   |   |   |   |--- minat_FIS >  0.50
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |--- terendah_BIG >  0.50
+|   |   |--- margin_prioritas <= 5.00
+|   |   |   |--- minat_BIG <= 0.50
+|   |   |   |   |--- idx_minat <= 5.50
+|   |   |   |   |   |--- idx_minat <= 1.00
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |   |--- idx_minat >  1.00
+|   |   |   |   |   |   |--- truncated branch of depth 5
+|   |   |   |   |--- idx_minat >  5.50
+|   |   |   |   |   |--- class: PPK
+|   |   |   |--- minat_BIG >  0.50
+|   |   |   |   |--- skor_BIN <= 15.00
+|   |   |   |   |   |--- skor_FIS <= 70.00
+|   |   |   |   |   |   |--- class: BIN
+|   |   |   |   |   |--- skor_FIS >  70.00
+|   |   |   |   |   |   |--- class: BIG
+|   |   |   |   |--- skor_BIN >  15.00
+|   |   |   |   |   |--- tujuan_utbk <= 0.50
+|   |   |   |   |   |   |--- class: BIG
+|   |   |   |   |   |--- tujuan_utbk >  0.50
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |--- margin_prioritas >  5.00
+|   |   |   |--- skor_BIG <= 5.00
+|   |   |   |   |--- class: BIG
+|   |   |   |--- skor_BIG >  5.00
+|   |   |   |   |--- skor_PPK <= 15.00
+|   |   |   |   |   |--- selisih <= 35.00
+|   |   |   |   |   |   |--- class: BIG
+|   |   |   |   |   |--- selisih >  35.00
+|   |   |   |   |   |   |--- class: KIM
+|   |   |   |   |--- skor_PPK >  15.00
+|   |   |   |   |   |--- skor_BIN <= 25.00
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |   |--- skor_BIN >  25.00
+|   |   |   |   |   |   |--- truncated branch of depth 4
+|--- idx_terendah >  2.50
+|   |--- idx_terendah <= 3.50
+|   |   |--- margin_prioritas <= 5.00
+|   |   |   |--- minat_FIS <= 0.50
+|   |   |   |   |--- minat_PPK <= 0.50
+|   |   |   |   |   |--- idx_minat <= 2.50
+|   |   |   |   |   |   |--- truncated branch of depth 3
+|   |   |   |   |   |--- idx_minat >  2.50
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- minat_PPK >  0.50
+|   |   |   |   |   |--- skor_KIM <= 75.00
+|   |   |   |   |   |   |--- class: PPK
+|   |   |   |   |   |--- skor_KIM >  75.00
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- minat_FIS >  0.50
+|   |   |   |   |--- skor_MTK <= 15.00
+|   |   |   |   |   |--- class: PPK
+|   |   |   |   |--- skor_MTK >  15.00
+|   |   |   |   |   |--- skor_MTK <= 90.00
+|   |   |   |   |   |   |--- class: FIS
+|   |   |   |   |   |--- skor_MTK >  90.00
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |--- margin_prioritas >  5.00
+|   |   |   |--- selisih <= 25.00
+|   |   |   |   |--- skor_KIM <= 45.00
+|   |   |   |   |   |--- class: KIM
+|   |   |   |   |--- skor_KIM >  45.00
+|   |   |   |   |   |--- class: FIS
+|   |   |   |--- selisih >  25.00
+|   |   |   |   |--- class: FIS
+|   |--- idx_terendah >  3.50
+|   |   |--- terendah_KIM <= 0.50
+|   |   |   |--- idx_terendah <= 5.50
+|   |   |   |   |--- margin_prioritas <= 5.00
+|   |   |   |   |   |--- minat_BIO <= 0.50
+|   |   |   |   |   |   |--- truncated branch of depth 5
+|   |   |   |   |   |--- minat_BIO >  0.50
+|   |   |   |   |   |   |--- class: BIO
+|   |   |   |   |--- margin_prioritas >  5.00
+|   |   |   |   |   |--- margin_prioritas <= 85.00
+|   |   |   |   |   |   |--- class: BIO
+|   |   |   |   |   |--- margin_prioritas >  85.00
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- idx_terendah >  5.50
+|   |   |   |   |--- margin_prioritas <= 5.00
+|   |   |   |   |   |--- idx_minat <= 5.50
+|   |   |   |   |   |   |--- truncated branch of depth 6
+|   |   |   |   |   |--- idx_minat >  5.50
+|   |   |   |   |   |   |--- class: PPK
+|   |   |   |   |--- margin_prioritas >  5.00
+|   |   |   |   |   |--- minat_KIM <= 0.50
+|   |   |   |   |   |   |--- truncated branch of depth 3
+|   |   |   |   |   |--- minat_KIM >  0.50
+|   |   |   |   |   |   |--- truncated branch of depth 3
+|   |   |--- terendah_KIM >  0.50
+|   |   |   |--- margin_prioritas <= 5.00
+|   |   |   |   |--- minat_KIM <= 0.50
+|   |   |   |   |   |--- minat_BIO <= 0.50
+|   |   |   |   |   |   |--- truncated branch of depth 5
+|   |   |   |   |   |--- minat_BIO >  0.50
+|   |   |   |   |   |   |--- class: BIO
+|   |   |   |   |--- minat_KIM >  0.50
+|   |   |   |   |   |--- skor_BIG <= 35.00
+|   |   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |   |--- skor_BIG >  35.00
+|   |   |   |   |   |   |--- class: KIM
+|   |   |   |--- margin_prioritas >  5.00
+|   |   |   |   |--- bobot_tujuan <= 30.00
+|   |   |   |   |   |--- class: KIM
+|   |   |   |   |--- bobot_tujuan >  30.00
+|   |   |   |   |   |--- skor_BIG <= 45.00
+|   |   |   |   |   |   |--- truncated branch of depth 3
+|   |   |   |   |   |--- skor_BIG >  45.00
+|   |   |   |   |   |   |--- truncated branch of depth 3
+

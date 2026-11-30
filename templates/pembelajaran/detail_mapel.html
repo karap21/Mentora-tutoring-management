@@ -1,58 +1,147 @@
 {% extends "base.html" %}
-{% block title %}Detail Mata Pelajaran & Jalur Modul — Mentora-LMS{% endblock %}
+{% block title %}{{ mapel.nama }} — Modul & Materi Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="detailMapelHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <span class="mentora-mapel-code mb-2 d-inline-block">{{ mapel.kode|default:"MAP-MTK" }}</span>
-                <h1 id="detailMapelHeading" class="h3 fw-bold mb-1">{{ mapel.nama|default:"Matematika SMA" }}</h1>
-                <p class="text-secondary small mb-0">Selesaikan materi berurutan atau buka Modul Lanjutan melalui skor Pretest &ge; 85 / Kuis Dasar &ge; 75.</p>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="mentora-mapel-code">{{ mapel.kode }}</span>
+                    {% if skor_pretest != None %}
+                        <span class="badge-21st badge-21st-primary font-tabular">Skor Pretest: {{ skor_pretest|floatformat:0 }} / 100</span>
+                    {% endif %}
+                </div>
+                <h1 id="detailMapelHeading" class="h3 fw-bold mb-1">{{ mapel.nama }}</h1>
+                <p class="text-secondary small mb-0">
+                    Pelajari Modul Dasar terlebih dahulu, atau buka Modul Lanjutan otomatis saat Pretest &ge; 85 maupun seluruh Kuis Dasar &ge; 75.
+                </p>
             </div>
-            <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Kembali ke Dasbor</a>
+            <a href="{% url 'mapel_saya' %}" class="btn btn-mentora-outline">&larr; Semua Mapel Saya</a>
         </div>
     </section>
 
-    <div class="mentora-workbench">
-        <div class="mentora-workbench-header">
-            <div>
-                <h2 class="mentora-workbench-title">Daftar Modul Pembelajaran</h2>
-                <p class="mentora-workbench-subtitle">Status ketersediaan modul disesuaikan dengan capaian diagnostik dan kuis latihanmu</p>
+    {% if belum_berlangganan %}
+        <section class="mentora-workbench">
+            <div class="mentora-workbench-body">
+                <div class="mentora-empty-state">
+                    <h2 class="h5 fw-bold text-dark mb-2">Mata Pelajaran Ini Belum Termasuk dalam Langganan Aktif</h2>
+                    <p class="small text-secondary mb-3">
+                        Untuk mempelajari materi, mengerjakan kuis latihan, dan mengumpulkan tugas pada mata pelajaran <strong>{{ mapel.nama }}</strong>,
+                        silakan berlangganan paket <strong>{{ kode_paket_satuan }}</strong> atau paket bundel yang mencakupnya.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a href="{% url 'keranjang' %}?paket={{ kode_paket_satuan }}&amp;durasi=12" class="btn btn-mentora-primary">
+                            Langganan {{ mapel.nama }} Sekarang
+                        </a>
+                        <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline">Lihat Semua Paket</a>
+                    </div>
+                </div>
             </div>
-            <span class="badge-21st badge-21st-primary">Jalur Adaptif</span>
-        </div>
+        </section>
+    {% else %}
+        <div class="d-flex flex-column gap-4">
+            {% for item in modul_data %}
+                <section class="mentora-workbench" aria-label="{{ item.modul.judul }}">
+                    <div class="mentora-workbench-header flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            {% if item.terkunci %}
+                                <span aria-hidden="true" title="Modul Terkunci">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </span>
+                            {% else %}
+                                <span aria-hidden="true" title="Modul Terbuka">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                                    </svg>
+                                </span>
+                            {% endif %}
+                            <div>
+                                <h2 class="mentora-workbench-title mb-0">{{ item.modul.judul }}</h2>
+                                <p class="mentora-workbench-subtitle mb-0">Level: {{ item.modul.get_level_display }} &middot; Urutan #{{ item.modul.urutan }}</p>
+                            </div>
+                        </div>
+                        {% if item.terkunci %}
+                            <span class="badge-21st badge-21st-warning">Terkunci</span>
+                        {% else %}
+                            <span class="badge-21st badge-21st-emerald">Terbuka</span>
+                        {% endif %}
+                    </div>
 
-        <div class="mentora-workbench-body">
-            <div class="mentora-module-track">
-                {% for mod in modul_list %}
-                    <div class="mentora-module-node {% if mod.level == 'dasar' %}is-unlocked{% else %}is-locked{% endif %}">
-                        <div>
-                            <div class="fw-bold small text-dark">{{ mod.judul }} ({{ mod.level|title }})</div>
-                            <div class="mentora-module-desc">Materi bacaan, berkas PDF, kuis latihan, dan tugas mandiri</div>
-                        </div>
-                        <span class="mentora-status-badge {% if mod.level == 'dasar' %}unlocked{% else %}locked{% endif %}">
-                            {% if mod.level == 'dasar' %}Terbuka{% else %}Adaptif{% endif %}
-                        </span>
+                    <div class="mentora-workbench-body">
+                        {% if item.terkunci %}
+                            <div class="mentora-rec-box">
+                                <div class="fw-bold small text-primary mb-1">Syarat Membuka Modul Lanjutan</div>
+                                <p class="small text-secondary mb-2">
+                                    Modul Lanjutan terbuka otomatis apabila kamu memenuhi salah satu syarat berikut:
+                                </p>
+                                <ul class="small text-dark mb-0">
+                                    <li>Skor Tes Diagnostik <strong>{{ mapel.nama }} &ge; 85</strong>, atau</li>
+                                    <li>Seluruh Kuis Latihan pada <strong>Modul Dasar {{ mapel.nama }}</strong> memiliki skor otomatis terbaik <strong>&ge; 75</strong> (nilai esai tidak dihitung sebagai syarat pembuka kunci).</li>
+                                </ul>
+                            </div>
+                        {% else %}
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <h3 class="h6 fw-bold text-dark mb-2">Daftar Materi Pembelajaran</h3>
+                                    <div class="d-flex flex-column gap-2">
+                                        {% for mat in item.materi_items %}
+                                            <div class="mentora-panel-subtle d-flex justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <div class="fw-semibold small text-dark">{{ mat.obj.urutan }}. {{ mat.obj.judul }}</div>
+                                                    <span class="badge-21st mt-1">{{ mat.obj.get_tipe_display }}</span>
+                                                    {% if mat.selesai %}
+                                                        <span class="badge-21st badge-21st-emerald mt-1">Selesai &check;</span>
+                                                    {% endif %}
+                                                </div>
+                                                <a href="{% url 'detail_materi' mat.obj.id %}" class="btn btn-mentora-outline py-1 px-3 small">
+                                                    Pelajari
+                                                </a>
+                                            </div>
+                                        {% empty %}
+                                            <div class="small text-secondary">Belum ada materi pada modul ini.</div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <h3 class="h6 fw-bold text-dark mb-2">Kuis Latihan &amp; Tugas Mandiri</h3>
+                                    <div class="d-flex flex-column gap-2">
+                                        {% for kuis in item.kuis_list %}
+                                            <div class="mentora-panel-subtle d-flex justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <div class="fw-semibold small text-dark">{{ kuis.judul }}</div>
+                                                    <span class="small text-secondary">Boleh diulang; nilai tertinggi disimpan</span>
+                                                </div>
+                                                <a href="{% url 'kerjakan_kuis' kuis.id %}" class="btn btn-mentora-primary py-1 px-3 small">
+                                                    Kerjakan Kuis
+                                                </a>
+                                            </div>
+                                        {% endfor %}
+
+                                        {% for tgs in item.tugas_list %}
+                                            <div class="mentora-panel-subtle d-flex justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <div class="fw-semibold small text-dark">{{ tgs.judul }}</div>
+                                                    <span class="small text-secondary font-tabular">Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</span>
+                                                </div>
+                                                <a href="{% url 'detail_tugas' tgs.id %}" class="btn btn-mentora-outline py-1 px-3 small">
+                                                    Unggah Tugas
+                                                </a>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
-                {% empty %}
-                    <div class="mentora-module-node is-unlocked">
-                        <div>
-                            <div class="fw-bold small text-dark">Modul 1 &middot; Tingkat Dasar</div>
-                            <div class="mentora-module-desc">Materi fondasi konsep, ringkasan PDF, dan kuis latihan dasar</div>
-                        </div>
-                        <span class="mentora-status-badge unlocked">Terbuka</span>
-                    </div>
-                    <div class="mentora-module-node is-locked">
-                        <div>
-                            <div class="fw-bold small text-dark">Modul 2 &middot; Tingkat Lanjutan</div>
-                            <div class="mentora-module-desc">Terbuka otomatis saat Pretest &ge; 85 atau Kuis Dasar &ge; 75</div>
-                        </div>
-                        <span class="mentora-status-badge locked">Bertahap</span>
-                    </div>
-                {% endfor %}
-            </div>
+                </section>
+            {% endfor %}
         </div>
-    </div>
+    {% endif %}
 </div>
 {% endblock %}

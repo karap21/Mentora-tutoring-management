@@ -2232,3 +2232,99 @@ details.mentora-module-interactive {
         animation: none !important;
     }
 }
+
+
+/* ==========================================================================
+   Komponen Tambahan Ruang Belajar, Penilaian, Katalog, & Panel Admin
+   ========================================================================== */
+.mentora-stat-tile {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--primitive-radius-md);
+    padding: 1rem 1.2rem;
+    box-shadow: var(--primitive-shadow-xs);
+    height: 100%;
+}
+
+.mentora-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.mentora-stat-label {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+.mentora-checkbox-grid ul {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 0.55rem;
+}
+
+.mentora-checkbox-grid li {
+    background-color: var(--color-bg-canvas);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--primitive-radius-sm);
+    padding: 0.5rem 0.75rem;
+}
+
+.mentora-checkbox-grid label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    margin: 0;
+}
+
+.mentora-pdf-frame {
+    width: 100%;
+    min-height: 520px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--primitive-radius-md);
+    background-color: var(--primitive-slate-100);
+}
+
+.mentora-ach-earned {
+    background-color: var(--color-status-success-bg);
+    border: 1.5px solid var(--color-status-success-border);
+}
+
+.mentora-ach-locked {
+    background-color: var(--color-bg-canvas);
+    border: 1px dashed var(--color-border-strong);
+    opacity: 0.82;
+}
+
+.badge-21st-warning {
+    background-color: var(--color-status-warning-bg);
+    color: var(--color-status-warning-strong);
+    border: 1px solid var(--color-status-warning-border);
+}
+
+.badge-21st-danger {
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger-fg);
+    border: 1px solid var(--color-status-danger-border);
+}
+
+@media (max-width: 575.98px) {
+    .mentora-workspace-header,
+    .mentora-panel-card {
+        padding: 1rem 1.05rem;
+    }
+    .mentora-pdf-frame {
+        min-height: 360px;
+    }
+}

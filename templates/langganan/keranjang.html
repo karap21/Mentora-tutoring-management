@@ -1,106 +1,167 @@
 {% extends "base.html" %}
-{% block title %}Keranjang Paket Belajar — Mentora-LMS{% endblock %}
+{% block title %}Keranjang & Durasi Langganan — Mentora-LMS{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center py-3">
-    <div class="col-12 col-md-9 col-lg-6">
-        <section class="mentora-workbench" role="region" aria-labelledby="keranjangHeading">
-            <div class="mentora-workbench-header">
-                <div>
-                    <h1 id="keranjangHeading" class="h4 fw-bold mb-1">Pemesanan Paket Belajar</h1>
-                    <p class="mentora-workbench-subtitle mb-0">Pilih kode paket, durasi berlangganan (1–12 bulan), dan kode promo bila ada</p>
-                </div>
-                <span class="badge-21st badge-21st-primary">Konfirmasi Orang Tua</span>
+<div class="row justify-content-center py-2">
+    <div class="col-lg-10">
+        <div class="row g-4">
+            <!-- Form Input Kode & Durasi -->
+            <div class="col-lg-7">
+                <section class="mentora-workbench h-100" aria-labelledby="keranjangHeading">
+                    <div class="mentora-workbench-header">
+                        <div>
+                            <h1 id="keranjangHeading" class="h4 fw-bold mb-1">Keranjang &amp; Buat Tagihan</h1>
+                            <p class="mentora-workbench-subtitle mb-0">Pilih durasi 1–12 bulan; potongan 20% otomatis untuk durasi tepat 12 bulan</p>
+                        </div>
+                        <span class="badge-21st badge-21st-primary">Konfirmasi Orang Tua</span>
+                    </div>
+
+                    <div class="mentora-workbench-body">
+                        {% if pesan_galat %}
+                            <div class="mentora-alert-danger mb-3" role="alert">{{ pesan_galat }}</div>
+                        {% endif %}
+
+                        {% if tagihan_baru %}
+                            <div class="mentora-alert-success mb-4" role="alert">
+                                <div class="fw-bold mb-1">Tagihan {{ tagihan_baru.nomor_invoice }} Berhasil Dibuat!</div>
+                                <p class="small mb-2">
+                                    Rincian tagihan beserta tautan pembayaran sekali pakai telah dikirim ke email orang tua
+                                    (<strong>{{ user.profil_siswa.email_orang_tua|default:user.email }}</strong>) dan berlaku 72 jam.
+                                </p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'riwayat_transaksi' %}" class="btn btn-mentora-outline py-1 px-3 small">Lihat Riwayat Tagihan</a>
+                                    {% if debug %}
+                                        <a href="{% url 'bayar_tagihan' tagihan_baru.token %}" class="btn btn-mentora-primary py-1 px-3 small">
+                                            Simulasi Buka Link Orang Tua &rarr;
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if tagihan_menunggu_lama %}
+                            <div class="mentora-alert-info mb-4" role="alert">
+                                <div class="fw-bold mb-1">Masih Ada Tagihan Menunggu Pembayaran untuk Paket Ini</div>
+                                <p class="small mb-2">
+                                    Nomor Invoice <span class="font-mono-code fw-bold">{{ tagihan_menunggu_lama.nomor_invoice }}</span>
+                                    sebesar <strong class="font-tabular">Rp{{ tagihan_menunggu_lama.total }}</strong> masih aktif sampai
+                                    {{ tagihan_menunggu_lama.token_berlaku_sampai|date:"d M Y, H:i" }}.
+                                </p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <form method="post" class="m-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="aksi" value="kirim_ulang">
+                                        <input type="hidden" name="tagihan_id" value="{{ tagihan_menunggu_lama.id }}">
+                                        <button type="submit" class="btn btn-mentora-primary py-1 px-3 small">Kirim Ulang Email ke Orang Tua</button>
+                                    </form>
+                                    {% if debug %}
+                                        <a href="{% url 'bayar_tagihan' tagihan_menunggu_lama.token %}" class="btn btn-mentora-outline py-1 px-3 small">
+                                            Buka Link Pembayaran
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <form method="post" novalidate id="keranjangForm">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ form.kode_paket.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
+                                    {{ form.kode_paket.label }}
+                                </label>
+                                {{ form.kode_paket }}
+                                {% if form.kode_paket.errors %}
+                                    <div class="mentora-field-error" role="alert">{% for err in form.kode_paket.errors %}<span>{{ err }}</span>{% endfor %}</div>
+                                {% endif %}
+                                <div class="form-text small text-secondary">
+                                    Belum memilih kode? <a href="{% url 'katalog_paket' %}" class="fw-semibold text-primary">Pilih dari Katalog Paket</a>.
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="{{ form.durasi_bulan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
+                                    {{ form.durasi_bulan.label }}
+                                </label>
+                                {{ form.durasi_bulan }}
+                                {% if form.durasi_bulan.errors %}
+                                    <div class="mentora-field-error" role="alert">{% for err in form.durasi_bulan.errors %}<span>{{ err }}</span>{% endfor %}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" name="aksi" value="hitung" class="btn btn-mentora-outline">
+                                    Hitung Rincian
+                                </button>
+                                <button type="submit" name="aksi" value="buat_tagihan" class="btn btn-mentora-primary flex-grow-1">
+                                    Buat Tagihan &amp; Kirim ke Email Orang Tua
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
             </div>
 
-            <div class="mentora-workbench-body">
-                {% if request.GET.paket %}
-                <div class="mentora-alert-info mb-3 d-flex align-items-start justify-content-between gap-2" role="status">
-                    <div>
-                        <div class="fw-bold small">Pilihan Paket dari Kalkulator</div>
-                        <div class="small">
-                            Paket <span class="font-mono-code fw-bold">{{ request.GET.paket }}</span>
-                            {% if request.GET.durasi %}&middot; <span class="font-tabular fw-semibold">{{ request.GET.durasi }} Bulan</span>{% endif %}
-                            otomatis diisikan ke formulir pemesanan.
+            <!-- Panel Ringkasan Subtotal, Diskon, & Total -->
+            <div class="col-lg-5">
+                <section class="mentora-workbench h-100" aria-labelledby="rincianHeading">
+                    <div class="mentora-workbench-header">
+                        <div>
+                            <h2 id="rincianHeading" class="mentora-workbench-title">Rincian Perhitungan Biaya</h2>
+                            <p class="mentora-workbench-subtitle mb-0">Dihitung otomatis dalam Rupiah bulat</p>
+                        </div>
+                        <span class="badge-21st badge-21st-emerald" id="jsBadgeDiskon">
+                            {% if rincian and rincian.diskon_persen > 0 %}Diskon {{ rincian.diskon_persen }}%{% else %}Tarif Resmi{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="mentora-workbench-body d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="mentora-panel-subtle mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-secondary">Paket Terpilih</span>
+                                    <span class="fw-bold text-dark" id="jsNamaPaket">
+                                        {% if paket_terpilih %}{{ paket_terpilih.kode }} &mdash; {{ paket_terpilih.nama }}{% else %}-{% endif %}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-secondary">Harga per Bulan</span>
+                                    <span class="font-tabular fw-semibold" id="jsHargaBulan">
+                                        {% if paket_terpilih %}Rp{{ paket_terpilih.harga_per_bulan }}{% else %}Rp0{% endif %}
+                                    </span>
+                                </div>
+                                <hr class="my-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-secondary">Subtotal</span>
+                                    <span class="font-tabular fw-semibold" id="jsSubtotal">
+                                        Rp{{ rincian.subtotal|default:0 }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-secondary">Diskon (20% khusus 12 bulan)</span>
+                                    <span class="font-tabular text-success fw-semibold" id="jsDiskon">
+                                        - Rp{{ rincian.diskon_nominal|default:0 }}
+                                    </span>
+                                </div>
+                                <hr class="my-2">
+                                <div class="d-flex justify-content-between align-items-baseline">
+                                    <span class="fw-bold text-dark">Total Tagihan</span>
+                                    <span class="h4 fw-bold text-primary font-tabular mb-0" id="jsTotal">
+                                        Rp{{ rincian.total|default:0 }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mentora-rec-box">
+                            <div class="fw-bold small text-primary mb-1">Masa Berlaku Tautan 72 Jam</div>
+                            <p class="small text-secondary mb-0">
+                                Orang tua cukup membuka tautan di email, mencentang persetujuan ketentuan, dan memasukkan nominal bayar tanpa perlu membuat akun.
+                            </p>
                         </div>
                     </div>
-                    <span class="badge-21st badge-21st-primary font-mono-code">{{ request.GET.paket }}</span>
-                </div>
-                {% endif %}
-
-                {% if pesan_sukses %}
-                    <div class="mentora-alert-success mb-3" role="alert">
-                        {{ pesan_sukses }}
-                    </div>
-                {% endif %}
-
-                {% if pesan_galat or form.non_field_errors %}
-                    <div class="mentora-alert-danger mb-3" role="alert">
-                        {{ pesan_galat }}
-                        {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
-                    </div>
-                {% endif %}
-
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="{{ form.kode_paket.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
-                            {{ form.kode_paket.label }}
-                        </label>
-                        {{ form.kode_paket }}
-                        {% if form.kode_paket.errors %}
-                            <div class="mentora-field-error" role="alert">{% for err in form.kode_paket.errors %}<span>{{ err }}</span>{% endfor %}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ form.durasi_bulan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
-                            {{ form.durasi_bulan.label }}
-                        </label>
-                        {{ form.durasi_bulan }}
-                        {% if form.durasi_bulan.errors %}
-                            <div class="mentora-field-error" role="alert">{% for err in form.durasi_bulan.errors %}<span>{{ err }}</span>{% endfor %}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ form.kode_paket_tambahan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
-                            {{ form.kode_paket_tambahan.label }}
-                        </label>
-                        {{ form.kode_paket_tambahan }}
-                        {% if form.kode_paket_tambahan.errors %}
-                            <div class="mentora-field-error" role="alert">{% for err in form.kode_paket_tambahan.errors %}<span>{{ err }}</span>{% endfor %}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="{{ form.kode_diskon.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
-                            {{ form.kode_diskon.label }}
-                        </label>
-                        {{ form.kode_diskon }}
-                        {% if form.kode_diskon.errors %}
-                            <div class="mentora-field-error" role="alert">{% for err in form.kode_diskon.errors %}<span>{{ err }}</span>{% endfor %}</div>
-                        {% endif %}
-                    </div>
-
-                    <button type="submit" class="btn btn-mentora-primary w-100">
-                        Buat Tagihan
-                    </button>
-                </form>
-
-                <div class="mentora-rec-box mt-4">
-                    <div class="fw-bold small text-primary mb-1">Alur Persetujuan Orang Tua (72 Jam)</div>
-                    <p class="small text-secondary mb-0">
-                        Setelah tagihan dibuat, sistem mengirimkan tautan pembayaran resmi ke alamat email orang tua/wali yang terdaftar.
-                    </p>
-                </div>
-
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-3 border-top">
-                    <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Dasbor Siswa</a>
-                    <a href="{% url 'beranda' %}#kalkulator-langganan" class="fw-bold small text-primary text-decoration-none">Lihat Kalkulator Paket &rarr;</a>
-                </div>
+                </section>
             </div>
-        </section>
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -109,17 +170,45 @@
 <script>
 (function () {
     "use strict";
-    var params = new URLSearchParams(window.location.search);
-    var paket = params.get("paket");
-    var durasi = params.get("durasi");
-    var kodeInput = document.getElementById("{{ form.kode_paket.id_for_label }}");
-    var durasiInput = document.getElementById("{{ form.durasi_bulan.id_for_label }}");
-    if (paket && kodeInput && !kodeInput.value) {
-        kodeInput.value = paket;
+    var petaPaket = {
+        {% for p in daftar_paket %}
+        "{{ p.kode|escapejs }}": { nama: "{{ p.nama|escapejs }}", harga: {{ p.harga_per_bulan }} }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+    var inputKode = document.getElementById("{{ form.kode_paket.id_for_label }}");
+    var inputDurasi = document.getElementById("{{ form.durasi_bulan.id_for_label }}");
+    var elNama = document.getElementById("jsNamaPaket");
+    var elHarga = document.getElementById("jsHargaBulan");
+    var elSub = document.getElementById("jsSubtotal");
+    var elDisk = document.getElementById("jsDiskon");
+    var elTot = document.getElementById("jsTotal");
+    var elBadge = document.getElementById("jsBadgeDiskon");
+
+    function formatRp(n) {
+        return "Rp" + Number(n || 0).toLocaleString("id-ID");
     }
-    if (durasi && durasiInput && !durasiInput.value) {
-        durasiInput.value = durasi;
+
+    function hitungPratinjau() {
+        if (!inputKode || !inputDurasi) return;
+        var kode = (inputKode.value || "").trim().toUpperCase();
+        var durasi = parseInt(inputDurasi.value, 10);
+        var info = petaPaket[kode];
+        if (!info || isNaN(durasi) || durasi < 1 || durasi > 12) return;
+        var subtotal = info.harga * durasi;
+        var persen = durasi === 12 ? 20 : 0;
+        var diskon = Math.floor((subtotal * persen) / 100);
+        var total = subtotal - diskon;
+        if (elNama) elNama.textContent = kode + " \u2014 " + info.nama;
+        if (elHarga) elHarga.textContent = formatRp(info.harga);
+        if (elSub) elSub.textContent = formatRp(subtotal);
+        if (elDisk) elDisk.textContent = "- " + formatRp(diskon);
+        if (elTot) elTot.textContent = formatRp(total);
+        if (elBadge) elBadge.textContent = persen > 0 ? "Diskon 20%" : "Tarif Resmi";
     }
+
+    if (inputKode) inputKode.addEventListener("input", hitungPratinjau);
+    if (inputDurasi) inputDurasi.addEventListener("input", hitungPratinjau);
+    hitungPratinjau();
 })();
 </script>
 {% endblock %}

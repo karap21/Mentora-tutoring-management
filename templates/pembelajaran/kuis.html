@@ -1,58 +1,111 @@
 {% extends "base.html" %}
-{% block title %}{{ kuis.judul|default:"Kuis Latihan" }} — Mentora-LMS{% endblock %}
+{% block title %}{{ kuis.judul }} — Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-2">
     <div class="col-lg-9">
         <section class="mentora-workbench" aria-labelledby="kuisHeading">
-            <div class="mentora-workbench-header">
+            <div class="mentora-workbench-header flex-wrap gap-2">
                 <div>
-                    <h1 id="kuisHeading" class="h4 fw-bold mb-1">{{ kuis.judul|default:"Kuis Evaluasi Pemahaman Modul" }}</h1>
+                    <h1 id="kuisHeading" class="h4 fw-bold mb-1">{{ kuis.judul }}</h1>
                     <p class="mentora-workbench-subtitle mb-0">
-                        Soal Pilihan Ganda &amp; Isian dinilai otomatis; soal Esai diperiksa langsung oleh Guru Pengampu
+                        Pilihan ganda &amp; isian singkat dinilai otomatis; jawaban esai dinilai oleh Guru Pengampu.
                     </p>
                 </div>
-                <span class="badge-21st badge-21st-primary">Ambang Lulus &ge; 75</span>
+                <span class="badge-21st badge-21st-primary font-tabular">Ambang Unlock &ge; 75</span>
             </div>
 
             <div class="mentora-workbench-body">
-                <form method="post">
+                {% if perlu_konfirmasi_kosong %}
+                    <div class="mentora-alert-info mb-4" role="alert">
+                        <div class="fw-bold mb-1">Masih Ada Soal yang Belum Dijawab</div>
+                        <p class="small mb-0">
+                            Periksa kembali jawabanmu di bawah, atau tekan tombol <strong>Tetap Kumpulkan</strong> bila kamu yakin ingin mengumpulkan sekarang.
+                        </p>
+                    </div>
+                {% endif %}
+
+                <form method="post" id="formPengerjaanKuis" novalidate>
                     {% csrf_token %}
+                    {% if perlu_konfirmasi_kosong %}
+                        <input type="hidden" name="konfirmasi_kosong" value="1" id="inputKonfirmasiKosong">
+                    {% else %}
+                        <input type="hidden" name="konfirmasi_kosong" value="0" id="inputKonfirmasiKosong">
+                    {% endif %}
+
                     <div class="d-flex flex-column gap-3 mb-4">
                         {% for soal in soal_list %}
-                            <div class="mentora-panel-subtle">
+                            <div class="mentora-panel-subtle js-blok-soal" data-tipe="{{ soal.tipe }}" data-id="{{ soal.id }}">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold small text-primary font-tabular">Soal #{{ soal.urutan }}</span>
+                                    <span class="fw-bold small text-primary font-tabular">Soal #{{ soal.urutan }} ({{ soal.get_tipe_display }})</span>
                                     <span class="badge-21st font-tabular">Bobot: {{ soal.bobot }} Poin</span>
                                 </div>
                                 <p class="fw-semibold text-dark mb-3">{{ soal.pertanyaan }}</p>
+
                                 {% if soal.tipe == 'pg' %}
                                     <div class="d-flex flex-column gap-2">
                                         {% for pil in soal.pilihan.all %}
                                             <label class="form-check d-flex align-items-center gap-2 m-0">
-                                                <input class="form-check-input" type="radio" name="soal_{{ soal.id }}" value="{{ pil.id }}" required>
+                                                <input class="form-check-input" type="radio" name="soal_{{ soal.id }}" value="{{ pil.id }}"
+                                                       {% if soal.nilai_sebelumnya == pil.id|stringformat:"s" %}checked{% endif %}>
                                                 <span class="small text-dark">{{ pil.teks }}</span>
                                             </label>
                                         {% endfor %}
                                     </div>
+                                {% elif soal.tipe == 'isian' %}
+                                    <input type="text" name="soal_{{ soal.id }}" value="{{ soal.nilai_sebelumnya }}"
+                                           class="form-control mentora-form-control" placeholder="Ketik jawaban singkat (huruf besar/kecil diabaikan)...">
                                 {% else %}
-                                    <textarea name="soal_{{ soal.id }}" rows="3" class="form-control mentora-form-control" placeholder="Ketik jawabanmu di sini..." required></textarea>
+                                    <textarea name="soal_{{ soal.id }}" rows="4" class="form-control mentora-form-control"
+                                              placeholder="Uraikan jawaban esai kamu secara lengkap...">{{ soal.nilai_sebelumnya }}</textarea>
                                 {% endif %}
-                            </div>
-                        {% empty %}
-                            <div class="mentora-empty-state">
-                                <p class="small text-secondary mb-0">Daftar soal kuis siap dimuat saat sesi latihan dimulai.</p>
                             </div>
                         {% endfor %}
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                        <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">Batal &amp; Kembali</a>
-                        <button type="submit" class="btn btn-mentora-primary">Kumpulkan Jawaban Kuis</button>
+                        <a href="{% url 'detail_mapel' kuis.mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
+                        <button type="submit" class="btn btn-mentora-primary">
+                            {% if perlu_konfirmasi_kosong %}Tetap Kumpulkan Kuis{% else %}Kumpulkan{% endif %}
+                        </button>
                     </div>
                 </form>
             </div>
         </section>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+    var form = document.getElementById("formPengerjaanKuis");
+    var inputKonfirmasi = document.getElementById("inputKonfirmasiKosong");
+    if (!form || !inputKonfirmasi) return;
+
+    form.addEventListener("submit", function (ev) {
+        if (inputKonfirmasi.value === "1") return;
+        var blokSoal = form.querySelectorAll(".js-blok-soal");
+        var adaKosong = false;
+        blokSoal.forEach(function (blok) {
+            var id = blok.getAttribute("data-id");
+            var tipe = blok.getAttribute("data-tipe");
+            if (tipe === "pg") {
+                if (!form.querySelector('input[name="soal_' + id + '"]:checked')) adaKosong = true;
+            } else {
+                var el = form.querySelector('[name="soal_' + id + '"]');
+                if (!el || !(el.value || "").trim()) adaKosong = true;
+            }
+        });
+        if (adaKosong) {
+            if (window.confirm("Masih ada soal yang belum dijawab. Apakah kamu yakin tetap ingin mengumpulkan kuis?")) {
+                inputKonfirmasi.value = "1";
+            } else {
+                ev.preventDefault();
+            }
+        }
+    });
+})();
+</script>
 {% endblock %}

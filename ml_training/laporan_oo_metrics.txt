@@ -1,0 +1,61 @@
+=========================================================================================
+LAPORAN METRIK BERORIENTASI OBJEK (OO METRICS) MENTORA-LMS - ACUAN IMPAL #14
+=========================================================================================
+Lokasi Berkas                Nama Kelas                    NMC  AvgLOC   WMC  DIT   RFC    Doc
+-----------------------------------------------------------------------------------------
+akun/forms.py                RegistrasiSiswaForm             7    10.0    33    1    22    7/7
+akun/forms.py                KelolaGuruForm                  3     5.7     9    1    13    3/3
+akun/seed_data.py            Command                        11    36.3    37    1    63  11/11
+akun/models.py               PenggunaManager                 2    13.0     7    1    14    2/2
+akun/models.py               Pengguna                        9     5.8    16    1    28    9/9
+akun/models.py               ProfilSiswa                     2     7.5     6    1    11    2/2
+akun/models.py               GuruMapel                       1     3.0     1    1     5    1/1
+akun/services.py             AkunService                     5    21.8    30    0    30    5/5
+langganan/forms.py           CariKodePaketForm               1     8.0     4    1     6    1/1
+langganan/forms.py           KeranjangTagihanForm            2    11.5    12    1     9    2/2
+langganan/forms.py           PembayaranOrangTuaForm          2    11.5     8    1     8    2/2
+langganan/forms.py           KelolaPaketForm                 3     3.3     3    1    12    3/3
+langganan/models.py          Paket                           3     4.7     6    1    11    3/3
+langganan/models.py          PaketMapel                      1     3.0     1    1     4    1/1
+langganan/models.py          Tagihan                         7     4.0    12    1    21    7/7
+langganan/models.py          TagihanDetail                   1     3.0     1    1     6    1/1
+langganan/models.py          Langganan                       3     3.3     3    1    12    3/3
+langganan/invoice.py         InvoiceGenerator                6    15.5    15    0    54    6/6
+langganan/katalog_admin.py   ManajemenPaketService           2    29.5    19    0    23    2/2
+langganan/pembayaran.py      PembayaranService              11    18.4    39    0    72  11/11
+langganan/pricing.py         PricingService                  6    11.5    19    0    22    6/6
+pembelajaran/forms.py        PenilaianEsaiForm               2     5.0     2    1    11    2/2
+pembelajaran/forms.py        PenilaianTugasForm              1     3.0     1    1     3    1/1
+pembelajaran/forms.py        TambahModulForm                 1     3.0     1    1     3    1/1
+pembelajaran/forms.py        TambahMateriForm                2     3.5     4    1     5    2/2
+pembelajaran/forms.py        TambahTugasForm                 2     3.0     2    1     4    2/2
+pembelajaran/forms.py        BuatKuisForm                    1     3.0     1    1     3    1/1
+pembelajaran/forms.py        TambahSoalForm                  1     3.0     1    1     3    1/1
+pembelajaran/models.py       Mapel                           1     3.0     1    1     3    1/1
+pembelajaran/models.py       Modul                           2     5.0     5    1    10    2/2
+pembelajaran/models.py       Materi                          1     3.0     1    1     3    1/1
+pembelajaran/models.py       Kuis                            2     3.5     4    1     6    2/2
+pembelajaran/models.py       Soal                            1     3.0     1    1     5    1/1
+pembelajaran/models.py       PilihanJawaban                  1     4.0     2    1     3    1/1
+pembelajaran/models.py       Achievement                     1     3.0     1    1     3    1/1
+pembelajaran/models.py       Tugas                           1     3.0     1    1     3    1/1
+pembelajaran/models.py       ProgresMateri                   1     3.0     1    1     5    1/1
+pembelajaran/models.py       PercobaanKuis                   1     3.0     1    1     6    1/1
+pembelajaran/models.py       JawabanSiswa                    1     3.0     1    1     3    1/1
+pembelajaran/models.py       PengumpulanTugas                1     3.0     1    1     5    1/1
+pembelajaran/models.py       AksesModul                      1     3.0     1    1     6    1/1
+pembelajaran/models.py       AchievementSiswa                1     3.0     1    1     4    1/1
+pembelajaran/achievement.py  AchievementService              3    15.0    11    0    18    3/3
+pembelajaran/adaptive.py     AdaptivePathService             4    15.2    15    0    26    4/4
+pembelajaran/konten.py       KontenPembelajaranService      11    18.8    68    0    53  11/11
+pembelajaran/penilaian.py    PenilaianService                6    25.3    38    0    62    6/6
+rekomendasi/forms.py         KuesionerMinatForm              2     5.0     4    1    13    2/2
+rekomendasi/models.py        KuesionerMinat                  1     3.0     1    1     6    1/1
+rekomendasi/models.py        Rekomendasi                     1     3.0     1    1     6    1/1
+rekomendasi/rekomendasi.py   RekomendasiService              7    17.0    33    0    43    7/7
+notifikasi/kirim_laporan_progres.py Command                         1     7.0     1    1     6    1/1
+notifikasi/models.py         Notifikasi                      2     4.0     3    1     7    2/2
+notifikasi/models.py         LogEmailProgres                 1     3.0     1    1     6    1/1
+notifikasi/laporan.py        LaporanProgresService           5    27.6    23    0    43    5/5
+-----------------------------------------------------------------------------------------
+Status Evaluasi Ambang Batas (NMC<=40, WMC<=100, RFC<=100, DIT<6): LULUS 100% (0 Pelanggaran Ambang Batas IMPAL #14)

@@ -1,44 +1,89 @@
 {% extends "base.html" %}
-{% block title %}Hasil Evaluasi Kuis — Mentora-LMS{% endblock %}
+{% block title %}Hasil Kuis {{ percobaan.kuis.judul }} — Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-2">
-    <div class="col-lg-8">
+    <div class="col-lg-9">
         <section class="mentora-workbench" aria-labelledby="hasilKuisHeading">
-            <div class="mentora-workbench-header">
+            <div class="mentora-workbench-header flex-wrap gap-2">
                 <div>
-                    <h1 id="hasilKuisHeading" class="h4 fw-bold mb-1">Ringkasan Hasil Kuis</h1>
-                    <p class="mentora-workbench-subtitle mb-0">{{ percobaan.kuis.judul|default:"Evaluasi Pemahaman Modul" }}</p>
+                    <h1 id="hasilKuisHeading" class="h4 fw-bold mb-1">Hasil Evaluasi Kuis</h1>
+                    <p class="mentora-workbench-subtitle mb-0">{{ percobaan.kuis.judul }} &middot; {{ percobaan.dikumpulkan_pada|date:"d M Y, H:i" }}</p>
                 </div>
-                <span class="badge-21st badge-21st-emerald">{{ percobaan.status|default:"Terkumpul"|title }}</span>
+                {% if percobaan.status == 'selesai' %}
+                    <span class="badge-21st badge-21st-emerald">Selesai Dinilai</span>
+                {% else %}
+                    <span class="badge-21st badge-21st-warning">Menunggu Penilaian Esai</span>
+                {% endif %}
             </div>
 
             <div class="mentora-workbench-body">
+                {% if info_unlock %}
+                    <div class="mentora-alert-success mb-4" role="alert">
+                        <strong>Selamat! Modul Lanjutan {{ info_unlock }} Kini Terbuka!</strong>
+                        <div class="small">Kamu telah memenuhi syarat skor otomatis &ge; 75 pada modul dasar.</div>
+                    </div>
+                {% endif %}
+
                 <div class="row g-3 mb-4">
                     <div class="col-sm-6">
-                        <div class="mentora-panel-subtle text-center">
-                            <div class="small text-secondary mb-1">Skor Otomatis (PG &amp; Isian)</div>
-                            <div class="display-6 fw-bold text-primary font-tabular">{{ percobaan.skor_otomatis|default:"80" }}</div>
+                        <div class="mentora-stat-tile text-center">
+                            <div class="mentora-stat-label mb-1">Skor Otomatis (PG &amp; Isian)</div>
+                            <div class="mentora-stat-value text-primary">{{ percobaan.skor_otomatis|default:"0" }}</div>
                         </div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="mentora-panel-subtle text-center">
-                            <div class="small text-secondary mb-1">Skor Akhir (Termasuk Esai)</div>
-                            <div class="display-6 fw-bold text-dark font-tabular">{{ percobaan.skor_akhir|default:"Menunggu Koreksi Guru" }}</div>
+                        <div class="mentora-stat-tile text-center">
+                            <div class="mentora-stat-label mb-1">Skor Akhir (Termasuk Esai)</div>
+                            <div class="mentora-stat-value">
+                                {% if percobaan.skor_akhir != None %}{{ percobaan.skor_akhir }}{% else %}<span class="fs-6 text-secondary">Menunggu Guru</span>{% endif %}
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="mentora-rec-box mb-4">
-                    <div class="fw-bold small text-primary mb-1">Status Jalur Belajar Adaptif</div>
+                    <div class="fw-bold small text-primary mb-1">Status Modul Lanjutan {{ percobaan.kuis.mapel.nama }}</div>
                     <p class="small text-secondary mb-0">
-                        Bila skor akhir mencapai minimal <strong class="font-tabular">75</strong>, sistem otomatis membuka akses ke <strong>Modul Lanjutan</strong>. Jika masih di bawah ambang tersebut, kamu dapat mengulas kembali rangkuman materi dan mencoba kembali tanpa penalti.
+                        {% if lanjutan_terbuka %}
+                            Modul Lanjutan pada mata pelajaran ini sudah <strong>Terbuka</strong> dan siap dipelajari.
+                        {% else %}
+                            Modul Lanjutan akan terbuka otomatis saat seluruh kuis latihan di Modul Dasar mencapai skor otomatis minimal <strong>75</strong>.
+                        {% endif %}
                     </p>
                 </div>
 
+                <h2 class="h6 fw-bold mb-2">Rincian Jawaban per Butir Soal</h2>
+                <div class="d-flex flex-column gap-2 mb-4">
+                    {% for jwb in rincian_jawaban %}
+                        <div class="mentora-panel-subtle">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small fw-bold text-primary">Soal #{{ jwb.soal.urutan }} ({{ jwb.soal.get_tipe_display }})</span>
+                                <span class="badge-21st font-tabular">
+                                    {% if jwb.poin != None %}{{ jwb.poin }} / {{ jwb.soal.bobot }} Poin{% else %}Menunggu Guru (Maks {{ jwb.soal.bobot }}){% endif %}
+                                </span>
+                            </div>
+                            <div class="small fw-semibold text-dark mb-1">{{ jwb.soal.pertanyaan }}</div>
+                            <div class="small text-secondary">
+                                <strong>Jawabanmu:</strong>
+                                {% if jwb.soal.tipe == 'pg' %}
+                                    {{ jwb.pilihan.teks|default:"(Tidak dijawab)" }}
+                                {% else %}
+                                    {{ jwb.jawaban_teks|default:"(Tidak dijawab)" }}
+                                {% endif %}
+                            </div>
+                            {% if jwb.catatan_guru %}
+                                <div class="small text-primary mt-1">
+                                    <strong>Catatan Guru:</strong> {{ jwb.catatan_guru }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                    <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Kembali ke Dasbor</a>
-                    <a href="{% url 'dasbor_siswa' %}#jalur-adaptif" class="btn btn-mentora-primary">Lanjutkan Modul Berikutnya</a>
+                    <a href="{% url 'detail_mapel' percobaan.kuis.mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
+                    <a href="{% url 'kerjakan_kuis' percobaan.kuis.id %}" class="btn btn-mentora-primary">Ulangi Kuis Latihan</a>
                 </div>
             </div>
         </section>
