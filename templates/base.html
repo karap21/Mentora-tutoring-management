@@ -6,19 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Mentora-LMS — Bimbingan belajar mandiri SMA Kelas X–XII berbasis Kurikulum Merdeka dengan jalur modul adaptif dan laporan berkala untuk orang tua.">
     <title>{% block title %}Mentora-LMS — Belajar Mandiri SMA Kelas X–XII{% endblock %}</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23013D5A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{% static 'css/mentora.css' %}?v=14" rel="stylesheet">
+    <link href="{% static 'css/mentora.css' %}?v=17" rel="stylesheet">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
+    <a class="mentora-skip-link" href="#main-content">Lewati ke konten utama</a>
+
     <!-- Header & Navigasi Utama Sesuai Peran -->
     <header class="mentora-nav-shell sticky-top">
         <div class="container">
-            <nav class="navbar navbar-expand-lg mentora-floating-pill" aria-label="Navigasi Utama">
+            <nav class="navbar navbar-expand-xl mentora-floating-pill" aria-label="Navigasi Utama">
                 <a class="mentora-brand" href="{% url 'beranda' %}">
                     <span class="mentora-brand-mark" aria-hidden="true">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -26,8 +28,8 @@
                             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                         </svg>
                     </span>
-                    <span class="mentora-brand-text">Mentora<span class="text-primary">-LMS</span></span>
-                    <span class="mentora-brand-badge d-none d-sm-inline-block">SMA X–XII</span>
+                    <span class="mentora-brand-text">Mentora<span class="mentora-brand-accent">-LMS</span></span>
+                    <span class="mentora-brand-badge {% if user.is_authenticated %}d-none d-xxl-inline-block{% else %}d-none d-sm-inline-block{% endif %}">SMA X–XII</span>
                 </a>
 
                 <button class="navbar-toggler mentora-nav-toggler shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mentoraNavbar" aria-controls="mentoraNavbar" aria-expanded="false" aria-label="Buka navigasi">
@@ -36,43 +38,43 @@
 
                 <div class="collapse navbar-collapse" id="mentoraNavbar">
                     {% with current_url=request.resolver_match.url_name %}
-                    <ul class="navbar-nav mx-auto my-2 my-lg-0 mentora-nav-track">
+                    <ul class="navbar-nav mx-auto my-2 my-xl-0 mentora-nav-track">
                         {% if user.is_authenticated and current_url != 'beranda' %}
                             {% if user.peran == 'admin' %}
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'kelola_guru' %}active{% endif %}" href="{% url 'kelola_guru' %}">Kelola Guru</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'kelola_guru' %}active{% endif %}" {% if current_url == 'kelola_guru' %}aria-current="page"{% endif %} href="{% url 'kelola_guru' %}">Kelola Guru</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'kelola_paket' %}active{% endif %}" href="{% url 'kelola_paket' %}">Kelola Paket</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'kelola_paket' %}active{% endif %}" {% if current_url == 'kelola_paket' %}aria-current="page"{% endif %} href="{% url 'kelola_paket' %}">Kelola Paket</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'kelola_materi' or current_url == 'kelola_kuis' or current_url == 'kelola_kuis_diagnostik' %}active{% endif %}" href="{% url 'kelola_materi' %}">Kelola Materi &amp; Kuis</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'kelola_materi' or current_url == 'kelola_kuis' or current_url == 'kelola_kuis_diagnostik' %}active{% endif %}" {% if current_url == 'kelola_materi' or current_url == 'kelola_kuis' or current_url == 'kelola_kuis_diagnostik' %}aria-current="page"{% endif %} href="{% url 'kelola_materi' %}">Kelola Materi &amp; Kuis</a>
                                 </li>
                             {% elif user.peran == 'guru' %}
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'dasbor_guru' or current_url == 'detail_progres_siswa_guru' %}active{% endif %}" href="{% url 'dasbor_guru' %}">Dasbor Pemantauan</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'dasbor_guru' or current_url == 'detail_progres_siswa_guru' %}active{% endif %}" {% if current_url == 'dasbor_guru' or current_url == 'detail_progres_siswa_guru' %}aria-current="page"{% endif %} href="{% url 'dasbor_guru' %}">Dasbor Pemantauan</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'antrean_penilaian' or current_url == 'form_penilaian' or current_url == 'form_penilaian_jenis' %}active{% endif %}" href="{% url 'antrean_penilaian' %}">Antrean Penilaian</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'antrean_penilaian' or current_url == 'form_penilaian' or current_url == 'form_penilaian_jenis' %}active{% endif %}" {% if current_url == 'antrean_penilaian' or current_url == 'form_penilaian' or current_url == 'form_penilaian_jenis' %}aria-current="page"{% endif %} href="{% url 'antrean_penilaian' %}">Antrean Penilaian</a>
                                 </li>
                             {% else %}
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'dasbor_siswa' %}active{% endif %}" href="{% url 'dasbor_siswa' %}">Dasbor</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'dasbor_siswa' %}active{% endif %}" {% if current_url == 'dasbor_siswa' %}aria-current="page"{% endif %} href="{% url 'dasbor_siswa' %}">Dasbor</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'mapel_saya' or current_url == 'detail_mapel' or current_url == 'detail_materi' or current_url == 'kerjakan_kuis' or current_url == 'hasil_kuis' or current_url == 'detail_tugas' %}active{% endif %}" href="{% url 'mapel_saya' %}">Mapel Saya</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'mapel_saya' or current_url == 'detail_mapel' or current_url == 'detail_materi' or current_url == 'kerjakan_kuis' or current_url == 'hasil_kuis' or current_url == 'detail_tugas' %}active{% endif %}" {% if current_url == 'mapel_saya' or current_url == 'detail_mapel' or current_url == 'detail_materi' or current_url == 'kerjakan_kuis' or current_url == 'hasil_kuis' or current_url == 'detail_tugas' %}aria-current="page"{% endif %} href="{% url 'mapel_saya' %}">Mapel Saya</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'katalog_paket' or current_url == 'keranjang' %}active{% endif %}" href="{% url 'katalog_paket' %}">Katalog Paket</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'katalog_paket' or current_url == 'keranjang' %}active{% endif %}" {% if current_url == 'katalog_paket' or current_url == 'keranjang' %}aria-current="page"{% endif %} href="{% url 'katalog_paket' %}">Katalog Paket</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'riwayat_transaksi' %}active{% endif %}" href="{% url 'riwayat_transaksi' %}">Transaksi</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'riwayat_transaksi' %}active{% endif %}" {% if current_url == 'riwayat_transaksi' %}aria-current="page"{% endif %} href="{% url 'riwayat_transaksi' %}">Transaksi</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'gradebook_siswa' %}active{% endif %}" href="{% url 'gradebook_siswa' %}">Nilai</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'gradebook_siswa' %}active{% endif %}" {% if current_url == 'gradebook_siswa' %}aria-current="page"{% endif %} href="{% url 'gradebook_siswa' %}">Nilai</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link mentora-nav-link {% if current_url == 'achievement_siswa' %}active{% endif %}" href="{% url 'achievement_siswa' %}">Achievement</a>
+                                    <a class="nav-link mentora-nav-link {% if current_url == 'achievement_siswa' %}active{% endif %}" {% if current_url == 'achievement_siswa' %}aria-current="page"{% endif %} href="{% url 'achievement_siswa' %}">Achievement</a>
                                 </li>
                             {% endif %}
                         {% else %}
@@ -91,33 +93,50 @@
                         {% endif %}
                     </ul>
 
-                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0">
+                    <div class="mentora-nav-actions">
                         {% if user.is_authenticated %}
-                            {% if user.peran == 'siswa' %}
-                                <a href="{% url 'profil_siswa' %}" class="text-secondary small text-decoration-none me-1">
-                                    Halo, <strong class="text-dark">{{ user.nama }}</strong>
-                                    <span class="mentora-role-pill ms-1">Siswa</span>
-                                </a>
-                            {% else %}
-                                <span class="text-secondary small me-1">
-                                    Halo, <strong class="text-dark">{{ user.nama }}</strong>
-                                    <span class="mentora-role-pill ms-1">{{ user.peran|title }}</span>
-                                </span>
+                            {% if current_url == 'beranda' %}
+                                {% if user.peran == 'admin' %}
+                                    <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-primary">Panel Admin</a>
+                                {% elif user.peran == 'guru' %}
+                                    <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-primary">Dasbor Guru</a>
+                                {% else %}
+                                    <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-primary">Dasbor</a>
+                                {% endif %}
+                            {% elif user.peran == 'siswa' and current_url != 'keranjang' %}
+                                <a href="{% url 'keranjang' %}" class="btn btn-mentora-primary">Keranjang</a>
                             {% endif %}
 
-                            {% if user.peran == 'admin' %}
-                                <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-primary">Panel Admin</a>
-                            {% elif user.peran == 'guru' %}
-                                <a href="{% url 'antrean_penilaian' %}" class="btn btn-mentora-primary">Penilaian</a>
-                            {% elif current_url == 'dasbor_siswa' %}
-                                <a href="{% url 'keranjang' %}" class="btn btn-mentora-primary">Keranjang</a>
-                            {% else %}
-                                <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-primary">Dasbor</a>
-                            {% endif %}
-                            <a href="{% url 'keluar' %}" class="btn btn-mentora-outline ms-lg-1">Keluar</a>
+                            <div class="dropdown">
+                                <button class="mentora-account-trigger dropdown-toggle" type="button" id="mentoraAccountMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="mentora-account-avatar" aria-hidden="true">{{ user.nama|slice:":1"|upper }}</span>
+                                    <span class="mentora-account-name">{{ user.nama }}</span>
+                                    <span class="mentora-role-pill">{{ user.peran|title }}</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end mentora-dropdown-menu" aria-labelledby="mentoraAccountMenu">
+                                    <li class="px-3 py-2 border-bottom mb-1">
+                                        <div class="small fw-bold text-dark">{{ user.nama }}</div>
+                                        <div class="font-mono-code text-secondary" style="font-size: 0.72rem;">{{ user.email }}</div>
+                                    </li>
+                                    {% if user.peran == 'siswa' %}
+                                        <li><a class="dropdown-item" href="{% url 'profil_siswa' %}">Profil &amp; Email Orang Tua</a></li>
+                                        <li><a class="dropdown-item" href="{% url 'dasbor_siswa' %}">Dasbor Belajar</a></li>
+                                        <li><a class="dropdown-item" href="{% url 'keranjang' %}">Keranjang Paket</a></li>
+                                    {% elif user.peran == 'guru' %}
+                                        <li><a class="dropdown-item" href="{% url 'dasbor_guru' %}">Dasbor Pemantauan</a></li>
+                                        <li><a class="dropdown-item" href="{% url 'antrean_penilaian' %}">Antrean Penilaian</a></li>
+                                    {% else %}
+                                        <li><a class="dropdown-item" href="{% url 'kelola_guru' %}">Kelola Akun Guru</a></li>
+                                        <li><a class="dropdown-item" href="{% url 'kelola_paket' %}">Kelola Paket &amp; Harga</a></li>
+                                        <li><a class="dropdown-item" href="{% url 'kelola_materi' %}">Kelola Materi &amp; Kuis</a></li>
+                                    {% endif %}
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><a class="dropdown-item text-danger fw-semibold" href="{% url 'keluar' %}">Keluar</a></li>
+                                </ul>
+                            </div>
                         {% else %}
                             <a href="{% url 'daftar' %}" class="btn btn-mentora-outline">Daftar</a>
-                            <a href="{% url 'masuk' %}" class="btn btn-mentora-primary"><span>Masuk</span></a>
+                            <a href="{% url 'masuk' %}" class="btn btn-mentora-primary">Masuk</a>
                         {% endif %}
                     </div>
                     {% endwith %}
@@ -184,7 +203,7 @@
                 </div>
             </div>
 
-            <hr class="my-4 border-secondary border-opacity-25">
+            <hr class="my-4 border-light border-opacity-25">
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mentora-footer-bottom">
                 <span>&copy; 2026 Mentora-LMS. Hak cipta dilindungi undang-undang.</span>
                 <span>Kurikulum Merdeka &middot; SMA Kelas X&ndash;XII</span>
@@ -198,39 +217,41 @@
     (function () {
         "use strict";
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduced || !("IntersectionObserver" in window)) return;
-
-        var mainEl = document.getElementById("main-content");
-        if (mainEl && !mainEl.querySelector("[data-motion-reveal], [data-motion-stagger]")) {
-            mainEl.querySelectorAll(".mentora-workspace-header, .mentora-workbench").forEach(function (el) {
-                el.setAttribute("data-motion-reveal", "");
-            });
-        }
+        var targets = document.querySelectorAll("[data-motion-reveal], [data-motion-stagger]");
+        if (reduced || !("IntersectionObserver" in window) || targets.length === 0) return;
 
         document.documentElement.classList.add("js-motion-ready");
         document.querySelectorAll("[data-motion-stagger]").forEach(function (container) {
             container.querySelectorAll("[data-motion-item]").forEach(function (item, idx) {
-                item.style.setProperty("--stagger-delay", Math.min(idx * 50, 320) + "ms");
+                item.style.setProperty("--stagger-delay", Math.min(idx * 45, 270) + "ms");
             });
         });
+
+        function revealTarget(target) {
+            if (target.hasAttribute("data-motion-stagger")) {
+                target.querySelectorAll("[data-motion-item]").forEach(function (child) {
+                    child.classList.add("is-inview");
+                });
+            } else {
+                target.classList.add("is-inview");
+            }
+        }
 
         var observer = new IntersectionObserver(function (entries, obs) {
             entries.forEach(function (entry) {
                 if (!entry.isIntersecting) return;
-                var target = entry.target;
-                if (target.hasAttribute("data-motion-stagger")) {
-                    target.querySelectorAll("[data-motion-item]").forEach(function (child) {
-                        child.classList.add("is-inview");
-                    });
-                } else {
-                    target.classList.add("is-inview");
-                }
-                obs.unobserve(target);
+                revealTarget(entry.target);
+                obs.unobserve(entry.target);
             });
-        }, { root: null, rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+        }, { root: null, rootMargin: "0px 0px -2% 0px", threshold: 0.01 });
 
-        document.querySelectorAll("[data-motion-reveal], [data-motion-stagger]").forEach(function (el) {
-            observer.observe(el);
+        targets.forEach(function (el) {
+            var rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.96) {
+                revealTarget(el);
+            } else {
+                observer.observe(el);
+            }
         });
     })();
     </script>

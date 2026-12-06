@@ -2,10 +2,11 @@
 {% block title %}Hasil Kuis {{ percobaan.kuis.judul }} — Mentora-LMS{% endblock %}
 
 {% block content %}
+<div class="mentora-mapel-page" data-mapel="{{ percobaan.kuis.mapel.kode }}">
 <div class="row justify-content-center py-2">
-    <div class="col-lg-9">
-        <section class="mentora-workbench" aria-labelledby="hasilKuisHeading">
-            <div class="mentora-workbench-header flex-wrap gap-2">
+    <div class="col-lg-10">
+        <section class="mentora-workbench" data-mapel="{{ percobaan.kuis.mapel.kode }}" aria-labelledby="hasilKuisHeading">
+            <div class="mentora-workbench-header has-mapel-art flex-wrap gap-2">
                 <div>
                     <h1 id="hasilKuisHeading" class="h4 fw-bold mb-1">Hasil Evaluasi Kuis</h1>
                     <p class="mentora-workbench-subtitle mb-0">{{ percobaan.kuis.judul }} &middot; {{ percobaan.dikumpulkan_pada|date:"d M Y, H:i" }}</p>
@@ -88,5 +89,6 @@
             </div>
         </section>
     </div>
+</div>
 </div>
 {% endblock %}

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" fill="none">
+  <!-- Gelombang Sinus (Wave) -->
+  <g stroke="#FCF3E3" stroke-opacity="0.28" stroke-width="1.6" stroke-linecap="round">
+    <line x1="20" y1="138" x2="230" y2="138" stroke-dasharray="4 4" stroke-opacity="0.2"/>
+    <path d="M20 138 C42 98, 62 98, 84 138 C106 178, 126 178, 148 138 C170 98, 190 98, 212 138"/>
+    <path d="M35 138 C57 112, 77 112, 99 138 C121 164, 141 164, 163 138" stroke-opacity="0.16"/>
+  </g>
+  <!-- Model Orbit Atom -->
+  <g stroke="#FCF3E3" stroke-opacity="0.38" stroke-width="1.6">
+    <ellipse cx="322" cy="92" rx="64" ry="24" transform="rotate(-24 322 92)"/>
+    <ellipse cx="322" cy="92" rx="64" ry="24" transform="rotate(24 322 92)"/>
+    <ellipse cx="322" cy="92" rx="64" ry="24" transform="rotate(84 322 92)"/>
+    <circle cx="322" cy="92" r="7" fill="#FCF3E3" fill-opacity="0.34"/>
+    <circle cx="378" cy="68" r="3" fill="#FCF3E3" fill-opacity="0.5"/>
+    <circle cx="266" cy="116" r="3" fill="#FCF3E3" fill-opacity="0.5"/>
+  </g>
+  <!-- Prisma Pembiasan Cahaya -->
+  <g stroke="#FCF3E3" stroke-opacity="0.34" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="154,28 118,92 190,92"/>
+    <line x1="80" y1="68" x2="136" y2="60"/>
+    <line x1="173" y1="60" x2="226" y2="48" stroke-opacity="0.3"/>
+    <line x1="177" y1="67" x2="230" y2="64" stroke-opacity="0.24"/>
+    <line x1="181" y1="74" x2="228" y2="80" stroke-opacity="0.18"/>
+  </g>
+  <!-- Bandul Ayunan -->
+  <g stroke="#FCF3E3" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round">
+    <line x1="382" y1="20" x2="426" y2="20"/>
+    <line x1="404" y1="20" x2="394" y2="112"/>
+    <circle cx="394" cy="122" r="10"/>
+    <path d="M372 118 Q404 134 426 116" stroke-dasharray="3 3" stroke-opacity="0.22"/>
+  </g>
+  <!-- Rumus Fisika Halus -->
+  <g fill="#FCF3E3" fill-opacity="0.32" font-family="Georgia, 'Times New Roman', serif" font-style="italic">
+    <text x="26" y="42" font-size="16">F = m · a</text>
+    <text x="210" y="34" font-size="15">E = mc²</text>
+    <text x="28" y="84" font-size="13" fill-opacity="0.24">v = s / t  ·  λ  ·  Ω</text>
+    <text x="236" y="164" font-size="14" fill-opacity="0.26">P = W / t</text>
+  </g>
+</svg>

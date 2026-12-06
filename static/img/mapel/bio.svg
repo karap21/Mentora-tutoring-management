@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" fill="none">
+  <!-- Untai Ganda Heliks DNA -->
+  <g stroke="#FCF3E3" stroke-opacity="0.38" stroke-width="1.7" stroke-linecap="round">
+    <path d="M180 18 C220 42, 220 72, 180 96 C140 120, 140 148, 180 172"/>
+    <path d="M232 18 C192 42, 192 72, 232 96 C272 120, 272 148, 232 172"/>
+    <line x1="194" y1="32" x2="218" y2="32" stroke-opacity="0.28"/>
+    <line x1="204" y1="54" x2="208" y2="54" stroke-opacity="0.28"/>
+    <line x1="192" y1="82" x2="220" y2="82" stroke-opacity="0.28"/>
+    <line x1="168" y1="112" x2="244" y2="112" stroke-opacity="0.28"/>
+    <line x1="160" y1="134" x2="252" y2="134" stroke-opacity="0.28"/>
+    <line x1="176" y1="156" x2="236" y2="156" stroke-opacity="0.28"/>
+  </g>
+  <!-- Daun Botani Berurat -->
+  <g stroke="#FCF3E3" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M312 152 C304 94, 344 40, 412 28 C406 96, 368 144, 312 152 Z"/>
+    <path d="M300 162 L402 38" stroke-opacity="0.34"/>
+    <path d="M336 118 L368 110"/>
+    <path d="M352 98 L348 68"/>
+    <path d="M368 78 L392 72"/>
+    <path d="M376 68 L374 46"/>
+  </g>
+  <!-- Sel & Organel (Nukleus + Mitokondria) -->
+  <g stroke="#FCF3E3" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round">
+    <path d="M68 42 C104 34, 134 62, 128 98 C122 134, 84 150, 52 136 C24 122, 24 54, 68 42 Z"/>
+    <circle cx="76" cy="86" r="18" stroke-opacity="0.34"/>
+    <circle cx="78" cy="84" r="6" fill="#FCF3E3" fill-opacity="0.24"/>
+    <ellipse cx="102" cy="116" rx="12" ry="6" transform="rotate(-28 102 116)"/>
+    <circle cx="52" cy="108" r="4"/>
+    <circle cx="106" cy="66" r="3"/>
+  </g>
+  <!-- Simbol Biologi Halus -->
+  <g fill="#FCF3E3" fill-opacity="0.28" font-family="Georgia, 'Times New Roman', serif" font-style="italic">
+    <text x="266" y="42" font-size="14">A–T · G–C</text>
+    <text x="264" y="164" font-size="13" fill-opacity="0.24">ATP · O₂ · CO₂</text>
+  </g>
+</svg>

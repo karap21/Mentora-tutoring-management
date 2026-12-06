@@ -2,10 +2,11 @@
 {% block title %}Tes Diagnostik {{ mapel.nama }} — Mentora-LMS{% endblock %}
 
 {% block content %}
+<div class="mentora-mapel-page" data-mapel="{{ mapel.kode }}">
 <div class="row justify-content-center py-2">
-    <div class="col-lg-9">
-        <section class="mentora-workbench" aria-labelledby="diagnostikHeading">
-            <div class="mentora-workbench-header flex-wrap gap-2">
+    <div class="col-lg-10">
+        <section class="mentora-workbench" data-mapel="{{ mapel.kode }}" aria-labelledby="diagnostikHeading">
+            <div class="mentora-workbench-header has-mapel-art flex-wrap gap-2">
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <span class="mentora-mapel-code">{{ mapel.kode }}</span>
@@ -54,5 +55,6 @@
             </div>
         </section>
     </div>
+</div>
 </div>
 {% endblock %}

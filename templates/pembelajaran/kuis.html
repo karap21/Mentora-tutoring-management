@@ -2,10 +2,11 @@
 {% block title %}{{ kuis.judul }} — Mentora-LMS{% endblock %}
 
 {% block content %}
+<div class="mentora-mapel-page" data-mapel="{{ kuis.mapel.kode }}">
 <div class="row justify-content-center py-2">
-    <div class="col-lg-9">
-        <section class="mentora-workbench" aria-labelledby="kuisHeading">
-            <div class="mentora-workbench-header flex-wrap gap-2">
+    <div class="col-lg-10">
+        <section class="mentora-workbench" data-mapel="{{ kuis.mapel.kode }}" aria-labelledby="kuisHeading">
+            <div class="mentora-workbench-header has-mapel-art flex-wrap gap-2">
                 <div>
                     <h1 id="kuisHeading" class="h4 fw-bold mb-1">{{ kuis.judul }}</h1>
                     <p class="mentora-workbench-subtitle mb-0">
@@ -73,6 +74,7 @@
             </div>
         </section>
     </div>
+</div>
 </div>
 {% endblock %}
 

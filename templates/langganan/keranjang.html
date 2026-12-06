@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load mentora_format %}
 {% block title %}Keranjang & Durasi Langganan — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -44,7 +45,7 @@
                                 <div class="fw-bold mb-1">Masih Ada Tagihan Menunggu Pembayaran untuk Paket Ini</div>
                                 <p class="small mb-2">
                                     Nomor Invoice <span class="font-mono-code fw-bold">{{ tagihan_menunggu_lama.nomor_invoice }}</span>
-                                    sebesar <strong class="font-tabular">Rp{{ tagihan_menunggu_lama.total }}</strong> masih aktif sampai
+                                    sebesar <strong class="font-tabular">{{ tagihan_menunggu_lama.total|rupiah }}</strong> masih aktif sampai
                                     {{ tagihan_menunggu_lama.token_berlaku_sampai|date:"d M Y, H:i" }}.
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
@@ -126,27 +127,27 @@
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="small text-secondary">Harga per Bulan</span>
                                     <span class="font-tabular fw-semibold" id="jsHargaBulan">
-                                        {% if paket_terpilih %}Rp{{ paket_terpilih.harga_per_bulan }}{% else %}Rp0{% endif %}
+                                        {% if paket_terpilih %}{{ paket_terpilih.harga_per_bulan|rupiah }}{% else %}Rp 0{% endif %}
                                     </span>
                                 </div>
                                 <hr class="my-2">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="small text-secondary">Subtotal</span>
                                     <span class="font-tabular fw-semibold" id="jsSubtotal">
-                                        Rp{{ rincian.subtotal|default:0 }}
+                                        {{ rincian.subtotal|default:0|rupiah }}
                                     </span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="small text-secondary">Diskon (20% khusus 12 bulan)</span>
                                     <span class="font-tabular text-success fw-semibold" id="jsDiskon">
-                                        - Rp{{ rincian.diskon_nominal|default:0 }}
+                                        - {{ rincian.diskon_nominal|default:0|rupiah }}
                                     </span>
                                 </div>
                                 <hr class="my-2">
                                 <div class="d-flex justify-content-between align-items-baseline">
                                     <span class="fw-bold text-dark">Total Tagihan</span>
                                     <span class="h4 fw-bold text-primary font-tabular mb-0" id="jsTotal">
-                                        Rp{{ rincian.total|default:0 }}
+                                        {{ rincian.total|default:0|rupiah }}
                                     </span>
                                 </div>
                             </div>
@@ -185,7 +186,7 @@
     var elBadge = document.getElementById("jsBadgeDiskon");
 
     function formatRp(n) {
-        return "Rp" + Number(n || 0).toLocaleString("id-ID");
+        return "Rp " + Number(n || 0).toLocaleString("id-ID");
     }
 
     function hitungPratinjau() {

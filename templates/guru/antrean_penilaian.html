@@ -21,6 +21,10 @@
         </div>
         <div class="mentora-workbench-body p-0">
             {% if antrean_esai %}
+                <div class="mentora-table-scroll-hint">
+                    <span>Antrean esai kuis</span>
+                    <span>Geser tabel &rarr;</span>
+                </div>
                 <div class="table-responsive">
                     <table class="table mentora-table align-middle">
                         <thead>
@@ -37,7 +41,7 @@
                                 <tr>
                                     <td class="ps-4 fw-bold text-dark">{{ j.percobaan.siswa.nama }}</td>
                                     <td>
-                                        <span class="mentora-mapel-code me-1">{{ j.percobaan.kuis.mapel.kode }}</span>
+                                        <span class="mentora-mapel-code me-1" data-mapel="{{ j.percobaan.kuis.mapel.kode }}">{{ j.percobaan.kuis.mapel.kode }}</span>
                                         <span class="small fw-semibold text-dark">{{ j.percobaan.kuis.judul }}</span>
                                     </td>
                                     <td class="font-tabular">{{ j.soal.bobot }} Poin</td>
@@ -68,6 +72,10 @@
         </div>
         <div class="mentora-workbench-body p-0">
             {% if antrean_tugas %}
+                <div class="mentora-table-scroll-hint">
+                    <span>Antrean berkas tugas</span>
+                    <span>Geser tabel &rarr;</span>
+                </div>
                 <div class="table-responsive">
                     <table class="table mentora-table align-middle">
                         <thead>
@@ -84,7 +92,7 @@
                                 <tr>
                                     <td class="ps-4 fw-bold text-dark">{{ t.siswa.nama }}</td>
                                     <td>
-                                        <span class="mentora-mapel-code me-1">{{ t.tugas.modul.mapel.kode }}</span>
+                                        <span class="mentora-mapel-code me-1" data-mapel="{{ t.tugas.modul.mapel.kode }}">{{ t.tugas.modul.mapel.kode }}</span>
                                         <span class="small fw-semibold text-dark">{{ t.tugas.judul }}</span>
                                     </td>
                                     <td>

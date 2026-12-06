@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load mentora_format %}
 {% block title %}Pembayaran Lunas — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -27,16 +28,16 @@
                     {% endif %}
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="small text-secondary">Total Tagihan</span>
-                        <span class="font-tabular fw-semibold text-dark">Rp{{ tagihan.total }}</span>
+                        <span class="font-tabular fw-semibold text-dark">{{ tagihan.total|rupiah }}</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="small text-secondary">Nominal Dibayarkan</span>
-                        <span class="font-tabular fw-semibold text-dark">Rp{{ tagihan.nominal_bayar }}</span>
+                        <span class="font-tabular fw-semibold text-dark">{{ tagihan.nominal_bayar|rupiah }}</span>
                     </div>
                     <hr class="my-2">
                     <div class="d-flex justify-content-between align-items-baseline">
                         <span class="fw-bold text-dark">Kembalian</span>
-                        <span class="h4 fw-bold text-success font-tabular mb-0">Rp{{ tagihan.kembalian }}</span>
+                        <span class="h4 fw-bold text-success font-tabular mb-0">{{ tagihan.kembalian|rupiah }}</span>
                     </div>
                 </div>
 

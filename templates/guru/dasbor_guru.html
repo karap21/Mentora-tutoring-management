@@ -25,8 +25,8 @@
 
     <div class="d-flex flex-column gap-4">
         {% for blok in pantauan_per_mapel %}
-            <section class="mentora-workbench">
-                <div class="mentora-workbench-header flex-wrap gap-2">
+            <section class="mentora-workbench" data-mapel="{{ blok.mapel.kode }}">
+                <div class="mentora-workbench-header has-mapel-art flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
                         <span class="mentora-mapel-code">{{ blok.mapel.kode }}</span>
                         <h2 class="mentora-workbench-title mb-0">{{ blok.mapel.nama }}</h2>
@@ -36,6 +36,10 @@
 
                 <div class="mentora-workbench-body p-0">
                     {% if blok.daftar_siswa %}
+                        <div class="mentora-table-scroll-hint">
+                            <span>Daftar siswa {{ blok.mapel.kode }}</span>
+                            <span>Geser tabel &rarr;</span>
+                        </div>
                         <div class="table-responsive">
                             <table class="table mentora-table align-middle">
                                 <thead>
@@ -56,7 +60,7 @@
                                             </td>
                                             <td>
                                                 <div class="small fw-semibold font-tabular mb-1">{{ item.persen_materi }}% ({{ item.selesai_materi }}/{{ item.total_materi }})</div>
-                                                <div class="mentora-progress-bar-track">
+                                                <div class="mentora-progress-bar-track" role="progressbar" aria-label="Progres materi {{ item.siswa.nama }}" aria-valuenow="{{ item.persen_materi }}" aria-valuemin="0" aria-valuemax="100">
                                                     <div class="mentora-progress-bar-fill" style="width: {{ item.persen_materi }}%;"></div>
                                                 </div>
                                             </td>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" fill="none">
+  <!-- Globe Dunia (Bahasa Global) -->
+  <g stroke="#FCF3E3" stroke-opacity="0.38" stroke-width="1.6">
+    <circle cx="348" cy="92" r="56"/>
+    <ellipse cx="348" cy="92" rx="28" ry="56"/>
+    <line x1="292" y1="92" x2="404" y2="92"/>
+    <path d="M302 64 Q348 76 394 64"/>
+    <path d="M302 120 Q348 108 394 120"/>
+  </g>
+  <!-- Balon Percakapan (Speech Bubbles) -->
+  <g stroke="#FCF3E3" stroke-opacity="0.36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M132 38 H234 A12 12 0 0 1 246 50 V84 A12 12 0 0 1 234 96 H166 L146 112 V96 H132 A12 12 0 0 1 120 84 V50 A12 12 0 0 1 132 38 Z"/>
+    <path d="M196 106 H266 A10 10 0 0 1 276 116 V140 A10 10 0 0 1 266 150 H250 L238 160 V150 H196 A10 10 0 0 1 186 140 V116 A10 10 0 0 1 196 106 Z" stroke-opacity="0.26"/>
+  </g>
+  <!-- Tipografi & Simbol Bahasa Inggris -->
+  <g fill="#FCF3E3" fill-opacity="0.34" font-family="Georgia, 'Times New Roman', serif">
+    <text x="144" y="74" font-size="20" font-weight="bold">Aa – Zz</text>
+    <text x="206" y="133" font-size="14" font-style="italic" fill-opacity="0.3">Grammar</text>
+    <text x="38" y="68" font-size="34" fill-opacity="0.24">&amp;</text>
+    <text x="72" y="128" font-size="28" fill-opacity="0.22">?</text>
+    <text x="40" y="158" font-size="13" font-style="italic" fill-opacity="0.24">Reading · Writing</text>
+  </g>
+</svg>

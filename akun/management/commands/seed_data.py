@@ -325,7 +325,7 @@ class Command(BaseCommand):
         return paket_map
 
     def _seed_achievement_uc15(self) -> dict[str, Achievement]:
-        """Membuat 4 lencana achievement resmi sesuai spesifikasi SKPL UC-15."""
+        """Membuat 4 lencana achievement resmi SKPL UC-15 & membersihkan kode duplikat lama."""
         ach_map: dict[str, Achievement] = {}
         for kode, nama, deskripsi in ACHIEVEMENT_RESMI_UC15:
             ach_obj, _ = Achievement.objects.update_or_create(
@@ -333,6 +333,26 @@ class Command(BaseCommand):
                 defaults={"nama": nama, "deskripsi": deskripsi},
             )
             ach_map[kode] = ach_obj
+
+        peta_kode_lama = {
+            "LANGKAH_PERTAMA": "ACH-01",
+            "NAIK_LEVEL": "ACH-02",
+            "SI_PALING_PAHAM": "ACH-02",
+            "NILAI_SEMPURNA": "ACH-03",
+            "RAJIN_BELAJAR": "ACH-04",
+        }
+        for kode_lama, kode_resmi in peta_kode_lama.items():
+            ach_lama = Achievement.objects.filter(kode=kode_lama).first()
+            if not ach_lama:
+                continue
+            ach_baru = ach_map[kode_resmi]
+            for rel in AchievementSiswa.objects.filter(achievement=ach_lama):
+                AchievementSiswa.objects.get_or_create(
+                    siswa=rel.siswa,
+                    achievement=ach_baru,
+                    defaults={"diraih_pada": rel.diraih_pada},
+                )
+            ach_lama.delete()
         return ach_map
 
     def _seed_data_demo_siswa(

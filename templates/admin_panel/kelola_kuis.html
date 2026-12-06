@@ -3,11 +3,11 @@
 
 {% block content %}
 <div class="py-2">
-    <section class="mentora-workspace-header" aria-labelledby="kelolaKuisHeading">
+    <section class="mentora-mapel-hero" data-mapel="{{ mapel.kode }}" aria-labelledby="kelolaKuisHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="mentora-mapel-code">{{ mapel.kode }}</span>
+                    <span class="mentora-mapel-code" data-mapel="{{ mapel.kode }}">{{ mapel.kode }}</span>
                     <span class="badge-21st badge-21st-primary">
                         {% if modul %}{{ modul.judul }}{% else %}Tes Diagnostik Mapel{% endif %}
                     </span>
@@ -21,7 +21,7 @@
     <div class="row g-4">
         <!-- Form Buat Kuis & Tambah Soal -->
         <div class="col-lg-5">
-            <section class="mentora-workbench mb-4">
+            <section class="mentora-workbench mb-4" data-mapel="{{ mapel.kode }}">
                 <div class="mentora-workbench-header">
                     <h2 class="mentora-workbench-title mb-0">Buat Kuis Baru</h2>
                 </div>
@@ -30,7 +30,7 @@
                         {% csrf_token %}
                         <input type="hidden" name="aksi" value="buat_kuis">
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark mb-1">{{ form_kuis.judul.label }}</label>
+                            <label for="{{ form_kuis.judul.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_kuis.judul.label }}</label>
                             {{ form_kuis.judul }}
                         </div>
                         <button type="submit" class="btn btn-mentora-outline w-100">+ Buat Header Kuis</button>
@@ -39,7 +39,7 @@
             </section>
 
             {% if daftar_kuis %}
-                <section class="mentora-workbench">
+                <section class="mentora-workbench" data-mapel="{{ mapel.kode }}">
                     <div class="mentora-workbench-header">
                         <h2 class="mentora-workbench-title mb-0">Tambah Butir Soal</h2>
                     </div>
@@ -49,8 +49,8 @@
                             <input type="hidden" name="aksi" value="tambah_soal">
 
                             <div class="mb-3">
-                                <label class="form-label small fw-bold text-dark mb-1">Pilih Kuis</label>
-                                <select name="kuis_id" class="form-select mentora-form-control" required>
+                                <label for="id_pilih_kuis_soal" class="form-label small fw-bold text-dark mb-1">Pilih Kuis</label>
+                                <select id="id_pilih_kuis_soal" name="kuis_id" class="form-select mentora-form-control" required>
                                     {% for k in daftar_kuis %}
                                         <option value="{{ k.id }}">{{ k.judul }} ({{ k.get_jenis_display }})</option>
                                     {% endfor %}
@@ -59,36 +59,48 @@
 
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
-                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.tipe.label }}</label>
+                                    <label for="{{ form_soal.tipe.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.tipe.label }}</label>
                                     {{ form_soal.tipe }}
                                 </div>
                                 <div class="col-3">
-                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.bobot.label }}</label>
+                                    <label for="{{ form_soal.bobot.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.bobot.label }}</label>
                                     {{ form_soal.bobot }}
                                 </div>
                                 <div class="col-3">
-                                    <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.urutan.label }}</label>
+                                    <label for="{{ form_soal.urutan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.urutan.label }}</label>
                                     {{ form_soal.urutan }}
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.pertanyaan.label }}</label>
+                                <label for="{{ form_soal.pertanyaan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.pertanyaan.label }}</label>
                                 {{ form_soal.pertanyaan }}
                             </div>
 
                             <div id="blokOpsiPG" class="mentora-panel-subtle mb-3">
                                 <div class="small fw-bold text-primary mb-2">4 Opsi Pilihan Ganda (Tepat 1 Benar)</div>
-                                <div class="mb-2">{{ form_soal.opsi_1 }}</div>
-                                <div class="mb-2">{{ form_soal.opsi_2 }}</div>
-                                <div class="mb-2">{{ form_soal.opsi_3 }}</div>
-                                <div class="mb-2">{{ form_soal.opsi_4 }}</div>
-                                <label class="form-label small fw-bold text-dark mb-1">{{ form_soal.opsi_benar.label }}</label>
+                                <div class="mb-2">
+                                    <label for="{{ form_soal.opsi_1.id_for_label }}" class="form-label small fw-semibold text-dark mb-1">{{ form_soal.opsi_1.label }}</label>
+                                    {{ form_soal.opsi_1 }}
+                                </div>
+                                <div class="mb-2">
+                                    <label for="{{ form_soal.opsi_2.id_for_label }}" class="form-label small fw-semibold text-dark mb-1">{{ form_soal.opsi_2.label }}</label>
+                                    {{ form_soal.opsi_2 }}
+                                </div>
+                                <div class="mb-2">
+                                    <label for="{{ form_soal.opsi_3.id_for_label }}" class="form-label small fw-semibold text-dark mb-1">{{ form_soal.opsi_3.label }}</label>
+                                    {{ form_soal.opsi_3 }}
+                                </div>
+                                <div class="mb-2">
+                                    <label for="{{ form_soal.opsi_4.id_for_label }}" class="form-label small fw-semibold text-dark mb-1">{{ form_soal.opsi_4.label }}</label>
+                                    {{ form_soal.opsi_4 }}
+                                </div>
+                                <label for="{{ form_soal.opsi_benar.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.opsi_benar.label }}</label>
                                 {{ form_soal.opsi_benar }}
                             </div>
 
                             <div id="blokKunciIsian" class="mentora-panel-subtle mb-3">
-                                <label class="form-label small fw-bold text-primary mb-1">{{ form_soal.kunci_isian.label }}</label>
+                                <label for="{{ form_soal.kunci_isian.id_for_label }}" class="form-label small fw-bold text-primary mb-1">{{ form_soal.kunci_isian.label }}</label>
                                 {{ form_soal.kunci_isian }}
                             </div>
 

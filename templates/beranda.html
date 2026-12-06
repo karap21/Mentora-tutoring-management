@@ -15,7 +15,7 @@
             <!-- Kolom Kiri: Proposisi Nilai & Ringkasan Aturan Belajar -->
             <div class="col-lg-6" data-motion-reveal>
                 <h1 id="heroHeading" class="mentora-hero-title">
-                    Belajar Mandiri Lebih Terarah, Mulai dari Materi yang <span class="text-primary">Paling Kamu Butuhkan</span>
+                    Belajar Mandiri Lebih Terarah, Mulai dari Materi yang <span class="mentora-hero-highlight">Paling Kamu Butuhkan</span>
                 </h1>
 
                 <p class="mentora-prose mb-4">
@@ -112,7 +112,7 @@
                                 <label for="simPretestRange" class="small fw-bold text-dark mb-0">
                                     2. Geser contoh nilai tes awalmu
                                 </label>
-                                <span id="simScoreValue" class="font-tabular fw-bold fs-5 text-success">88 / 100</span>
+                                <span id="simScoreValue" class="font-tabular fw-bold fs-5 text-success text-nowrap flex-shrink-0">88 / 100</span>
                             </div>
                             <input
                                 type="range"
@@ -451,134 +451,148 @@
 
         <div class="row g-4" id="mapelCatalogGrid" data-motion-stagger aria-live="polite">
             <div class="col-md-6 col-lg-4 mapel-card-col" data-motion-item data-category="sains" data-mapel-kode="MAP-MTK">
-                <div class="mentora-mapel-card">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">MAP-MTK</span>
-                            <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-MTK">Rp 50.000 / bln</span>
-                        </div>
-                        <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-MTK">Matematika</h3>
-                        <p class="text-secondary small mb-3">
-                            Aljabar dasar, fungsi kuadrat, kalkulus, peluang, dan latihan penalaran kuantitatif untuk persiapan ujian.
-                        </p>
+                <div class="mentora-mapel-card" data-mapel="MAP-MTK">
+                    <div class="mentora-mapel-card-banner">
+                        <span class="mentora-mapel-code">MAP-MTK</span>
+                        <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-MTK">Rp 50.000 / bln</span>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                        <span>Dasar &amp; Lanjutan</span>
-                        <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-MTK">Pilih Paket &rarr;</a>
+                    <div class="mentora-mapel-card-body">
+                        <div>
+                            <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-MTK">Matematika</h3>
+                            <p class="text-secondary small mb-3">
+                                Aljabar dasar, fungsi kuadrat, kalkulus, peluang, dan latihan penalaran kuantitatif untuk persiapan ujian.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                            <span>Dasar &amp; Lanjutan</span>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-MTK">Pilih Paket &rarr;</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-6 col-lg-4 mapel-card-col" data-motion-item data-category="sains" data-mapel-kode="MAP-FIS">
-                <div class="mentora-mapel-card">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">MAP-FIS</span>
-                            <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-FIS">Rp 50.000 / bln</span>
-                        </div>
-                        <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-FIS">Fisika</h3>
-                        <p class="text-secondary small mb-3">
-                            Gerak lurus, dinamika partikel dan hukum Newton, fluida, kalor, serta kelistrikan.
-                        </p>
+                <div class="mentora-mapel-card" data-mapel="MAP-FIS">
+                    <div class="mentora-mapel-card-banner">
+                        <span class="mentora-mapel-code">MAP-FIS</span>
+                        <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-FIS">Rp 50.000 / bln</span>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                        <span>Dasar &amp; Lanjutan</span>
-                        <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-FIS">Pilih Paket &rarr;</a>
+                    <div class="mentora-mapel-card-body">
+                        <div>
+                            <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-FIS">Fisika</h3>
+                            <p class="text-secondary small mb-3">
+                                Gerak lurus, dinamika partikel dan hukum Newton, fluida, kalor, serta kelistrikan.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                            <span>Dasar &amp; Lanjutan</span>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-FIS">Pilih Paket &rarr;</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-6 col-lg-4 mapel-card-col" data-motion-item data-category="sains" data-mapel-kode="MAP-KIM">
-                <div class="mentora-mapel-card">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">MAP-KIM</span>
-                            <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-KIM">Rp 50.000 / bln</span>
-                        </div>
-                        <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-KIM">Kimia</h3>
-                        <p class="text-secondary small mb-3">
-                            Struktur atom, stoikiometri, laju reaksi, kesetimbangan asam-basa, termokimia, dan senyawa karbon.
-                        </p>
+                <div class="mentora-mapel-card" data-mapel="MAP-KIM">
+                    <div class="mentora-mapel-card-banner">
+                        <span class="mentora-mapel-code">MAP-KIM</span>
+                        <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-KIM">Rp 50.000 / bln</span>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                        <span>Dasar &amp; Lanjutan</span>
-                        <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-KIM">Pilih Paket &rarr;</a>
+                    <div class="mentora-mapel-card-body">
+                        <div>
+                            <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-KIM">Kimia</h3>
+                            <p class="text-secondary small mb-3">
+                                Struktur atom, stoikiometri, laju reaksi, kesetimbangan asam-basa, termokimia, dan senyawa karbon.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                            <span>Dasar &amp; Lanjutan</span>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-KIM">Pilih Paket &rarr;</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-6 col-lg-4 mapel-card-col" data-motion-item data-category="sains" data-mapel-kode="MAP-BIO">
-                <div class="mentora-mapel-card">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">MAP-BIO</span>
-                            <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-BIO">Rp 50.000 / bln</span>
-                        </div>
-                        <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-BIO">Biologi</h3>
-                        <p class="text-secondary small mb-3">
-                            Biologi sel, metabolisme, genetika, sistem organ tubuh manusia, ekologi, dan bioteknologi.
-                        </p>
+                <div class="mentora-mapel-card" data-mapel="MAP-BIO">
+                    <div class="mentora-mapel-card-banner">
+                        <span class="mentora-mapel-code">MAP-BIO</span>
+                        <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-BIO">Rp 50.000 / bln</span>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                        <span>Dasar &amp; Lanjutan</span>
-                        <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIO">Pilih Paket &rarr;</a>
+                    <div class="mentora-mapel-card-body">
+                        <div>
+                            <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-BIO">Biologi</h3>
+                            <p class="text-secondary small mb-3">
+                                Biologi sel, metabolisme, genetika, sistem organ tubuh manusia, ekologi, dan bioteknologi.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                            <span>Dasar &amp; Lanjutan</span>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIO">Pilih Paket &rarr;</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-6 col-lg-4 mapel-card-col" data-motion-item data-category="bahasa" data-mapel-kode="MAP-BIN">
-                <div class="mentora-mapel-card">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">MAP-BIN</span>
-                            <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-BIN">Rp 50.000 / bln</span>
-                        </div>
-                        <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-BIN">Bahasa Indonesia</h3>
-                        <p class="text-secondary small mb-3">
-                            Pemahaman bacaan, analisis teks informasi dan sastra, kaidah ejaan, serta penulisan paragraf argumentatif.
-                        </p>
+                <div class="mentora-mapel-card" data-mapel="MAP-BIN">
+                    <div class="mentora-mapel-card-banner">
+                        <span class="mentora-mapel-code">MAP-BIN</span>
+                        <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-BIN">Rp 50.000 / bln</span>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                        <span>Dasar &amp; Lanjutan</span>
-                        <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIN">Pilih Paket &rarr;</a>
+                    <div class="mentora-mapel-card-body">
+                        <div>
+                            <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-BIN">Bahasa Indonesia</h3>
+                            <p class="text-secondary small mb-3">
+                                Pemahaman bacaan, analisis teks informasi dan sastra, kaidah ejaan, serta penulisan paragraf argumentatif.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                            <span>Dasar &amp; Lanjutan</span>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIN">Pilih Paket &rarr;</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-6 col-lg-4 mapel-card-col" data-motion-item data-category="bahasa" data-mapel-kode="MAP-BIG">
-                <div class="mentora-mapel-card">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">MAP-BIG</span>
-                            <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-BIG">Rp 50.000 / bln</span>
-                        </div>
-                        <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-BIG">Bahasa Inggris</h3>
-                        <p class="text-secondary small mb-3">
-                            Penguasaan grammar dasar (tenses), reading comprehension, kosakata akademik, dan latihan menulis.
-                        </p>
+                <div class="mentora-mapel-card" data-mapel="MAP-BIG">
+                    <div class="mentora-mapel-card-banner">
+                        <span class="mentora-mapel-code">MAP-BIG</span>
+                        <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-BIG">Rp 50.000 / bln</span>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                        <span>Dasar &amp; Lanjutan</span>
-                        <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIG">Pilih Paket &rarr;</a>
+                    <div class="mentora-mapel-card-body">
+                        <div>
+                            <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-BIG">Bahasa Inggris</h3>
+                            <p class="text-secondary small mb-3">
+                                Penguasaan grammar dasar (tenses), reading comprehension, kosakata akademik, dan latihan menulis.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                            <span>Dasar &amp; Lanjutan</span>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIG">Pilih Paket &rarr;</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-6 col-lg-4 mapel-card-col" data-motion-item data-category="bahasa" data-mapel-kode="MAP-PPK">
-                <div class="mentora-mapel-card">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">MAP-PPK</span>
-                            <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-PPK">Rp 50.000 / bln</span>
-                        </div>
-                        <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-PPK">Pendidikan Pancasila</h3>
-                        <p class="text-secondary small mb-3">
-                            Nilai-nilai Pancasila, konstitusi UUD NRI Tahun 1945, Bhinneka Tunggal Ika, dan ketatanegaraan.
-                        </p>
+                <div class="mentora-mapel-card" data-mapel="MAP-PPK">
+                    <div class="mentora-mapel-card-banner">
+                        <span class="mentora-mapel-code">MAP-PPK</span>
+                        <span class="mentora-mapel-price font-tabular" data-mapel-price="MAP-PPK">Rp 50.000 / bln</span>
                     </div>
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                        <span>Dasar &amp; Lanjutan</span>
-                        <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-PPK">Pilih Paket &rarr;</a>
+                    <div class="mentora-mapel-card-body">
+                        <div>
+                            <h3 class="h5 fw-bold mb-2" data-mapel-nama="MAP-PPK">Pendidikan Pancasila</h3>
+                            <p class="text-secondary small mb-3">
+                                Nilai-nilai Pancasila, konstitusi UUD NRI Tahun 1945, Bhinneka Tunggal Ika, dan ketatanegaraan.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                            <span>Dasar &amp; Lanjutan</span>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-PPK">Pilih Paket &rarr;</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -712,6 +726,7 @@
                             <div class="row g-2" id="calcPaketGrid">
                                 <div class="col-6 col-sm-4">
                                     <button type="button" class="mentora-paket-option calc-paket-btn"
+                                            data-mapel="MAP-MTK"
                                             data-kode="MAP-MTK"
                                             data-nama="Matematika"
                                             data-detail="Modul Dasar &amp; Lanjutan"
@@ -724,6 +739,7 @@
                                 </div>
                                 <div class="col-6 col-sm-4">
                                     <button type="button" class="mentora-paket-option calc-paket-btn"
+                                            data-mapel="MAP-FIS"
                                             data-kode="MAP-FIS"
                                             data-nama="Fisika"
                                             data-detail="Modul Dasar &amp; Lanjutan"
@@ -736,6 +752,7 @@
                                 </div>
                                 <div class="col-6 col-sm-4">
                                     <button type="button" class="mentora-paket-option calc-paket-btn"
+                                            data-mapel="MAP-KIM"
                                             data-kode="MAP-KIM"
                                             data-nama="Kimia"
                                             data-detail="Modul Dasar &amp; Lanjutan"
@@ -748,6 +765,7 @@
                                 </div>
                                 <div class="col-6 col-sm-4">
                                     <button type="button" class="mentora-paket-option calc-paket-btn"
+                                            data-mapel="MAP-BIO"
                                             data-kode="MAP-BIO"
                                             data-nama="Biologi"
                                             data-detail="Modul Dasar &amp; Lanjutan"
@@ -760,6 +778,7 @@
                                 </div>
                                 <div class="col-6 col-sm-4">
                                     <button type="button" class="mentora-paket-option calc-paket-btn"
+                                            data-mapel="MAP-BIN"
                                             data-kode="MAP-BIN"
                                             data-nama="Bahasa Indonesia"
                                             data-detail="Modul Dasar &amp; Lanjutan"
@@ -772,6 +791,7 @@
                                 </div>
                                 <div class="col-6 col-sm-4">
                                     <button type="button" class="mentora-paket-option calc-paket-btn"
+                                            data-mapel="MAP-BIG"
                                             data-kode="MAP-BIG"
                                             data-nama="Bahasa Inggris"
                                             data-detail="Modul Dasar &amp; Lanjutan"
@@ -784,6 +804,7 @@
                                 </div>
                                 <div class="col-12 col-sm-4">
                                     <button type="button" class="mentora-paket-option calc-paket-btn"
+                                            data-mapel="MAP-PPK"
                                             data-kode="MAP-PPK"
                                             data-nama="Pendidikan Pancasila"
                                             data-detail="Modul Dasar &amp; Lanjutan"
@@ -969,7 +990,7 @@
                                         </svg>
                                     </span>
                                     <div>
-                                        <h3 class="h6 fw-bold mb-1">Si Paling Paham</h3>
+                                        <h3 class="h6 fw-bold mb-1">Naik Level</h3>
                                         <p class="small text-secondary mb-0">Membuka modul lanjutan dari hasil pretest (&ge; <span class="font-tabular">{{ ambang_pretest|default:85 }}</span>).</p>
                                     </div>
                                 </div>
@@ -1011,9 +1032,9 @@
             <div class="col-lg-6" id="akun-uji" data-motion-reveal>
                 <div class="mentora-role-highlight h-100 d-flex flex-column justify-content-between">
                     <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <h2 class="h3 fw-bold mb-0">Akun Contoh (Mode Debug)</h2>
-                            <span class="badge bg-dark font-mono-code">Sandi: Mentora123!</span>
+                            <span class="badge-21st badge-21st-primary font-mono-code">Sandi: Mentora123!</span>
                         </div>
                         <p class="text-secondary small mb-3">
                             Panel ini hanya muncul pada mode pengembangan (<code>DEBUG=True</code>):
@@ -1031,17 +1052,17 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td class="ps-3 py-2"><span class="badge bg-primary-subtle text-primary">Siswa</span></td>
+                                            <td class="ps-3 py-2"><span class="badge-21st badge-21st-primary">Siswa</span></td>
                                             <td class="py-2 font-mono-code">andi.pratama@mentora.id</td>
                                             <td class="pe-3 py-2 text-secondary">Dasbor Siswa</td>
                                         </tr>
                                         <tr>
-                                            <td class="ps-3 py-2"><span class="badge bg-success-subtle text-success">Guru</span></td>
+                                            <td class="ps-3 py-2"><span class="badge-21st badge-21st-emerald">Guru</span></td>
                                             <td class="py-2 font-mono-code">fajar.nugroho@mentora.id</td>
                                             <td class="pe-3 py-2 text-secondary">Dasbor Guru</td>
                                         </tr>
                                         <tr>
-                                            <td class="ps-3 py-2"><span class="badge bg-secondary-subtle text-dark">Admin</span></td>
+                                            <td class="ps-3 py-2"><span class="badge-21st badge-21st-amber">Admin</span></td>
                                             <td class="py-2 font-mono-code">admin@mentora.id</td>
                                             <td class="pe-3 py-2 text-secondary">Panel Admin</td>
                                         </tr>
@@ -1119,7 +1140,8 @@
 
     /* Terapkan data live dari database ke kartu katalog & tombol kalkulator */
     Object.keys(DB_MAPEL_MAP).forEach(function (kode) {
-        var titleEl = document.querySelector('[data-mapel-nama="' + kode + '"]');
+        var titleEl = document.querySelector('[data-mapel-nama="MAP-' + kode + '"]')
+            || document.querySelector('[data-mapel-nama="' + kode + '"]');
         if (titleEl && DB_MAPEL_MAP[kode]) {
             titleEl.textContent = DB_MAPEL_MAP[kode];
         }
@@ -1210,8 +1232,10 @@
         });
     }
     if ("ResizeObserver" in window) {
-        var pillResizeObserver = new ResizeObserver(function () {
-            syncAllSlidingGroups(true);
+        var pillResizeObserver = new ResizeObserver(function (entries) {
+            entries.forEach(function (entry) {
+                syncSlidingPill(entry.target, true);
+            });
         });
         document.querySelectorAll("[data-sliding-group]").forEach(function (group) {
             pillResizeObserver.observe(group);
@@ -1732,49 +1756,6 @@
         selectPaketButton(initialActiveBtn, false);
     } else {
         updatePricingCalculator(false);
-    }
-
-    /* ======================================================================
-       5. SCROLL REVEAL ENGINE
-       ====================================================================== */
-    var prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!prefersReducedMotion && "IntersectionObserver" in window) {
-        document.documentElement.classList.add("js-motion-ready");
-
-        var staggerContainers = document.querySelectorAll("[data-motion-stagger]");
-        staggerContainers.forEach(function (container) {
-            var items = container.querySelectorAll("[data-motion-item]");
-            items.forEach(function (item, idx) {
-                var delayMs = Math.min(idx * 55, 330);
-                item.style.setProperty("--stagger-delay", delayMs + "ms");
-            });
-        });
-
-        var revealObserver = new IntersectionObserver(function (entries, observer) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    var target = entry.target;
-                    if (target.hasAttribute("data-motion-stagger")) {
-                        var children = target.querySelectorAll("[data-motion-item]");
-                        children.forEach(function (child) {
-                            child.classList.add("is-inview");
-                        });
-                    } else {
-                        target.classList.add("is-inview");
-                    }
-                    observer.unobserve(target);
-                }
-            });
-        }, {
-            root: null,
-            rootMargin: "0px 0px -8% 0px",
-            threshold: 0.08
-        });
-
-        document.querySelectorAll("[data-motion-reveal], [data-motion-stagger]").forEach(function (el) {
-            revealObserver.observe(el);
-        });
     }
 })();
 </script>

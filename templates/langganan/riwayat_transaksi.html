@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load mentora_format %}
 {% block title %}Riwayat Transaksi & Invoice — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -19,6 +20,10 @@
     <section class="mentora-workbench" aria-label="Tabel Riwayat Tagihan">
         <div class="mentora-workbench-body p-0">
             {% if tagihan_list %}
+                <div class="mentora-table-scroll-hint">
+                    <span>Daftar transaksi</span>
+                    <span>Geser tabel &rarr;</span>
+                </div>
                 <div class="table-responsive">
                     <table class="table mentora-table align-middle">
                         <thead>
@@ -43,7 +48,7 @@
                                     {% else %}-{% endif %}
                                 </td>
                                 <td class="font-tabular">{{ t.durasi_bulan }} bulan</td>
-                                <td class="font-tabular fw-bold text-dark">Rp{{ t.total }}</td>
+                                <td class="font-tabular fw-bold text-dark text-nowrap">{{ t.total|rupiah }}</td>
                                 <td class="font-tabular small text-secondary">{{ t.dibuat_pada|date:"d M Y, H:i" }}</td>
                                 <td>
                                     {% if t.status == 'lunas' %}

@@ -2,10 +2,11 @@
 {% block title %}{{ materi.judul }} — Mentora-LMS{% endblock %}
 
 {% block content %}
+<div class="mentora-mapel-page" data-mapel="{{ mapel.kode }}">
 <div class="row justify-content-center py-2">
-    <div class="col-lg-9">
-        <article class="mentora-workbench" aria-labelledby="materiHeading">
-            <div class="mentora-workbench-header flex-wrap gap-2">
+    <div class="col-lg-10">
+        <article class="mentora-workbench" data-mapel="{{ mapel.kode }}" aria-labelledby="materiHeading">
+            <div class="mentora-workbench-header has-mapel-art flex-wrap gap-2">
                 <div>
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <span class="mentora-mapel-code">{{ mapel.kode }}</span>
@@ -58,5 +59,6 @@
             </div>
         </article>
     </div>
+</div>
 </div>
 {% endblock %}

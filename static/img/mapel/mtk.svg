@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" fill="none">
+  <!-- Grid koordinat halus -->
+  <g stroke="#FCF3E3" stroke-opacity="0.14" stroke-width="1">
+    <path d="M20 35H420M20 75H420M20 115H420M20 155H420"/>
+    <path d="M60 10V170M120 10V170M180 10V170M240 10V170M300 10V170M360 10V170"/>
+  </g>
+  <!-- Busur Derajat (Protractor) -->
+  <g stroke="#FCF3E3" stroke-opacity="0.34" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M235 152 A72 72 0 0 1 379 152 Z"/>
+    <path d="M262 152 A45 45 0 0 1 352 152" stroke-opacity="0.22"/>
+    <line x1="307" y1="80" x2="307" y2="90"/>
+    <line x1="271" y1="90" x2="276" y2="98"/>
+    <line x1="343" y1="90" x2="338" y2="98"/>
+    <line x1="245" y1="116" x2="254" y2="121"/>
+    <line x1="369" y1="116" x2="360" y2="121"/>
+    <circle cx="307" cy="152" r="3" fill="#FCF3E3" fill-opacity="0.3"/>
+  </g>
+  <!-- Jangka (Drafting Compass) -->
+  <g stroke="#FCF3E3" stroke-opacity="0.4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="175" y1="22" x2="175" y2="34"/>
+    <circle cx="175" cy="40" r="6"/>
+    <line x1="171" y1="45" x2="138" y2="146"/>
+    <line x1="179" y1="45" x2="212" y2="146"/>
+    <path d="M153 102 Q175 112 197 102" stroke-dasharray="3 3"/>
+    <path d="M126 144 A52 52 0 0 1 224 144" stroke-opacity="0.2" stroke-dasharray="4 4"/>
+  </g>
+  <!-- Penggaris Segitiga Siku-Siku -->
+  <g stroke="#FCF3E3" stroke-opacity="0.28" stroke-width="1.5" stroke-linejoin="round">
+    <polygon points="365,24 424,24 424,116"/>
+    <polygon points="386,38 412,38 412,84" stroke-opacity="0.2"/>
+    <line x1="418" y1="42" x2="424" y2="42"/>
+    <line x1="418" y1="56" x2="424" y2="56"/>
+    <line x1="418" y1="70" x2="424" y2="70"/>
+    <line x1="418" y1="84" x2="424" y2="84"/>
+  </g>
+  <!-- Grafik Parabola -->
+  <g stroke="#FCF3E3" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round">
+    <line x1="36" y1="138" x2="112" y2="138"/>
+    <line x1="74" y1="68" x2="74" y2="152"/>
+    <path d="M44 76 Q74 166 104 76" stroke-width="1.8" stroke-opacity="0.38"/>
+  </g>
+  <!-- Rumus & Simbol Matematika Halus -->
+  <g fill="#FCF3E3" fill-opacity="0.32" font-family="Georgia, 'Times New Roman', serif" font-style="italic">
+    <text x="34" y="46" font-size="16">f(x) = ax² + bx + c</text>
+    <text x="224" y="44" font-size="18">∑ π ∫ √x</text>
+    <text x="242" y="66" font-size="13" fill-opacity="0.25">a² + b² = c²</text>
+    <text x="86" y="166" font-size="14" fill-opacity="0.25">sin θ · cos θ</text>
+  </g>
+</svg>

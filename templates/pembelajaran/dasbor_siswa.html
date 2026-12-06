@@ -23,6 +23,26 @@
                 <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline">Katalog Paket</a>
             </div>
         </div>
+
+        <!-- Alur Belajar Minimalis 4 Langkah -->
+        <div class="mentora-flow-strip mt-3" aria-label="Alur belajar Mentora">
+            <div class="mentora-flow-step {% if rekomendasi or kode_diag_berikutnya %}is-done{% else %}is-current{% endif %}">
+                <span class="mentora-flow-dot" aria-hidden="true">1</span>
+                <span>Minat &amp; Tujuan</span>
+            </div>
+            <div class="mentora-flow-step {% if not kode_diag_berikutnya and rekomendasi %}is-done{% elif kode_diag_berikutnya %}is-current{% endif %}">
+                <span class="mentora-flow-dot" aria-hidden="true">2</span>
+                <span>Tes Diagnostik</span>
+            </div>
+            <div class="mentora-flow-step {% if progres_per_mapel %}is-current{% endif %}">
+                <span class="mentora-flow-dot" aria-hidden="true">3</span>
+                <span>Modul Adaptif</span>
+            </div>
+            <div class="mentora-flow-step">
+                <span class="mentora-flow-dot" aria-hidden="true">4</span>
+                <span>Evaluasi &amp; Nilai</span>
+            </div>
+        </div>
     </section>
 
     {% if kode_diag_berikutnya %}
@@ -44,7 +64,7 @@
                         <p class="mentora-workbench-subtitle mb-0">Dihitung dari kuesioner minat &amp; hasil 7 tes diagnostik</p>
                     </div>
                     {% if rekomendasi %}
-                        <span class="badge-21st badge-21st-primary font-mono-code">{{ rekomendasi.mapel.kode }}</span>
+                        <span class="mentora-mapel-code" data-mapel="{{ rekomendasi.mapel.kode }}">{{ rekomendasi.mapel.kode }}</span>
                     {% else %}
                         <span class="badge-21st">Belum Dipetakan</span>
                     {% endif %}
@@ -53,7 +73,7 @@
                 <div class="mentora-workbench-body d-flex flex-column justify-content-between">
                     {% if rekomendasi %}
                         <div>
-                            <div class="mentora-rec-box mb-3">
+                            <div class="mentora-rec-box mb-3" data-mapel="{{ rekomendasi.mapel.kode }}">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                     <span class="small fw-bold text-primary">Fokus Utama yang Disarankan</span>
                                     <span class="badge-21st badge-21st-emerald">Sumber: {{ rekomendasi.get_sumber_display }}</span>
@@ -76,10 +96,11 @@
                             {% if progres_per_mapel %}
                                 <div class="d-flex flex-column gap-2">
                                     {% for item in progres_per_mapel %}
-                                        <div class="mentora-panel-subtle">
-                                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                                <a href="{% url 'detail_mapel' item.mapel.kode %}" class="fw-bold text-dark text-decoration-none">
-                                                    <span class="font-mono-code text-primary me-1">{{ item.mapel.kode }}</span> {{ item.mapel.nama }}
+                                        <div class="mentora-panel-subtle" data-mapel="{{ item.mapel.kode }}">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                                <a href="{% url 'detail_mapel' item.mapel.kode %}" class="fw-bold text-dark text-decoration-none d-inline-flex align-items-center gap-2">
+                                                    <span class="mentora-mapel-code">{{ item.mapel.kode }}</span>
+                                                    <span>{{ item.mapel.nama }}</span>
                                                 </a>
                                                 <div class="d-flex align-items-center gap-2">
                                                     {% if item.lanjutan_terbuka %}
@@ -87,10 +108,10 @@
                                                     {% else %}
                                                         <span class="badge-21st">Modul Dasar</span>
                                                     {% endif %}
-                                                    <span class="small fw-bold font-tabular">{{ item.persen }}% ({{ item.selesai }}/{{ item.total }})</span>
+                                                    <span class="small fw-bold font-tabular text-nowrap">{{ item.persen }}% ({{ item.selesai }}/{{ item.total }})</span>
                                                 </div>
                                             </div>
-                                            <div class="mentora-progress-bar-track">
+                                            <div class="mentora-progress-bar-track" role="progressbar" aria-label="Progres {{ item.mapel.nama }}" aria-valuenow="{{ item.persen }}" aria-valuemin="0" aria-valuemax="100">
                                                 <div class="mentora-progress-bar-fill" style="width: {{ item.persen }}%;"></div>
                                             </div>
                                         </div>

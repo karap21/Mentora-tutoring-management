@@ -2,10 +2,11 @@
 {% block title %}{{ tugas.judul }} — Tugas Mandiri Mentora-LMS{% endblock %}
 
 {% block content %}
+<div class="mentora-mapel-page" data-mapel="{{ tugas.modul.mapel.kode }}">
 <div class="row justify-content-center py-2">
-    <div class="col-lg-8">
-        <section class="mentora-workbench mb-4" aria-labelledby="tugasHeading">
-            <div class="mentora-workbench-header flex-wrap gap-2">
+    <div class="col-lg-9">
+        <section class="mentora-workbench mb-4" data-mapel="{{ tugas.modul.mapel.kode }}" aria-labelledby="tugasHeading">
+            <div class="mentora-workbench-header has-mapel-art flex-wrap gap-2">
                 <div>
                     <h1 id="tugasHeading" class="h4 fw-bold mb-1">{{ tugas.judul }}</h1>
                     <p class="mentora-workbench-subtitle mb-0 font-tabular">
@@ -92,5 +93,6 @@
             </div>
         </section>
     </div>
+</div>
 </div>
 {% endblock %}

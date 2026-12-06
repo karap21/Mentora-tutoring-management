@@ -2,18 +2,18 @@
 {% block title %}{{ mapel.nama }} — Modul & Materi Mentora-LMS{% endblock %}
 
 {% block content %}
-<div class="py-2">
-    <section class="mentora-workspace-header" aria-labelledby="detailMapelHeading">
+<div class="mentora-mapel-page" data-mapel="{{ mapel.kode }}">
+    <section class="mentora-mapel-hero" data-mapel="{{ mapel.kode }}" aria-labelledby="detailMapelHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="mentora-mapel-code">{{ mapel.kode }}</span>
                     {% if skor_pretest != None %}
-                        <span class="badge-21st badge-21st-primary font-tabular">Skor Pretest: {{ skor_pretest|floatformat:0 }} / 100</span>
+                        <span class="badge-21st font-tabular">Skor Pretest: {{ skor_pretest|floatformat:0 }} / 100</span>
                     {% endif %}
                 </div>
                 <h1 id="detailMapelHeading" class="h3 fw-bold mb-1">{{ mapel.nama }}</h1>
-                <p class="text-secondary small mb-0">
+                <p class="small mb-0">
                     Pelajari Modul Dasar terlebih dahulu, atau buka Modul Lanjutan otomatis saat Pretest &ge; 85 maupun seluruh Kuis Dasar &ge; 75.
                 </p>
             </div>
@@ -42,19 +42,19 @@
     {% else %}
         <div class="d-flex flex-column gap-4">
             {% for item in modul_data %}
-                <section class="mentora-workbench" aria-label="{{ item.modul.judul }}">
+                <section class="mentora-workbench" data-mapel="{{ mapel.kode }}" aria-label="{{ item.modul.judul }}">
                     <div class="mentora-workbench-header flex-wrap gap-2">
                         <div class="d-flex align-items-center gap-2">
                             {% if item.terkunci %}
                                 <span aria-hidden="true" title="Modul Terkunci">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A450A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                                     </svg>
                                 </span>
                             {% else %}
                                 <span aria-hidden="true" title="Modul Terbuka">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#374F32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                         <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
                                     </svg>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load mentora_format %}
 {% block title %}Pembayaran Tagihan Orang Tua — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -54,16 +55,16 @@
                         {% endif %}
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="small text-secondary">Subtotal</span>
-                            <span class="font-tabular text-dark">Rp{{ tagihan.subtotal }}</span>
+                            <span class="font-tabular text-dark">{{ tagihan.subtotal|rupiah }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="small text-secondary">Potongan Diskon</span>
-                            <span class="font-tabular text-success">- Rp{{ tagihan.diskon_nominal }}</span>
+                            <span class="font-tabular text-success">- {{ tagihan.diskon_nominal|rupiah }}</span>
                         </div>
                         <hr class="my-2">
                         <div class="d-flex justify-content-between align-items-baseline">
                             <span class="fw-bold text-dark">Total yang Harus Dibayar</span>
-                            <span class="h4 fw-bold text-primary font-tabular mb-0" id="jsTotalTagihan" data-total="{{ tagihan.total }}">Rp{{ tagihan.total }}</span>
+                            <span class="h4 fw-bold text-primary font-tabular mb-0" id="jsTotalTagihan" data-total="{{ tagihan.total }}">{{ tagihan.total|rupiah }}</span>
                         </div>
                     </div>
 
@@ -126,9 +127,9 @@
             return;
         }
         if (bayar >= total) {
-            elInfo.textContent = "Estimasi kembalian: Rp" + (bayar - total).toLocaleString("id-ID");
+            elInfo.textContent = "Estimasi kembalian: Rp " + (bayar - total).toLocaleString("id-ID");
         } else {
-            elInfo.textContent = "Kekurangan nominal: Rp" + (total - bayar).toLocaleString("id-ID");
+            elInfo.textContent = "Kekurangan nominal: Rp " + (total - bayar).toLocaleString("id-ID");
         }
     }
     inputNom.addEventListener("input", perbaruiKembalian);

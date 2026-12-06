@@ -87,6 +87,10 @@
                 </div>
 
                 <div class="mentora-workbench-body p-0">
+                    <div class="mentora-table-scroll-hint">
+                        <span>Daftar mitra guru</span>
+                        <span>Geser tabel &rarr;</span>
+                    </div>
                     <div class="table-responsive">
                         <table class="table mentora-table align-middle" id="guruDataTable">
                             <thead>
@@ -107,7 +111,7 @@
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
                                             {% for gm in g.mapel_diampu.all %}
-                                                <span class="mentora-mapel-code" title="{{ gm.mapel.nama }}">{{ gm.mapel.kode }}</span>
+                                                <span class="mentora-mapel-code" data-mapel="{{ gm.mapel.kode }}" title="{{ gm.mapel.nama }}">{{ gm.mapel.kode }}</span>
                                             {% empty %}
                                                 <span class="small text-secondary">-</span>
                                             {% endfor %}

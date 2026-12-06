@@ -301,22 +301,30 @@ class TambahSoalForm(forms.Form):
     opsi_1 = forms.CharField(
         label="Opsi A",
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control mentora-form-control"}),
+        widget=forms.TextInput(
+            attrs={"class": "form-control mentora-form-control", "placeholder": "Tuliskan teks pilihan A..."}
+        ),
     )
     opsi_2 = forms.CharField(
         label="Opsi B",
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control mentora-form-control"}),
+        widget=forms.TextInput(
+            attrs={"class": "form-control mentora-form-control", "placeholder": "Tuliskan teks pilihan B..."}
+        ),
     )
     opsi_3 = forms.CharField(
         label="Opsi C",
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control mentora-form-control"}),
+        widget=forms.TextInput(
+            attrs={"class": "form-control mentora-form-control", "placeholder": "Tuliskan teks pilihan C..."}
+        ),
     )
     opsi_4 = forms.CharField(
         label="Opsi D",
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control mentora-form-control"}),
+        widget=forms.TextInput(
+            attrs={"class": "form-control mentora-form-control", "placeholder": "Tuliskan teks pilihan D..."}
+        ),
     )
     opsi_benar = forms.ChoiceField(
         label="Jawaban Benar (Khusus Pilihan Ganda)",
