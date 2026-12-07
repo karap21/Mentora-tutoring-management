@@ -11,10 +11,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{% static 'css/mentora.css' %}?v=17" rel="stylesheet">
+    <link href="{% static 'css/mentora.css' %}?v=32" rel="stylesheet">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
+    <div id="mentoraTopProgress" class="mentora-top-progress" aria-hidden="true"></div>
     <a class="mentora-skip-link" href="#main-content">Lewati ke konten utama</a>
 
     <!-- Header & Navigasi Utama Sesuai Peran -->
@@ -217,8 +218,238 @@
     (function () {
         "use strict";
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var activeGlides = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+        var activeSwaps = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+
+        /* 0. Aksesibilitas Formulir Global (F4): hubungkan .mentora-field-error ke input via aria-invalid & aria-describedby */
+        document.querySelectorAll(".mentora-field-error").forEach(function (errEl, idx) {
+            if (!errEl.id) errEl.id = "mentoraFieldErr_" + idx;
+            var wrap = errEl.parentElement;
+            if (!wrap) return;
+            var control = wrap.querySelector("input:not([type='hidden']), select, textarea");
+            if (!control) return;
+            control.setAttribute("aria-invalid", "true");
+            var existing = (control.getAttribute("aria-describedby") || "").trim();
+            if (existing.indexOf(errEl.id) === -1) {
+                control.setAttribute("aria-describedby", existing ? existing + " " + errEl.id : errEl.id);
+            }
+        });
+
+        /* 0b. Navigasi Panah Keyboard untuk Semua [data-sliding-group] (F14) */
+        document.querySelectorAll("[data-sliding-group]").forEach(function (group) {
+            if (group.classList.contains("mentora-role-tab-group")) return;
+            var btns = Array.prototype.slice.call(group.querySelectorAll("button:not([disabled])"));
+            if (btns.length < 2) return;
+            btns.forEach(function (btn, idx) {
+                btn.addEventListener("keydown", function (ev) {
+                    var targetIdx = null;
+                    if (ev.key === "ArrowRight") targetIdx = (idx + 1) % btns.length;
+                    else if (ev.key === "ArrowLeft") targetIdx = (idx - 1 + btns.length) % btns.length;
+                    else if (ev.key === "Home") targetIdx = 0;
+                    else if (ev.key === "End") targetIdx = btns.length - 1;
+                    if (targetIdx !== null) {
+                        ev.preventDefault();
+                        btns[targetIdx].focus();
+                        btns[targetIdx].click();
+                    }
+                });
+            });
+        });
+
+        /* 1. Helper Motion WAAPI Tanpa Forced Reflow (Interruptible & Compositor-Only) */
+        window.mentoraGlide = function (el, opts) {
+            if (!el || reduced || typeof el.animate !== "function") return;
+            var prev = activeGlides ? activeGlides.get(el) : null;
+            if (prev) prev.cancel();
+            var y = (opts && typeof opts.y === "number") ? opts.y : 6;
+            var duration = (opts && typeof opts.duration === "number") ? opts.duration : 240;
+            var anim = el.animate(
+                [
+                    { opacity: 0.15, transform: "translate3d(0, " + y + "px, 0)" },
+                    { opacity: 1, transform: "translate3d(0, 0, 0)" }
+                ],
+                { duration: duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" }
+            );
+            if (activeGlides) activeGlides.set(el, anim);
+        };
+
+        /* 2. Directional Slide Fade-Out -> Slide Fade-In + Smooth Height Morphing (120ms/220ms sinkron dengan pil 280ms) */
+        window.mentoraSlideSwap = function (el, direction, onSwap, opts) {
+            var outEl = (opts && opts.outEl) ? opts.outEl : el;
+            var inEl = (opts && opts.inEl) ? opts.inEl : el;
+            var keyEl = el || outEl || inEl;
+            var sizeEl = (opts && opts.sizeEl) ? opts.sizeEl : keyEl;
+            if (sizeEl && sizeEl.tagName === "TBODY") {
+                sizeEl = sizeEl.closest(".table-responsive") || sizeEl.parentElement;
+            }
+            var dir = direction < 0 ? -1 : 1;
+            var dist = (opts && typeof opts.distance === "number") ? opts.distance : 16;
+            var outDur = (opts && typeof opts.outDuration === "number") ? opts.outDuration : 120;
+            var inDur = (opts && typeof opts.inDuration === "number") ? opts.inDuration : 220;
+            var heightDur = (opts && typeof opts.heightDuration === "number") ? opts.heightDuration : 260;
+
+            if (!keyEl || reduced || typeof Element.prototype.animate !== "function") {
+                if (typeof onSwap === "function") onSwap();
+                return;
+            }
+
+            var fromH = sizeEl ? sizeEl.getBoundingClientRect().height : 0;
+            var prev = activeSwaps ? activeSwaps.get(keyEl) : null;
+            var token = (prev ? prev.token : 0) + 1;
+            if (prev) {
+                if (prev.anim) { try { prev.anim.cancel(); } catch (e) {} }
+                if (prev.heightAnim) { try { prev.heightAnim.cancel(); } catch (e) {} }
+            }
+
+            var state = { token: token, anim: null, heightAnim: null };
+            if (activeSwaps) activeSwaps.set(keyEl, state);
+
+            if (sizeEl && fromH > 0) {
+                sizeEl.style.height = fromH + "px";
+                sizeEl.style.overflow = "hidden";
+            }
+
+            var cleanupSize = function () {
+                if (!sizeEl) return;
+                sizeEl.style.height = "";
+                sizeEl.style.overflow = "";
+            };
+
+            var runIn = function () {
+                if (activeSwaps && activeSwaps.get(keyEl) && activeSwaps.get(keyEl).token !== token) return;
+
+                if (sizeEl) sizeEl.style.height = "";
+                if (typeof onSwap === "function") onSwap();
+                var toH = sizeEl ? sizeEl.getBoundingClientRect().height : 0;
+
+                if (sizeEl && fromH > 0 && toH > 0 && Math.abs(toH - fromH) >= 2) {
+                    sizeEl.style.overflow = "hidden";
+                    var hAnim = sizeEl.animate(
+                        [{ height: fromH + "px" }, { height: toH + "px" }],
+                        { duration: heightDur, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+                    );
+                    state.heightAnim = hAnim;
+                    hAnim.onfinish = function () {
+                        if (activeSwaps && activeSwaps.get(keyEl) && activeSwaps.get(keyEl).token !== token) return;
+                        cleanupSize();
+                        try { hAnim.cancel(); } catch (e) {}
+                    };
+                } else {
+                    cleanupSize();
+                }
+
+                if (!inEl) return;
+                var inAnim = inEl.animate(
+                    [
+                        { opacity: 0, transform: "translate3d(" + (dir * dist) + "px, 0, 0)" },
+                        { opacity: 1, transform: "translate3d(0, 0, 0)" }
+                    ],
+                    { duration: inDur, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" }
+                );
+                state.anim = inAnim;
+            };
+
+            if (!outEl) {
+                runIn();
+                return;
+            }
+
+            var outAnim = outEl.animate(
+                [
+                    { opacity: 1, transform: "translate3d(0, 0, 0)" },
+                    { opacity: 0, transform: "translate3d(" + (-dir * Math.round(dist * 0.75)) + "px, 0, 0)" }
+                ],
+                { duration: outDur, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "none" }
+            );
+            state.anim = outAnim;
+            outAnim.onfinish = runIn;
+        };
+
+        /* 3. Top Progress Bar 2.5px saat respon server > 70ms */
+        var topProgressEl = document.getElementById("mentoraTopProgress");
+        var topProgressTimer = null;
+        document.addEventListener("click", function (ev) {
+            if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            var link = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+            if (!link || link.hasAttribute("download")) return;
+            var targetAttr = (link.getAttribute("target") || "").toLowerCase();
+            if (targetAttr && targetAttr !== "_self") return;
+            var rawHref = link.getAttribute("href") || "";
+            if (!rawHref || rawHref.charAt(0) === "#" || rawHref.indexOf("javascript:") === 0 || rawHref.indexOf("mailto:") === 0) return;
+
+            var url;
+            try { url = new URL(link.href, window.location.href); } catch (e) { return; }
+            if (url.origin !== window.location.origin) return;
+            if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+            if (topProgressEl && !reduced) {
+                if (topProgressTimer) clearTimeout(topProgressTimer);
+                topProgressTimer = setTimeout(function () {
+                    topProgressEl.classList.add("is-loading");
+                }, 70);
+            }
+        });
+        var vtHandled = false;
+        window.addEventListener("pagereveal", function (ev) {
+            if (topProgressEl) topProgressEl.classList.remove("is-loading");
+            if (ev && ev.viewTransition) {
+                vtHandled = true;
+                return;
+            }
+            if (!reduced) {
+                var mainEl = document.getElementById("main-content");
+                if (mainEl && typeof window.mentoraGlide === "function") {
+                    window.mentoraGlide(mainEl, { y: 16, duration: 280 });
+                }
+            }
+        });
+        window.addEventListener("pageshow", function () {
+            if (topProgressTimer) clearTimeout(topProgressTimer);
+            if (topProgressEl) topProgressEl.classList.remove("is-loading");
+            if (!("onpagereveal" in window) && !vtHandled && !reduced) {
+                var mainEl = document.getElementById("main-content");
+                if (mainEl && typeof window.mentoraGlide === "function") {
+                    window.mentoraGlide(mainEl, { y: 16, duration: 280 });
+                }
+            }
+        });
+
+        /* 4. Elevasi Navbar Halus Saat Halaman Digulir */
+        var navPill = document.querySelector(".mentora-floating-pill");
+        if (navPill) {
+            var isScrolled = false;
+            var onScrollNav = function () {
+                var next = window.scrollY > 12;
+                if (next !== isScrolled) {
+                    isScrolled = next;
+                    navPill.classList.toggle("is-scrolled", isScrolled);
+                }
+            };
+            window.addEventListener("scroll", onScrollNav, { passive: true });
+            onScrollNav();
+        }
+
+        if (reduced) return;
+
+        /* 5. Animasi Compositor Progress Bar Saat Terlihat (scaleX 0 -> 1) */
+        var progressFills = document.querySelectorAll(".mentora-progress-bar-fill:not(#jsQuizProgressFill)");
+        if (progressFills.length > 0 && "IntersectionObserver" in window && typeof Element.prototype.animate === "function") {
+            var progObs = new IntersectionObserver(function (entries, obs) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    entry.target.animate(
+                        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+                        { duration: 480, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+                    );
+                    obs.unobserve(entry.target);
+                });
+            }, { threshold: 0.2 });
+            progressFills.forEach(function (fill) { progObs.observe(fill); });
+        }
+
+        /* 6. Scroll Reveal untuk elemen eksplisit [data-motion-reveal] / [data-motion-stagger] */
         var targets = document.querySelectorAll("[data-motion-reveal], [data-motion-stagger]");
-        if (reduced || !("IntersectionObserver" in window) || targets.length === 0) return;
+        if (!("IntersectionObserver" in window) || targets.length === 0) return;
 
         document.documentElement.classList.add("js-motion-ready");
         document.querySelectorAll("[data-motion-stagger]").forEach(function (container) {

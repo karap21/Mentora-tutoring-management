@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dasbor Pemantauan Guru — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -38,7 +39,7 @@
                     {% if blok.daftar_siswa %}
                         <div class="mentora-table-scroll-hint">
                             <span>Daftar siswa {{ blok.mapel.kode }}</span>
-                            <span>Geser tabel &rarr;</span>
+                            <span>Geser tabel <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></span>
                         </div>
                         <div class="table-responsive">
                             <table class="table mentora-table align-middle">
@@ -76,7 +77,7 @@
                                             </td>
                                             <td class="pe-4 text-end">
                                                 <a href="{% url 'detail_progres_siswa_guru' item.siswa.id blok.mapel.kode %}" class="btn btn-mentora-outline py-1 px-3 small">
-                                                    Lihat Nilai &rarr;
+                                                    Lihat Nilai <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                                 </a>
                                             </td>
                                         </tr>

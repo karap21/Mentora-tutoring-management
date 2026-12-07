@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ mapel.nama }} — Modul & Materi Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -17,7 +18,7 @@
                     Pelajari Modul Dasar terlebih dahulu, atau buka Modul Lanjutan otomatis saat Pretest &ge; 85 maupun seluruh Kuis Dasar &ge; 75.
                 </p>
             </div>
-            <a href="{% url 'mapel_saya' %}" class="btn btn-mentora-outline">&larr; Semua Mapel Saya</a>
+            <a href="{% url 'mapel_saya' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Semua Mapel Saya</a>
         </div>
     </section>
 
@@ -95,7 +96,7 @@
                                                     <div class="fw-semibold small text-dark">{{ mat.obj.urutan }}. {{ mat.obj.judul }}</div>
                                                     <span class="badge-21st mt-1">{{ mat.obj.get_tipe_display }}</span>
                                                     {% if mat.selesai %}
-                                                        <span class="badge-21st badge-21st-emerald mt-1">Selesai &check;</span>
+                                                        <span class="badge-21st badge-21st-emerald mt-1">Selesai <svg class="mentora-ico mentora-ico-check" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check"/></svg></span>
                                                     {% endif %}
                                                 </div>
                                                 <a href="{% url 'detail_materi' mat.obj.id %}" class="btn btn-mentora-outline py-1 px-3 small">

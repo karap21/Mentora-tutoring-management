@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Tes Diagnostik {{ mapel.nama }} — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -29,20 +30,30 @@
                     <div class="mentora-empty-state">
                         <h2 class="h6 fw-bold text-dark mb-1">Soal Diagnostik Belum Tersedia</h2>
                         <p class="small text-secondary mb-3">Silakan hubungi Admin untuk menambahkan butir soal diagnostik {{ mapel.nama }}.</p>
-                        <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Kembali ke Dasbor</a>
+                        <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Dasbor</a>
                     </div>
                 {% else %}
-                <form method="post">
+                <div class="mentora-quiz-progress-bar mb-4" aria-live="polite">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1 small">
+                        <span class="fw-bold text-dark">Progres Soal {{ mapel.nama }}</span>
+                        <span class="font-tabular fw-semibold text-primary" id="jsDiagProgressText">0 / {{ soal_list|length }} terjawab</span>
+                    </div>
+                    <div class="mentora-progress-bar-track">
+                        <div class="mentora-progress-bar-fill" id="jsQuizProgressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <form method="post" id="formTesDiagnostik">
                     {% csrf_token %}
                     <div class="d-flex flex-column gap-3 mb-4">
                         {% for soal in soal_list %}
-                            <div class="mentora-panel-subtle">
+                            <fieldset class="mentora-panel-subtle mentora-quiz-fieldset js-diag-soal" data-id="{{ soal.id }}">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="fw-bold small text-primary font-tabular">Soal {{ soal.urutan }} dari {{ soal_list|length }}</span>
                                     <span class="badge-21st font-tabular">{{ soal.bobot }} Poin</span>
                                 </div>
-                                <p class="fw-semibold text-dark mb-3">{{ soal.pertanyaan }}</p>
-                                <div class="d-flex flex-column gap-2">
+                                <legend class="fw-semibold text-dark mb-3 mentora-quiz-prompt">{{ soal.pertanyaan }}</legend>
+                                <div class="d-flex flex-column gap-1">
                                     {% for pil in soal.pilihan.all %}
                                         <label class="form-check d-flex align-items-center gap-2 m-0">
                                             <input class="form-check-input" type="radio" name="soal_{{ soal.id }}" value="{{ pil.id }}"
@@ -51,13 +62,16 @@
                                         </label>
                                     {% endfor %}
                                 </div>
-                            </div>
+                            </fieldset>
                         {% endfor %}
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                        <span class="small text-secondary font-tabular">Progres pemetaan: Mata pelajaran {{ nomor_mapel }} / {{ total_mapel }}</span>
-                        <button type="submit" class="btn btn-mentora-primary">Simpan &amp; Lanjutkan Pemetaan &rarr;</button>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Dasbor</a>
+                            <span class="small text-secondary font-tabular">Progres pemetaan: Mata pelajaran {{ nomor_mapel }} / {{ total_mapel }}</span>
+                        </div>
+                        <button type="submit" class="btn btn-mentora-primary">Simpan &amp; Lanjutkan Pemetaan <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></button>
                     </div>
                 </form>
                 {% endif %}
@@ -66,4 +80,29 @@
     </div>
 </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+    var form = document.getElementById("formTesDiagnostik");
+    if (!form) return;
+    var items = Array.prototype.slice.call(form.querySelectorAll(".js-diag-soal"));
+    var textEl = document.getElementById("jsDiagProgressText");
+    var fillEl = document.getElementById("jsQuizProgressFill");
+    function syncDiagProgress() {
+        var count = 0;
+        items.forEach(function (fs) {
+            var id = fs.getAttribute("data-id");
+            if (form.querySelector('input[name="soal_' + id + '"]:checked')) count += 1;
+        });
+        var pct = items.length > 0 ? Math.round((count / items.length) * 100) : 0;
+        if (textEl) textEl.textContent = count + " / " + items.length + " terjawab";
+        if (fillEl) fillEl.style.width = pct + "%";
+    }
+    form.addEventListener("change", syncDiagProgress);
+    syncDiagProgress();
+})();
+</script>
 {% endblock %}

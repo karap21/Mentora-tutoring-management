@@ -3,6 +3,9 @@
    Palet Inti: Midnight (#013D5A), Lionsmane (#FCF3E3), Celeste (#BDD3CE),
                Herb (#708C69), Marigold (#F4A258)
    ========================================================================== */
+@view-transition {
+    navigation: auto;
+}
 
 :root {
     /* 1. Palet Inti Rekomendasi Pengguna */
@@ -154,6 +157,8 @@
     --bs-success:             #374F32;
     --bs-success-rgb:         55, 79, 50;
     --bs-warning:             #8A450A;
+    --bs-danger:              #AD3725;
+    --bs-danger-rgb:          173, 55, 37;
     --bs-body-color:          var(--color-text-primary);
     --bs-body-bg:             var(--color-bg-canvas);
     --bs-border-color:        var(--color-border-subtle);
@@ -241,7 +246,7 @@
     --mapel-bg:         #FEF4E7;
     --mapel-border:     #F4CCA2;
     --mapel-hero-start: #834108;
-    --mapel-hero-end:   #B86419;
+    --mapel-hero-end:   #964D0D;
     --mapel-art:        url("../img/mapel/big.svg");
 }
 
@@ -263,6 +268,7 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
+    scrollbar-gutter: stable;
     overflow-x: clip;
     scrollbar-color: var(--primitive-linen-300) var(--primitive-linen-50);
 }
@@ -296,6 +302,10 @@ h1, h2, h3, h4, h5, h6,
     color: var(--color-status-success-fg) !important;
 }
 
+.text-danger {
+    color: var(--color-status-danger-fg) !important;
+}
+
 .text-secondary {
     color: var(--color-text-secondary) !important;
 }
@@ -315,6 +325,7 @@ h1, h2, h3, h4, h5, h6,
     color: var(--color-text-secondary);
     font-size: 1.02rem;
     line-height: 1.68;
+    text-wrap: pretty;
 }
 
 .mentora-section-intro {
@@ -456,9 +467,9 @@ a {
 
 .mentora-brand-badge {
     font-family: var(--font-sans);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    padding: 0.16rem 0.48rem;
+    padding: 0.16rem 0.5rem;
     border-radius: var(--primitive-radius-xs);
     background-color: var(--palette-lionsmane);
     color: var(--palette-midnight);
@@ -525,9 +536,9 @@ a {
     display: inline-flex;
     align-items: center;
     font-family: var(--font-sans);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 0.14rem 0.48rem;
+    padding: 0.14rem 0.5rem;
     border-radius: var(--primitive-radius-xs);
     background-color: var(--palette-celeste-soft);
     color: var(--palette-midnight);
@@ -590,6 +601,9 @@ a {
 }
 
 .mentora-dropdown-menu .dropdown-item {
+    min-height: var(--touch-target-min);
+    display: flex;
+    align-items: center;
     border-radius: var(--primitive-radius-sm);
     font-size: 0.86rem;
     font-weight: 500;
@@ -784,9 +798,9 @@ a {
 .mentora-sliding-pill.is-ready {
     opacity: 1;
     transition:
-        transform var(--primitive-duration-slide) var(--primitive-ease-glide),
-        width var(--primitive-duration-slide) var(--primitive-ease-glide),
-        height var(--primitive-duration-slide) var(--primitive-ease-glide),
+        transform var(--primitive-duration-slide) var(--primitive-ease-out),
+        width var(--primitive-duration-slide) var(--primitive-ease-out),
+        height var(--primitive-duration-slide) var(--primitive-ease-out),
         opacity var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
@@ -877,7 +891,12 @@ a {
 }
 
 .mentora-workbench[data-mapel] {
-    border-top: 3px solid var(--mapel-accent);
+    border-color: var(--mapel-border);
+}
+
+.mentora-workbench[data-mapel] > .mentora-workbench-header:not(.has-mapel-art) {
+    background-color: var(--mapel-bg);
+    border-bottom-color: var(--mapel-border);
 }
 
 .mentora-workbench-header {
@@ -1103,7 +1122,6 @@ html:not(.js-sliding-ready) .mentora-sim-goal-btn.active {
 .mentora-rec-box[data-mapel] {
     background-color: var(--mapel-bg);
     border-color: var(--mapel-border);
-    border-left: 3.5px solid var(--mapel-accent);
 }
 
 .mentora-module-track {
@@ -1222,7 +1240,7 @@ html:not(.js-sliding-ready) .mentora-role-tab.active {
 
 .mentora-role-checklist-box {
     background-color: var(--palette-lionsmane-soft);
-    border: 1px solid var(--color-border-subtle);
+    border: none;
     border-radius: var(--primitive-radius-md);
     padding: var(--primitive-space-4);
     height: 100%;
@@ -1231,10 +1249,26 @@ html:not(.js-sliding-ready) .mentora-role-tab.active {
     justify-content: center;
 }
 
+.mentora-role-desc {
+    max-width: 52ch;
+    text-wrap: pretty;
+}
+
 @media (min-width: 992px) {
     .mentora-role-desc {
         min-height: 4.5rem;
     }
+}
+
+.mentora-feature-card p,
+.mentora-mapel-card p,
+.mentora-calc-meta,
+#calcTierSubheading {
+    text-wrap: pretty;
+}
+
+.mentora-feature-card p {
+    max-width: 52ch;
 }
 
 .mentora-feature-card {
@@ -1295,16 +1329,17 @@ html:not(.js-sliding-ready) .mentora-role-tab.active {
 
 .mentora-step-link,
 .mentora-mapel-action-btn {
+    min-height: var(--touch-target-min);
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--palette-midnight);
     text-decoration: none;
     background: transparent;
     border: none;
-    padding: 0.2rem 0;
+    padding: 0.45rem 0;
     cursor: pointer;
     transition: transform var(--primitive-duration-fast) var(--primitive-ease-out);
 }
@@ -1745,7 +1780,7 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 
 /* Tab Mapel di Panel Admin Materi */
 .mentora-mapel-tab {
-    min-height: 2.4rem;
+    min-height: var(--touch-target-min);
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -1871,7 +1906,6 @@ html:not(.js-sliding-ready) .mentora-calc-mode-btn.active {
     min-height: 3.5rem;
     background-color: var(--color-bg-surface);
     border: 1.5px solid var(--color-border-subtle);
-    border-left: 3.5px solid var(--mapel-accent);
     border-radius: var(--primitive-radius-md);
     padding: 0.65rem 0.85rem;
     cursor: pointer;
@@ -1890,7 +1924,7 @@ html:not(.js-sliding-ready) .mentora-calc-mode-btn.active {
 .mentora-paket-option:hover {
     transform: translate3d(0, -1px, 0);
     border-color: var(--mapel-border);
-    border-left-color: var(--mapel-accent);
+    background-color: var(--mapel-bg);
     box-shadow: var(--primitive-shadow-xs);
 }
 
@@ -2033,7 +2067,7 @@ html:not(.js-sliding-ready) .mentora-calc-dur-btn.active {
 }
 
 .mentora-calc-discount-row.is-inactive {
-    opacity: 0.56;
+    opacity: 0.82;
     color: var(--color-text-on-dark-muted);
 }
 
@@ -2048,7 +2082,7 @@ html:not(.js-sliding-ready) .mentora-calc-dur-btn.active {
 
 .mentora-achievement-card {
     background-color: var(--palette-lionsmane-soft);
-    border: 1px solid var(--color-border-subtle);
+    border: none;
     border-radius: var(--primitive-radius-md);
     padding: var(--primitive-space-4);
     height: 100%;
@@ -2059,7 +2093,7 @@ html:not(.js-sliding-ready) .mentora-calc-dur-btn.active {
 
 .mentora-demo-box {
     background-color: var(--palette-lionsmane-soft);
-    border: 1px solid var(--color-border-strong);
+    border: none;
     border-radius: var(--primitive-radius-md);
     padding: var(--primitive-space-4);
 }
@@ -2264,7 +2298,8 @@ select.form-select::picker-icon,
 }
 
 .mentora-workspace-header[data-mapel] {
-    border-top: 3.5px solid var(--mapel-accent);
+    border-color: var(--mapel-border);
+    background-color: var(--mapel-bg);
 }
 
 .mentora-panel-card {
@@ -2281,7 +2316,7 @@ select.form-select::picker-icon,
 }
 
 .mentora-panel-card[data-mapel] {
-    border-top: 3.5px solid var(--mapel-accent);
+    border-color: var(--mapel-border);
 }
 
 .mentora-panel-subtle {
@@ -2292,7 +2327,8 @@ select.form-select::picker-icon,
 }
 
 .mentora-panel-subtle[data-mapel] {
-    border-left: 3.5px solid var(--mapel-accent);
+    background-color: var(--mapel-bg);
+    border-color: var(--mapel-border);
 }
 
 .mentora-empty-state {
@@ -2381,7 +2417,7 @@ select.form-select::picker-icon,
 }
 
 .mentora-admin-tabs .nav-link {
-    min-height: 2.5rem;
+    min-height: var(--touch-target-min);
     border: none;
     border-radius: var(--primitive-radius-sm);
     color: var(--color-text-secondary);
@@ -2646,7 +2682,437 @@ select.form-select::picker-icon,
     .mentora-brand:hover .mentora-brand-mark,
     .mentora-step-link:hover,
     .mentora-mapel-action-btn:hover,
-    .mentora-footer-link:hover {
+    .mentora-footer-link:hover,
+    a:hover > .mentora-ico-arrow-r,
+    button:hover > .mentora-ico-arrow-r,
+    a:hover > .mentora-ico-arrow-l,
+    button:hover > .mentora-ico-arrow-l {
         transform: none !important;
     }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* ==========================================================================
+   Smooth Motion System: Silky 280ms Main-Content View Transitions (No Stretch)
+   Catatan: ::view-transition* tidak mewarisi var(--*) dari :root -> nilai literal
+   ========================================================================== */
+::view-transition {
+    background-color: #FAF6EE;
+}
+
+.mentora-nav-shell {
+    view-transition-name: mentora-navbar;
+}
+
+#main-content {
+    view-transition-name: mentora-main;
+}
+
+.mentora-footer {
+    view-transition-name: mentora-footer;
+}
+
+::view-transition-group(mentora-navbar) {
+    z-index: 50;
+    animation: none;
+}
+
+::view-transition-old(mentora-navbar) {
+    opacity: 0;
+    animation: none;
+}
+
+::view-transition-new(mentora-navbar) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-group(mentora-footer) {
+    z-index: 10;
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(mentora-footer) {
+    opacity: 0;
+    animation: none;
+}
+
+::view-transition-new(mentora-footer) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-group(root) {
+    animation: none;
+}
+
+::view-transition-old(root) {
+    opacity: 0;
+    animation: none;
+}
+
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-group(mentora-main) {
+    z-index: 1;
+    animation: none;
+    overflow: clip;
+}
+
+::view-transition-image-pair(mentora-main) {
+    isolation: isolate;
+}
+
+::view-transition-old(mentora-main),
+::view-transition-new(mentora-main) {
+    height: auto;
+    width: 100%;
+    object-fit: none;
+    object-position: top center;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(mentora-main) {
+    animation: mentoraPageFadeOut 120ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(mentora-main) {
+    animation: mentoraPageFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) 25ms both;
+}
+
+@keyframes mentoraPageFadeOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+    }
+}
+
+@keyframes mentoraPageFadeIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Top 2.5px Loading Progress Bar (Palet Midnight -> Marigold) */
+.mentora-top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    z-index: 2500;
+    pointer-events: none;
+    background: linear-gradient(90deg, #013D5A 0%, #0B5070 68%, #F4A258 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+}
+
+.mentora-top-progress.is-loading {
+    opacity: 1;
+    animation: mentoraTopProgressCrawl 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mentoraTopProgressCrawl {
+    0%   { transform: scaleX(0.06); }
+    45%  { transform: scaleX(0.62); }
+    100% { transform: scaleX(0.88); }
+}
+
+/* Elevasi Navbar Saat Halaman Digulir & Mobile Collapse Halus */
+.mentora-floating-pill.is-scrolled {
+    background-color: rgba(255, 255, 255, 0.98);
+    border-color: var(--primitive-linen-300);
+    box-shadow:
+        0 2px 8px rgba(1, 61, 90, 0.08),
+        0 14px 32px -10px rgba(1, 61, 90, 0.14);
+}
+
+.mentora-floating-pill .navbar-collapse.collapsing {
+    transition:
+        height 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 200ms var(--primitive-ease-out);
+}
+
+/* Clip horizontal agar slide fade-out/in bebas scrollbar samping */
+.mentora-role-highlight,
+.mentora-rec-box,
+.mentora-single-paket-card,
+.mentora-workbench-body,
+.mentora-slide-stage {
+    overflow-x: clip;
+}
+
+/* Smooth Grid-Row Collapse untuk Notice Kondisional (mis. calcOwnedNotice) */
+.mentora-collapse-row {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    transition:
+        grid-template-rows 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 200ms var(--primitive-ease-out),
+        margin-bottom 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mentora-collapse-row > div {
+    overflow: hidden;
+}
+
+.mentora-collapse-row.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-bottom: 0.5rem;
+}
+
+/* Transisi warna teks tombol pil agar sinkron dengan slide 280ms */
+.mentora-sim-goal-btn,
+.mentora-role-tab,
+.mapel-filter-btn,
+.mentora-calc-mode-btn,
+.mentora-calc-dur-btn {
+    transition:
+        transform var(--primitive-duration-micro) var(--primitive-ease-snappy),
+        color var(--primitive-duration-fast) var(--primitive-ease-out),
+        opacity var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+/* ==========================================================================
+   Sistem Ikon SVG Custom Mentora (Inline Sprite + Micro-Motion Hover)
+   ========================================================================== */
+.mentora-ico {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.14em;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.mentora-ico-check,
+.mentora-ico-plus {
+    width: 0.96em;
+    height: 0.96em;
+}
+
+.mentora-ico-arrow-r,
+.mentora-ico-arrow-l {
+    width: 0.96em;
+    height: 0.96em;
+    transition: transform 200ms var(--primitive-ease-out);
+}
+
+.mentora-ico-sep {
+    width: 0.92em;
+    height: 0.92em;
+    vertical-align: -0.16em;
+}
+
+.mentora-ico-badge {
+    width: 1.15rem;
+    height: 1.15rem;
+    vertical-align: middle;
+}
+
+.mentora-ico-bullet {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.16em;
+    color: var(--palette-marigold);
+}
+
+.mentora-calc-benefit-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.mentora-ach-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--primitive-radius-sm);
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text-muted);
+    box-shadow: var(--primitive-shadow-xs);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mentora-ach-earned .mentora-ach-icon-box {
+    background-color: var(--color-bg-surface);
+    border-color: var(--color-status-success-border);
+    color: var(--palette-herb-deep);
+}
+
+.mentora-ach-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+    background-color: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--color-border-subtle);
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--primitive-radius-xs);
+    line-height: 1.3;
+}
+
+.mentora-ach-earned .mentora-ach-code {
+    color: var(--palette-herb-deep);
+    border-color: var(--color-status-success-border);
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+a:hover > .mentora-ico-arrow-r,
+button:hover > .mentora-ico-arrow-r,
+a:focus-visible > .mentora-ico-arrow-r,
+button:focus-visible > .mentora-ico-arrow-r {
+    transform: translate3d(3px, 0, 0);
+}
+
+a:hover > .mentora-ico-arrow-l,
+button:hover > .mentora-ico-arrow-l,
+a:focus-visible > .mentora-ico-arrow-l,
+button:focus-visible > .mentora-ico-arrow-l {
+    transform: translate3d(-3px, 0, 0);
+}
+
+.mentora-step-link,
+.mentora-mapel-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+}
+
+/* Inset bersih tanpa border ganda di dalam kartu workbench & target sentuh radio kuis (F2, F6, F8, F20) */
+.mentora-workbench .mentora-panel-subtle {
+    border-color: transparent;
+}
+
+.mentora-workbench .mentora-panel-subtle[data-mapel] {
+    border-color: var(--mapel-border);
+}
+
+.mentora-workbench .form-check.d-flex {
+    min-height: var(--touch-target-min);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--primitive-radius-sm);
+    cursor: pointer;
+    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+.mentora-workbench .form-check.d-flex .form-check-input {
+    float: none;
+    margin-left: 0;
+    margin-top: 0;
+    flex-shrink: 0;
+}
+
+.mentora-workbench .form-check.d-flex:hover {
+    background-color: rgba(1, 61, 90, 0.05);
+}
+
+.mentora-quiz-fieldset {
+    border: 1px solid transparent;
+    margin: 0;
+    min-inline-size: 0;
+    transition: border-color var(--primitive-duration-fast) var(--primitive-ease-out),
+                background-color var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+.mentora-quiz-fieldset.is-unanswered {
+    border-color: var(--color-status-warning-border);
+    background-color: var(--palette-marigold-soft);
+}
+
+.mentora-quiz-prompt {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    max-width: 65ch;
+    float: none;
+    width: auto;
+    padding: 0;
+}
+
+.mentora-quiz-progress-bar {
+    position: sticky;
+    top: 4.85rem;
+    z-index: 15;
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--primitive-radius-md);
+    padding: 0.7rem 0.95rem;
+    box-shadow: var(--primitive-shadow-xs);
+}
+
+.mentora-inline-action {
+    min-height: var(--touch-target-min);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--primitive-radius-sm);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+.mentora-inline-action:hover {
+    background-color: rgba(1, 61, 90, 0.06);
+}
+
+.mentora-inline-action.text-danger:hover {
+    background-color: var(--primitive-rose-50);
+}
+
+.mentora-quick-chip {
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: var(--primitive-radius-sm);
+    border: 1px solid var(--palette-celeste);
+    background-color: var(--palette-celeste-soft);
+    color: var(--palette-midnight);
+    cursor: pointer;
+    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out),
+                border-color var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+.mentora-quick-chip:hover {
+    background-color: var(--palette-celeste);
+    border-color: var(--palette-midnight);
+}
+
+.mentora-owned-pill,
+.mentora-paket-code,
+.mentora-ach-code {
+    font-size: 0.75rem;
 }

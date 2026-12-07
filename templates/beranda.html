@@ -131,7 +131,7 @@
                         </div>
 
                         <!-- Hasil Rekomendasi -->
-                        <div id="simRecommendationCard" class="mentora-rec-box mb-3" aria-live="polite">
+                        <div id="simRecommendationCard" class="mentora-rec-box mb-3">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                 <span class="small fw-bold text-primary">Saran Fokus Belajar</span>
                                 <span id="simSourceBadge" class="badge-21st badge-21st-emerald">
@@ -151,7 +151,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="small fw-bold text-dark">Status Modul (<span id="simRuleLabel" class="text-success">Langsung Lanjutan</span>)</span>
                             </div>
-                            <div id="simModuleTrack" class="mentora-module-track" aria-live="polite">
+                            <div id="simModuleTrack" class="mentora-module-track">
                                 <div class="mentora-module-node is-unlocked">
                                     <div>
                                         <div class="fw-bold small text-dark">Modul 1 &middot; Tingkat Dasar</div>
@@ -171,6 +171,7 @@
                                 </div>
                             </div>
                         </div>
+                        <p id="simLiveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
                     </div>
                 </div>
             </div>
@@ -201,8 +202,8 @@
         </div>
 
         <!-- Kotak Penjelasan Peran -->
-        <div id="roleHighlightBox" class="mentora-role-highlight mb-4" role="tabpanel" aria-labelledby="roleTabSiswa" aria-live="polite" data-motion-reveal>
-            <div class="row align-items-stretch gy-3">
+        <div id="roleHighlightBox" class="mentora-role-highlight mb-4" role="tabpanel" aria-labelledby="roleTabSiswa" data-motion-reveal>
+            <div id="roleHighlightInner" class="row align-items-stretch gy-3">
                 <div class="col-lg-8">
                     <span id="roleBadge" class="badge-21st badge-21st-primary mb-2">
                         Untuk Siswa SMA (Kelas X, XI, XII)
@@ -351,14 +352,14 @@
                         <div class="pt-2 border-top">
                             {% if user.is_authenticated %}
                                 {% if user.peran == 'admin' %}
-                                    <a href="{% url 'kelola_guru' %}" class="mentora-step-link">Buka Panel Admin &rarr;</a>
+                                    <a href="{% url 'kelola_guru' %}" class="mentora-step-link">Buka Panel Admin <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                                 {% elif user.peran == 'guru' %}
-                                    <a href="{% url 'dasbor_guru' %}" class="mentora-step-link">Buka Dasbor Guru &rarr;</a>
+                                    <a href="{% url 'dasbor_guru' %}" class="mentora-step-link">Buka Dasbor Guru <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                                 {% else %}
-                                    <a href="{% url 'dasbor_siswa' %}" class="mentora-step-link">Buka Ruang Belajar &rarr;</a>
+                                    <a href="{% url 'dasbor_siswa' %}" class="mentora-step-link">Buka Ruang Belajar <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                                 {% endif %}
                             {% else %}
-                                <a href="{% url 'daftar' %}" class="mentora-step-link">Daftar Akun Siswa &rarr;</a>
+                                <a href="{% url 'daftar' %}" class="mentora-step-link">Daftar Akun Siswa <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                             {% endif %}
                         </div>
                     </div>
@@ -382,7 +383,7 @@
                             </p>
                         </div>
                         <div class="pt-2 border-top">
-                            <a href="#simulasi-adaptif" class="mentora-step-link">Coba Simulasi &rarr;</a>
+                            <a href="#simulasi-adaptif" class="mentora-step-link">Coba Simulasi <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -403,7 +404,7 @@
                             </p>
                         </div>
                         <div class="pt-2 border-top">
-                            <a href="#kalkulator-langganan" class="mentora-step-link">Hitung Biaya Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-step-link">Hitung Biaya Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -424,8 +425,9 @@
                             </p>
                         </div>
                         <div class="pt-2 border-top">
-                            <a href="#katalog-mapel" class="mentora-step-link">Lihat Katalog Mapel &rarr;</a>
+                            <a href="#katalog-mapel" class="mentora-step-link">Lihat Katalog Mapel <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
+                        <p id="simLiveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
                     </div>
                 </div>
             </div>
@@ -471,7 +473,7 @@
                         </div>
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
                             <span>Dasar &amp; Lanjutan</span>
-                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-MTK">Pilih Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-MTK">Pilih Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -492,7 +494,7 @@
                         </div>
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
                             <span>Dasar &amp; Lanjutan</span>
-                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-FIS">Pilih Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-FIS">Pilih Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -513,7 +515,7 @@
                         </div>
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
                             <span>Dasar &amp; Lanjutan</span>
-                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-KIM">Pilih Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-KIM">Pilih Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -534,7 +536,7 @@
                         </div>
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
                             <span>Dasar &amp; Lanjutan</span>
-                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIO">Pilih Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIO">Pilih Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -555,7 +557,7 @@
                         </div>
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
                             <span>Dasar &amp; Lanjutan</span>
-                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIN">Pilih Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIN">Pilih Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -576,7 +578,7 @@
                         </div>
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
                             <span>Dasar &amp; Lanjutan</span>
-                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIG">Pilih Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-BIG">Pilih Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -597,8 +599,9 @@
                         </div>
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
                             <span>Dasar &amp; Lanjutan</span>
-                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-PPK">Pilih Paket &rarr;</a>
+                            <a href="#kalkulator-langganan" class="mentora-mapel-action-btn js-select-mapel-calc" data-select-kode="MAP-PPK">Pilih Paket <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
+                        <p id="simLiveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
                     </div>
                 </div>
             </div>
@@ -827,15 +830,16 @@
 
                     <div class="mentora-parent-trust-strip">
                         <span><strong>Termasuk di setiap paket:</strong> Modul Dasar &amp; Lanjutan</span>
-                        <span>&bull; Koreksi Esai Guru</span>
-                        <span>&bull; Laporan Orang Tua Tiap <span class="font-tabular">{{ interval_laporan_hari|default:14 }}</span> Hari</span>
+                        <span class="mentora-calc-benefit-item"><svg class="mentora-ico mentora-ico-bullet" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check-circle"/></svg> Koreksi Esai Guru</span>
+                        <span class="mentora-calc-benefit-item"><svg class="mentora-ico mentora-ico-bullet" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check-circle"/></svg> Laporan Orang Tua Tiap <span class="font-tabular">{{ interval_laporan_hari|default:14 }}</span> Hari</span>
                     </div>
                 </div>
             </div>
 
             <!-- Kanan: Ringkasan Estimasi Tagihan (Sejajar Sebelahan) -->
             <div class="col-lg-5" data-motion-reveal>
-                <div id="calcReceiptPanel" class="mentora-calc-panel h-100 d-flex flex-column justify-content-between" aria-live="polite">
+                <div id="calcReceiptPanel" class="mentora-calc-panel h-100 d-flex flex-column justify-content-between">
+                    <p id="calcLiveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
                     <div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="small fw-semibold text-white">Ringkasan Biaya Paket</span>
@@ -844,7 +848,7 @@
                         <div class="mentora-calc-title-box mb-2">
                             <h3 class="h4 text-white fw-bold mb-1" id="calcSelectedName">Bundel Sains</h3>
                             <p class="mentora-calc-meta mb-0" id="calcSelectedMeta">
-                                Kategori: <span id="calcSelectedJenis" class="fw-semibold text-white">Bundel</span> &middot; <span id="calcSelectedDetail" class="text-white-50">Matematika, Fisika, Kimia, Biologi</span>
+                                Kategori: <span id="calcSelectedJenis" class="fw-semibold text-white">Bundel</span> &middot; <span id="calcSelectedDetail">Matematika, Fisika, Kimia, Biologi</span>
                             </p>
                         </div>
 
@@ -885,8 +889,12 @@
                     </div>
 
                     <div>
-                        <div id="calcOwnedNotice" class="mentora-owned-pill mb-2" hidden>
-                            Aktif di Akunmu
+                        <div id="calcOwnedNoticeWrap" class="mentora-collapse-row">
+                            <div>
+                                <div id="calcOwnedNotice" class="mentora-owned-pill">
+                                    Aktif di Akunmu
+                                </div>
+                            </div>
                         </div>
                         {% if user.is_authenticated %}
                             {% if user.peran == 'siswa' %}
@@ -960,9 +968,18 @@
                                 <div class="{% if debug %}col-sm-6{% else %}col-sm-6 col-lg-3{% endif %}" data-motion-item>
                                     <div class="mentora-achievement-card">
                                         <span class="mentora-icon-box mb-0" aria-hidden="true">
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="12" cy="8" r="6"></circle>
-                                                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+                                            <svg class="mentora-ico mentora-ico-badge" aria-hidden="true">
+                                                {% if ach.kode == 'ACH-01' %}
+                                                    <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-01"/>
+                                                {% elif ach.kode == 'ACH-02' %}
+                                                    <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-02"/>
+                                                {% elif ach.kode == 'ACH-03' %}
+                                                    <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-03"/>
+                                                {% elif ach.kode == 'ACH-04' %}
+                                                    <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-04"/>
+                                                {% else %}
+                                                    <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-default"/>
+                                                {% endif %}
                                             </svg>
                                         </span>
                                         <div>
@@ -976,10 +993,7 @@
                             <div class="{% if debug %}col-sm-6{% else %}col-sm-6 col-lg-3{% endif %}" data-motion-item>
                                 <div class="mentora-achievement-card">
                                     <span class="mentora-icon-box mb-0" aria-hidden="true">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <circle cx="12" cy="8" r="6"></circle>
-                                            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
-                                        </svg>
+                                        <svg class="mentora-ico mentora-ico-badge" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-01"/></svg>
                                     </span>
                                     <div>
                                         <h3 class="h6 fw-bold mb-1">Langkah Pertama</h3>
@@ -990,10 +1004,7 @@
                             <div class="{% if debug %}col-sm-6{% else %}col-sm-6 col-lg-3{% endif %}" data-motion-item>
                                 <div class="mentora-achievement-card">
                                     <span class="mentora-icon-box mb-0" aria-hidden="true">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="13 17 18 12 13 7"></polyline>
-                                            <polyline points="6 17 11 12 6 7"></polyline>
-                                        </svg>
+                                        <svg class="mentora-ico mentora-ico-badge" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-02"/></svg>
                                     </span>
                                     <div>
                                         <h3 class="h6 fw-bold mb-1">Naik Level</h3>
@@ -1004,9 +1015,7 @@
                             <div class="{% if debug %}col-sm-6{% else %}col-sm-6 col-lg-3{% endif %}" data-motion-item>
                                 <div class="mentora-achievement-card">
                                     <span class="mentora-icon-box mb-0" aria-hidden="true">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                        </svg>
+                                        <svg class="mentora-ico mentora-ico-badge" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-03"/></svg>
                                     </span>
                                     <div>
                                         <h3 class="h6 fw-bold mb-1">Nilai Sempurna</h3>
@@ -1017,10 +1026,7 @@
                             <div class="{% if debug %}col-sm-6{% else %}col-sm-6 col-lg-3{% endif %}" data-motion-item>
                                 <div class="mentora-achievement-card">
                                     <span class="mentora-icon-box mb-0" aria-hidden="true">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                                        </svg>
+                                        <svg class="mentora-ico mentora-ico-badge" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-04"/></svg>
                                     </span>
                                     <div>
                                         <h3 class="h6 fw-bold mb-1">Rajin Belajar</h3>
@@ -1047,29 +1053,29 @@
                         </p>
 
                         <div class="mentora-demo-box mb-4">
-                            <div class="table-responsive rounded-3 border bg-white">
+                            <div class="table-responsive rounded-3 bg-white">
                                 <table class="table table-sm align-middle mb-0 small">
                                     <thead class="table-light">
                                         <tr>
                                             <th class="ps-3 py-2">Peran</th>
-                                            <th class="py-2">Email</th>
+                                            <th class="px-3 py-2">Email</th>
                                             <th class="pe-3 py-2">Halaman Tujuan</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td class="ps-3 py-2"><span class="badge-21st badge-21st-primary">Siswa</span></td>
-                                            <td class="py-2 font-mono-code">andi.pratama@mentora.id</td>
+                                            <td class="px-3 py-2 font-mono-code">andi.pratama@mentora.id</td>
                                             <td class="pe-3 py-2 text-secondary">Dasbor Siswa</td>
                                         </tr>
                                         <tr>
                                             <td class="ps-3 py-2"><span class="badge-21st badge-21st-emerald">Guru</span></td>
-                                            <td class="py-2 font-mono-code">fajar.nugroho@mentora.id</td>
+                                            <td class="px-3 py-2 font-mono-code">fajar.nugroho@mentora.id</td>
                                             <td class="pe-3 py-2 text-secondary">Dasbor Guru</td>
                                         </tr>
                                         <tr>
                                             <td class="ps-3 py-2"><span class="badge-21st badge-21st-amber">Admin</span></td>
-                                            <td class="py-2 font-mono-code">admin@mentora.id</td>
+                                            <td class="px-3 py-2 font-mono-code">admin@mentora.id</td>
                                             <td class="pe-3 py-2 text-secondary">Panel Admin</td>
                                         </tr>
                                     </tbody>
@@ -1139,9 +1145,9 @@
 
     function triggerContentGlide(el) {
         if (!el) return;
-        el.classList.remove("motion-content-glide");
-        void el.offsetWidth;
-        el.classList.add("motion-content-glide");
+        if (typeof window.mentoraGlide === "function") {
+            window.mentoraGlide(el, { y: 5, duration: 240 });
+        }
     }
 
     /* Terapkan data live dari database ke kartu katalog & tombol kalkulator */
@@ -1215,8 +1221,7 @@
         pill.style.transform = "translate3d(" + activeBtn.offsetLeft + "px, " + activeBtn.offsetTop + "px, 0)";
         pill.style.opacity = "1";
         if (immediate) {
-            void pill.offsetWidth;
-            pill.classList.add("is-ready");
+            requestAnimationFrame(function () { pill.classList.add("is-ready"); });
         } else if (!pill.classList.contains("is-ready")) {
             pill.classList.add("is-ready");
         }
@@ -1317,17 +1322,21 @@
         pretestRange.style.setProperty("--range-fill-pct", pct.toFixed(1) + "%");
         pretestRange.style.setProperty(
             "--range-fill-color",
-            isUnlocked ? "var(--color-status-success-fg)" : "var(--primitive-blue-600)"
+            isUnlocked ? "var(--color-status-success-fg)" : "var(--palette-midnight)"
         );
 
         scoreValueEl.textContent = score + " / 100";
+        scoreValueEl.classList.toggle("text-success", isUnlocked);
+        scoreValueEl.classList.toggle("text-primary", !isUnlocked);
         if (isUnlocked) {
-            scoreValueEl.style.color = "var(--color-status-success-fg)";
             sourceBadgeEl.className = "badge-21st badge-21st-emerald";
         } else {
-            scoreValueEl.style.color = "var(--primitive-blue-600)";
             sourceBadgeEl.className = "badge-21st badge-21st-amber";
         }
+        pretestRange.setAttribute(
+            "aria-valuetext",
+            score + " dari 100 — " + (isUnlocked ? "Langsung membuka Modul Lanjutan" : "Mulai dari Modul Dasar")
+        );
 
         var recGroup = goalRecommendations[currentGoal] || goalRecommendations.utbk;
         var rec = isUnlocked ? recGroup.high : recGroup.low;
@@ -1342,12 +1351,25 @@
             triggerContentGlide(sourceBadgeEl);
         }
 
+        var simLiveStatusEl = document.getElementById("simLiveStatus");
+        if (simLiveStatusEl && (animateCard || isUnlocked !== lastUnlockedState)) {
+            if (window._simLiveTimer) clearTimeout(window._simLiveTimer);
+            window._simLiveTimer = setTimeout(function () {
+                simLiveStatusEl.textContent = "Skor " + score + " dari 100. Fokus: " + rec.mapel + ". " + (isUnlocked ? "Modul Lanjutan langsung terbuka." : "Mulai dari Modul Dasar.");
+            }, 260);
+        }
+
         if (isUnlocked !== lastUnlockedState) {
             triggerContentGlide(advancedDescEl);
-            if (isUnlocked && advancedNodeEl) {
-                advancedNodeEl.classList.remove("motion-unlock-pulse");
-                void advancedNodeEl.offsetWidth;
-                advancedNodeEl.classList.add("motion-unlock-pulse");
+            var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (!reducedMotion && isUnlocked && advancedNodeEl && typeof advancedNodeEl.animate === "function") {
+                advancedNodeEl.animate(
+                    [
+                        { transform: "scale(0.985)", opacity: 0.72 },
+                        { transform: "scale(1)", opacity: 1 }
+                    ],
+                    { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+                );
             }
             lastUnlockedState = isUnlocked;
         }
@@ -1371,9 +1393,16 @@
         }
     }
 
-    goalButtons.forEach(function (btn) {
+    var simRecommendationCard = document.getElementById("simRecommendationCard");
+    var goalButtonsArr = Array.prototype.slice.call(goalButtons);
+    var lastGoalIdx = Math.max(0, goalButtonsArr.findIndex(function (b) { return b.classList.contains("active"); }));
+
+    goalButtonsArr.forEach(function (btn, idx) {
         btn.addEventListener("click", function () {
-            goalButtons.forEach(function (b) {
+            if (idx === lastGoalIdx && btn.classList.contains("active")) return;
+            var dir = idx >= lastGoalIdx ? 1 : -1;
+            lastGoalIdx = idx;
+            goalButtonsArr.forEach(function (b) {
                 b.classList.remove("active");
                 b.setAttribute("aria-pressed", "false");
             });
@@ -1381,7 +1410,13 @@
             btn.setAttribute("aria-pressed", "true");
             syncSlidingPill(btn.closest("[data-sliding-group]"), false);
             currentGoal = btn.getAttribute("data-goal");
-            updateAdaptiveSimulation(true);
+            if (typeof window.mentoraSlideSwap === "function" && simRecommendationCard) {
+                window.mentoraSlideSwap(simRecommendationCard, dir, function () {
+                    updateAdaptiveSimulation(false);
+                }, { distance: 14, outDuration: 120, inDuration: 220 });
+            } else {
+                updateAdaptiveSimulation(true);
+            }
         });
     });
 
@@ -1389,7 +1424,18 @@
         pretestRange.addEventListener("input", function () { updateAdaptiveSimulation(false); });
     }
     if (kelasSelect) {
-        kelasSelect.addEventListener("change", function () { updateAdaptiveSimulation(true); });
+        var lastKelasIdx = kelasSelect.selectedIndex;
+        kelasSelect.addEventListener("change", function () {
+            var dir = kelasSelect.selectedIndex >= lastKelasIdx ? 1 : -1;
+            lastKelasIdx = kelasSelect.selectedIndex;
+            if (typeof window.mentoraSlideSwap === "function" && simRecommendationCard) {
+                window.mentoraSlideSwap(simRecommendationCard, dir, function () {
+                    updateAdaptiveSimulation(false);
+                }, { distance: 12, outDuration: 120, inDuration: 220 });
+            } else {
+                updateAdaptiveSimulation(true);
+            }
+        });
     }
     updateAdaptiveSimulation(false);
 
@@ -1443,8 +1489,16 @@
         }
     };
 
+    var roleHighlightInner = document.getElementById("roleHighlightInner");
+    var lastRoleIdx = Math.max(0, roleTabs.findIndex(function (t) { return t.classList.contains("active"); }));
+
     function activateRoleTab(tab, focusTab) {
         if (!tab) return;
+        var nextIdx = roleTabs.indexOf(tab);
+        if (nextIdx === lastRoleIdx && tab.classList.contains("active")) return;
+        var dir = nextIdx >= lastRoleIdx ? 1 : -1;
+        lastRoleIdx = nextIdx;
+
         roleTabs.forEach(function (t) {
             t.classList.remove("active");
             t.setAttribute("aria-selected", "false");
@@ -1465,23 +1519,32 @@
         var info = roleData[key];
         if (!info) return;
 
-        roleBadge.textContent = info.badge;
-        roleTitle.textContent = info.title;
-        roleDescription.textContent = info.desc;
-        roleFeatureHeader.textContent = info.header;
+        var applyRoleContent = function () {
+            roleBadge.textContent = info.badge;
+            roleTitle.textContent = info.title;
+            roleDescription.textContent = info.desc;
+            roleFeatureHeader.textContent = info.header;
 
-        while (roleFeatureList.firstChild) {
-            roleFeatureList.removeChild(roleFeatureList.firstChild);
+            while (roleFeatureList.firstChild) {
+                roleFeatureList.removeChild(roleFeatureList.firstChild);
+            }
+            info.items.forEach(function (itemText) {
+                var li = document.createElement("li");
+                li.textContent = itemText;
+                roleFeatureList.appendChild(li);
+            });
+        };
+
+        if (typeof window.mentoraSlideSwap === "function" && roleHighlightInner) {
+            window.mentoraSlideSwap(roleHighlightInner, dir, applyRoleContent, {
+                distance: 18,
+                outDuration: 120,
+                inDuration: 220,
+                sizeEl: roleHighlightBox || roleHighlightInner
+            });
+        } else {
+            applyRoleContent();
         }
-        info.items.forEach(function (itemText) {
-            var li = document.createElement("li");
-            li.textContent = itemText;
-            roleFeatureList.appendChild(li);
-        });
-
-        triggerContentGlide(roleTitle);
-        triggerContentGlide(roleDescription);
-        triggerContentGlide(roleFeatureList);
     }
 
     roleTabs.forEach(function (tab, index) {
@@ -1513,9 +1576,16 @@
     var mapelCols = document.querySelectorAll(".mapel-card-col");
     var mapelCatalogGrid = document.getElementById("mapelCatalogGrid");
 
-    filterButtons.forEach(function (btn) {
+    var filterButtonsArr = Array.prototype.slice.call(filterButtons);
+    var lastFilterIdx = Math.max(0, filterButtonsArr.findIndex(function (b) { return b.classList.contains("active"); }));
+
+    filterButtonsArr.forEach(function (btn, idx) {
         btn.addEventListener("click", function () {
-            filterButtons.forEach(function (b) {
+            if (idx === lastFilterIdx && btn.classList.contains("active")) return;
+            var dir = idx >= lastFilterIdx ? 1 : -1;
+            lastFilterIdx = idx;
+
+            filterButtonsArr.forEach(function (b) {
                 b.classList.remove("active");
                 b.setAttribute("aria-pressed", "false");
             });
@@ -1524,18 +1594,24 @@
             syncSlidingPill(btn.closest("[data-sliding-group]"), false);
             var filter = btn.getAttribute("data-filter");
 
-            mapelCols.forEach(function (col) {
-                var cat = col.getAttribute("data-category");
-                var isMatch = (filter === "all" || cat === filter);
-                if (isMatch) {
-                    col.removeAttribute("hidden");
-                } else {
-                    col.setAttribute("hidden", "hidden");
-                }
-                col.classList.toggle("is-highlighted", filter !== "all" && isMatch);
-            });
+            var applyFilter = function () {
+                mapelCols.forEach(function (col) {
+                    var cat = col.getAttribute("data-category");
+                    var isMatch = (filter === "all" || cat === filter);
+                    if (isMatch) {
+                        col.removeAttribute("hidden");
+                    } else {
+                        col.setAttribute("hidden", "hidden");
+                    }
+                    col.classList.toggle("is-highlighted", filter !== "all" && isMatch);
+                });
+            };
 
-            triggerContentGlide(mapelCatalogGrid);
+            if (typeof window.mentoraSlideSwap === "function" && mapelCatalogGrid) {
+                window.mentoraSlideSwap(mapelCatalogGrid, dir, applyFilter, { distance: 16, outDuration: 120, inDuration: 220 });
+            } else {
+                applyFilter();
+            }
         });
     });
 
@@ -1647,15 +1723,23 @@
         if (handoffHintEl) {
             handoffHintEl.textContent = selectedPaket.kode + " \u00B7 " + durasi + " Bulan";
         }
+        var calcLiveStatusEl = document.getElementById("calcLiveStatus");
+        if (calcLiveStatusEl && animateReceipt) {
+            if (window._calcLiveTimer) clearTimeout(window._calcLiveTimer);
+            window._calcLiveTimer = setTimeout(function () {
+                calcLiveStatusEl.textContent = selectedPaket.nama + ", " + durasi + " bulan. Estimasi total " + formatRupiah(total) + ".";
+            }, 260);
+        }
         var calcOwnedNoticeEl = document.getElementById("calcOwnedNotice");
         var calcPesanBtn = document.getElementById("calcPesanBtn");
         var ownedUntil = OWNED_PAKET_MAP[selectedPaket.kode];
-        if (calcOwnedNoticeEl) {
+        var calcOwnedNoticeWrap = document.getElementById("calcOwnedNoticeWrap");
+        if (calcOwnedNoticeEl && calcOwnedNoticeWrap) {
             if (ownedUntil) {
-                calcOwnedNoticeEl.removeAttribute("hidden");
                 calcOwnedNoticeEl.textContent = "Sudah Aktif di Akunmu (s.d. " + ownedUntil + ")";
+                calcOwnedNoticeWrap.classList.add("is-open");
             } else {
-                calcOwnedNoticeEl.setAttribute("hidden", "hidden");
+                calcOwnedNoticeWrap.classList.remove("is-open");
             }
         }
         var querySuffix = "?paket=" + encodeURIComponent(selectedPaket.kode) + "&durasi=" + encodeURIComponent(durasi);
@@ -1690,9 +1774,16 @@
         updatePricingCalculator(animate);
     }
 
-    calcModeBtns.forEach(function (modeBtn) {
+    var calcModeBtnsArr = Array.prototype.slice.call(calcModeBtns);
+    var lastCalcModeIdx = Math.max(0, calcModeBtnsArr.findIndex(function (b) { return b.classList.contains("active"); }));
+
+    calcModeBtnsArr.forEach(function (modeBtn, idx) {
         modeBtn.addEventListener("click", function () {
-            calcModeBtns.forEach(function (b) {
+            if (idx === lastCalcModeIdx && modeBtn.classList.contains("active")) return;
+            var dir = idx >= lastCalcModeIdx ? 1 : -1;
+            lastCalcModeIdx = idx;
+
+            calcModeBtnsArr.forEach(function (b) {
                 b.classList.remove("active");
                 b.setAttribute("aria-pressed", "false");
             });
@@ -1701,26 +1792,37 @@
             syncSlidingPill(modeBtn.closest("[data-sliding-group]"), false);
 
             var mode = modeBtn.getAttribute("data-calc-mode");
-            if (mode === "satuan") {
-                if (tierBundelPane) tierBundelPane.setAttribute("hidden", "hidden");
-                if (tierSatuanPane) {
-                    tierSatuanPane.removeAttribute("hidden");
-                    triggerContentGlide(tierSatuanPane);
+            var outPane = mode === "satuan" ? tierBundelPane : tierSatuanPane;
+            var inPane = mode === "satuan" ? tierSatuanPane : tierBundelPane;
+
+            var swapTierPanes = function () {
+                if (mode === "satuan") {
+                    if (tierBundelPane) tierBundelPane.setAttribute("hidden", "hidden");
+                    if (tierSatuanPane) tierSatuanPane.removeAttribute("hidden");
+                    if (selectedPaket.jenis !== "Satuan" && tierSatuanPane) {
+                        var firstSatuan = tierSatuanPane.querySelector(".calc-paket-btn");
+                        selectPaketButton(firstSatuan, true);
+                    }
+                } else {
+                    if (tierSatuanPane) tierSatuanPane.setAttribute("hidden", "hidden");
+                    if (tierBundelPane) tierBundelPane.removeAttribute("hidden");
+                    if (selectedPaket.jenis !== "Bundel" && tierBundelPane) {
+                        var defaultBundel = tierBundelPane.querySelector('.calc-paket-btn[data-kode="BDL-SAINS"]') || tierBundelPane.querySelector(".calc-paket-btn");
+                        selectPaketButton(defaultBundel, true);
+                    }
                 }
-                if (selectedPaket.jenis !== "Satuan" && tierSatuanPane) {
-                    var firstSatuan = tierSatuanPane.querySelector(".calc-paket-btn");
-                    selectPaketButton(firstSatuan, true);
-                }
+            };
+
+            if (typeof window.mentoraSlideSwap === "function" && outPane && inPane) {
+                window.mentoraSlideSwap(tierBundelPane.parentElement, dir, swapTierPanes, {
+                    outEl: outPane,
+                    inEl: inPane,
+                    distance: 16,
+                    outDuration: 120,
+                    inDuration: 220
+                });
             } else {
-                if (tierSatuanPane) tierSatuanPane.setAttribute("hidden", "hidden");
-                if (tierBundelPane) {
-                    tierBundelPane.removeAttribute("hidden");
-                    triggerContentGlide(tierBundelPane);
-                }
-                if (selectedPaket.jenis !== "Bundel" && tierBundelPane) {
-                    var defaultBundel = tierBundelPane.querySelector('.calc-paket-btn[data-kode="BDL-SAINS"]') || tierBundelPane.querySelector(".calc-paket-btn");
-                    selectPaketButton(defaultBundel, true);
-                }
+                swapTierPanes();
             }
         });
     });

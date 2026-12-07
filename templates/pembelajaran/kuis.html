@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ kuis.judul }} — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -13,7 +14,7 @@
                         Pilihan ganda &amp; isian singkat dinilai otomatis; jawaban esai dinilai oleh Guru Pengampu.
                     </p>
                 </div>
-                <span class="badge-21st badge-21st-primary font-tabular">Ambang Unlock &ge; 75</span>
+                <span class="badge-21st badge-21st-primary font-tabular">Skor &ge; 75 Membuka Modul Lanjutan</span>
             </div>
 
             <div class="mentora-workbench-body">
@@ -34,10 +35,29 @@
                     <div class="mentora-empty-state mb-3">
                         <h2 class="h6 fw-bold text-dark mb-1">Butir Soal Belum Tersedia</h2>
                         <p class="small text-secondary mb-3">Kuis ini belum memiliki soal dari Admin. Kembali lagi setelah soal ditambahkan.</p>
-                        <a href="{% url 'detail_mapel' kuis.mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
+                        <a href="{% url 'detail_mapel' kuis.mapel.kode %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Modul</a>
                     </div>
                 {% else %}
-                <form method="post" id="formPengerjaanKuis" novalidate>
+                <div class="mentora-quiz-progress-bar mb-4" aria-live="polite">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1 small">
+                        <span class="fw-bold text-dark">Progres Pengerjaan Kuis</span>
+                        <span class="font-tabular fw-semibold text-primary" id="jsQuizProgressText">0 / {{ soal_list|length }} terjawab</span>
+                    </div>
+                    <div class="mentora-progress-bar-track">
+                        <div class="mentora-progress-bar-fill" id="jsQuizProgressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div id="jsQuizBlankBanner" class="mentora-alert-info mb-4" role="alert" hidden>
+                    <div class="fw-bold mb-1" id="jsQuizBlankTitle">Masih Ada Soal yang Belum Dijawab</div>
+                    <p class="small mb-2" id="jsQuizBlankDesc"></p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="jsScrollFirstBlank" class="btn btn-mentora-outline py-1 px-3 small">Periksa Soal Kosong</button>
+                        <button type="button" id="jsConfirmSubmitBlank" class="btn btn-mentora-primary py-1 px-3 small">Tetap Kumpulkan Sekarang</button>
+                    </div>
+                </div>
+
+                <form method="post" id="formPengerjaanKuis" data-kuis-id="{{ kuis.id }}" novalidate>
                     {% csrf_token %}
                     {% if perlu_konfirmasi_kosong %}
                         <input type="hidden" name="konfirmasi_kosong" value="1" id="inputKonfirmasiKosong">
@@ -47,15 +67,15 @@
 
                     <div class="d-flex flex-column gap-3 mb-4">
                         {% for soal in soal_list %}
-                            <div class="mentora-panel-subtle js-blok-soal" data-tipe="{{ soal.tipe }}" data-id="{{ soal.id }}">
+                            <fieldset class="mentora-panel-subtle mentora-quiz-fieldset js-blok-soal" data-tipe="{{ soal.tipe }}" data-id="{{ soal.id }}" data-urutan="{{ soal.urutan }}">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="fw-bold small text-primary font-tabular">Soal #{{ soal.urutan }} ({{ soal.get_tipe_display }})</span>
                                     <span class="badge-21st font-tabular">Bobot: {{ soal.bobot }} Poin</span>
                                 </div>
-                                <p class="fw-semibold text-dark mb-3">{{ soal.pertanyaan }}</p>
+                                <legend class="fw-semibold text-dark mb-3 mentora-quiz-prompt">{{ soal.pertanyaan }}</legend>
 
                                 {% if soal.tipe == 'pg' %}
-                                    <div class="d-flex flex-column gap-2">
+                                    <div class="d-flex flex-column gap-1">
                                         {% for pil in soal.pilihan.all %}
                                             <label class="form-check d-flex align-items-center gap-2 m-0">
                                                 <input class="form-check-input" type="radio" name="soal_{{ soal.id }}" value="{{ pil.id }}"
@@ -65,18 +85,20 @@
                                         {% endfor %}
                                     </div>
                                 {% elif soal.tipe == 'isian' %}
-                                    <input type="text" name="soal_{{ soal.id }}" value="{{ soal.nilai_sebelumnya }}"
+                                    <label for="soal_{{ soal.id }}" class="visually-hidden">Jawaban singkat soal #{{ soal.urutan }}: {{ soal.pertanyaan }}</label>
+                                    <input type="text" id="soal_{{ soal.id }}" name="soal_{{ soal.id }}" value="{{ soal.nilai_sebelumnya }}"
                                            class="form-control mentora-form-control" placeholder="Ketik jawaban singkat (huruf besar/kecil diabaikan)...">
                                 {% else %}
-                                    <textarea name="soal_{{ soal.id }}" rows="4" class="form-control mentora-form-control"
+                                    <label for="soal_{{ soal.id }}" class="visually-hidden">Jawaban esai soal #{{ soal.urutan }}: {{ soal.pertanyaan }}</label>
+                                    <textarea id="soal_{{ soal.id }}" name="soal_{{ soal.id }}" rows="4" class="form-control mentora-form-control"
                                               placeholder="Uraikan jawaban esai kamu secara lengkap...">{{ soal.nilai_sebelumnya }}</textarea>
                                 {% endif %}
-                            </div>
+                            </fieldset>
                         {% endfor %}
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                        <a href="{% url 'detail_mapel' kuis.mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
+                        <a href="{% url 'detail_mapel' kuis.mapel.kode %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Modul</a>
                         <button type="submit" class="btn btn-mentora-primary">
                             {% if perlu_konfirmasi_kosong %}Tetap Kumpulkan Kuis{% else %}Kumpulkan{% endif %}
                         </button>
@@ -98,26 +120,126 @@
     var inputKonfirmasi = document.getElementById("inputKonfirmasiKosong");
     if (!form || !inputKonfirmasi) return;
 
-    form.addEventListener("submit", function (ev) {
-        if (inputKonfirmasi.value === "1") return;
-        var blokSoal = form.querySelectorAll(".js-blok-soal");
-        var adaKosong = false;
-        blokSoal.forEach(function (blok) {
+    var kuisId = form.getAttribute("data-kuis-id") || "0";
+    var draftKey = "mentora_kuis_draft_" + kuisId;
+    var blokList = Array.prototype.slice.call(form.querySelectorAll(".js-blok-soal"));
+    var progressText = document.getElementById("jsQuizProgressText");
+    var progressFill = document.getElementById("jsQuizProgressFill");
+    var blankBanner = document.getElementById("jsQuizBlankBanner");
+    var blankDesc = document.getElementById("jsQuizBlankDesc");
+    var btnScrollBlank = document.getElementById("jsScrollFirstBlank");
+    var btnConfirmBlank = document.getElementById("jsConfirmSubmitBlank");
+
+    /* Pulihkan draf jawaban dari sessionStorage jika sebelumnya belum dikumpulkan */
+    try {
+        var savedRaw = sessionStorage.getItem(draftKey);
+        if (savedRaw) {
+            var saved = JSON.parse(savedRaw);
+            blokList.forEach(function (blok) {
+                var id = blok.getAttribute("data-id");
+                var tipe = blok.getAttribute("data-tipe");
+                var val = saved["soal_" + id];
+                if (!val) return;
+                if (tipe === "pg") {
+                    if (!form.querySelector('input[name="soal_' + id + '"]:checked')) {
+                        var radio = form.querySelector('input[name="soal_' + id + '"][value="' + val + '"]');
+                        if (radio) radio.checked = true;
+                    }
+                } else {
+                    var field = form.querySelector('[name="soal_' + id + '"]');
+                    if (field && !(field.value || "").trim()) field.value = val;
+                }
+            });
+        }
+    } catch (e) {}
+
+    function isAnswered(blok) {
+        var id = blok.getAttribute("data-id");
+        var tipe = blok.getAttribute("data-tipe");
+        if (tipe === "pg") {
+            return !!form.querySelector('input[name="soal_' + id + '"]:checked');
+        }
+        var el = form.querySelector('[name="soal_' + id + '"]');
+        return !!(el && (el.value || "").trim());
+    }
+
+    function saveDraft() {
+        var data = {};
+        blokList.forEach(function (blok) {
             var id = blok.getAttribute("data-id");
             var tipe = blok.getAttribute("data-tipe");
             if (tipe === "pg") {
-                if (!form.querySelector('input[name="soal_' + id + '"]:checked')) adaKosong = true;
+                var checked = form.querySelector('input[name="soal_' + id + '"]:checked');
+                if (checked) data["soal_" + id] = checked.value;
             } else {
                 var el = form.querySelector('[name="soal_' + id + '"]');
-                if (!el || !(el.value || "").trim()) adaKosong = true;
+                if (el && (el.value || "").trim()) data["soal_" + id] = el.value;
             }
         });
-        if (adaKosong) {
-            if (window.confirm("Masih ada soal yang belum dijawab. Apakah kamu yakin tetap ingin mengumpulkan kuis?")) {
-                inputKonfirmasi.value = "1";
-            } else {
-                ev.preventDefault();
+        try { sessionStorage.setItem(draftKey, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function updateProgress() {
+        var answered = 0;
+        blokList.forEach(function (blok) {
+            var ok = isAnswered(blok);
+            if (ok) {
+                answered += 1;
+                blok.classList.remove("is-unanswered");
             }
+        });
+        var total = blokList.length;
+        var pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+        if (progressText) progressText.textContent = answered + " / " + total + " terjawab";
+        if (progressFill) progressFill.style.width = pct + "%";
+        if (answered === total && blankBanner) blankBanner.hidden = true;
+    }
+
+    form.addEventListener("input", function () { updateProgress(); saveDraft(); });
+    form.addEventListener("change", function () { updateProgress(); saveDraft(); });
+    updateProgress();
+
+    var firstBlankEl = null;
+    if (btnScrollBlank) {
+        btnScrollBlank.addEventListener("click", function () {
+            if (firstBlankEl) {
+                firstBlankEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                var focusable = firstBlankEl.querySelector("input, textarea");
+                if (focusable) focusable.focus({ preventScroll: true });
+            }
+        });
+    }
+    if (btnConfirmBlank) {
+        btnConfirmBlank.addEventListener("click", function () {
+            inputKonfirmasi.value = "1";
+            try { sessionStorage.removeItem(draftKey); } catch (e) {}
+            form.submit();
+        });
+    }
+
+    form.addEventListener("submit", function (ev) {
+        if (inputKonfirmasi.value === "1") {
+            try { sessionStorage.removeItem(draftKey); } catch (e) {}
+            return;
+        }
+        var kosongNums = [];
+        firstBlankEl = null;
+        blokList.forEach(function (blok) {
+            if (!isAnswered(blok)) {
+                blok.classList.add("is-unanswered");
+                kosongNums.push("#" + blok.getAttribute("data-urutan"));
+                if (!firstBlankEl) firstBlankEl = blok;
+            } else {
+                blok.classList.remove("is-unanswered");
+            }
+        });
+        if (kosongNums.length > 0 && blankBanner && blankDesc) {
+            ev.preventDefault();
+            blankDesc.textContent = "Soal yang belum dijawab: " + kosongNums.join(", ") + ". Lengkapi jawaban atau klik Tetap Kumpulkan Sekarang.";
+            blankBanner.hidden = false;
+            blankBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+            try { sessionStorage.removeItem(draftKey); } catch (e) {}
         }
     });
 })();

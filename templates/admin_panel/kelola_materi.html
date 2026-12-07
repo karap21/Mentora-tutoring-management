@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Kelola Modul & Materi — Panel Admin Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -123,22 +124,25 @@
                                             {% if form_materi.urutan.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.urutan.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                         </div>
                                     </div>
-                                    <div id="blokMateriTeks">
-                                        <div class="mb-3">
-                                            <label for="{{ form_materi.konten_teks.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.konten_teks.label }}</label>
-                                            {{ form_materi.konten_teks }}
-                                            {% if form_materi.konten_teks.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.konten_teks.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                                    <div id="blokDinamisMateri" class="mentora-slide-stage">
+                                        <div id="blokMateriTeks">
+                                            <div class="mb-3">
+                                                <label for="{{ form_materi.konten_teks.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.konten_teks.label }}</label>
+                                                {{ form_materi.konten_teks }}
+                                                {% if form_materi.konten_teks.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.konten_teks.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="{{ form_materi.gambar.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.gambar.label }}</label>
+                                                {{ form_materi.gambar }}
+                                                {% if form_materi.gambar.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.gambar.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                                            </div>
                                         </div>
-                                        <div class="mb-3">
-                                            <label for="{{ form_materi.gambar.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.gambar.label }}</label>
-                                            {{ form_materi.gambar }}
-                                            {% if form_materi.gambar.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.gambar.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                                        <div id="blokMateriPdf" class="mb-3">
+                                            <label for="{{ form_materi.file_pdf.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.file_pdf.label }}</label>
+                                            {{ form_materi.file_pdf }}
+                                            <div class="form-text small text-secondary" id="pdfLimitHint">Format PDF, ukuran maksimal 10 MB.</div>
+                                            {% if form_materi.file_pdf.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.file_pdf.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                         </div>
-                                    </div>
-                                    <div id="blokMateriPdf" class="mb-3">
-                                        <label for="{{ form_materi.file_pdf.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.file_pdf.label }}</label>
-                                        {{ form_materi.file_pdf }}
-                                        {% if form_materi.file_pdf.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.file_pdf.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                     <button type="submit" class="btn btn-mentora-primary w-100">Tambahkan Materi</button>
                                 </form>
@@ -194,7 +198,7 @@
                                     </span>
                                 </div>
                                 <a href="{% url 'kelola_kuis' mod.id %}" class="btn btn-mentora-primary py-1 px-3 small">
-                                    Kelola Kuis &amp; Soal ({{ mod.kuis.count }}) &rarr;
+                                    Kelola Kuis &amp; Soal ({{ mod.kuis.count }}) <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                 </a>
                             </div>
                             <div class="mentora-workbench-body">
@@ -206,16 +210,16 @@
                                                 <strong class="small text-dark">{{ mat.urutan }}. {{ mat.judul }}</strong>
                                                 <span class="badge-21st ms-1">{{ mat.get_tipe_display }}</span>
                                             </div>
-                                            <div class="d-flex align-items-center gap-2">
+                                            <div class="d-flex align-items-center gap-3">
                                                 {% if mat.file_pdf %}
-                                                    <a href="{{ MEDIA_URL }}{{ mat.file_pdf }}" target="_blank" rel="noopener" class="small fw-semibold text-primary">PDF</a>
+                                                    <a href="{{ MEDIA_URL }}{{ mat.file_pdf }}" target="_blank" rel="noopener" class="mentora-inline-action text-primary">PDF</a>
                                                 {% endif %}
-                                                <form method="post" class="m-0" onsubmit="return confirm('Hapus materi ini?');">
+                                                <form method="post" class="m-0" onsubmit="return confirm('Hapus materi &quot;{{ mat.judul|escapejs }}&quot;?');">
                                                     {% csrf_token %}
                                                     <input type="hidden" name="jenis_form" value="hapus_materi">
                                                     <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
                                                     <input type="hidden" name="materi_id" value="{{ mat.id }}">
-                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0 small text-decoration-none">Hapus</button>
+                                                    <button type="submit" class="btn btn-link mentora-inline-action text-danger border-0">Hapus</button>
                                                 </form>
                                             </div>
                                         </div>
@@ -227,14 +231,14 @@
                                 <div class="small fw-bold text-dark mb-1">Tugas Mandiri ({{ mod.tugas.count }}):</div>
                                 <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-1">
                                     {% for tgs in mod.tugas.all %}
-                                        <li class="d-flex justify-content-between align-items-center gap-2">
+                                        <li class="d-flex justify-content-between align-items-center gap-3">
                                             <span><strong>{{ tgs.judul }}</strong> &mdash; Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</span>
-                                            <form method="post" class="m-0" onsubmit="return confirm('Hapus tugas mandiri ini?');">
+                                            <form method="post" class="m-0" onsubmit="return confirm('Hapus tugas &quot;{{ tgs.judul|escapejs }}&quot;?');">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="jenis_form" value="hapus_tugas">
                                                 <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
                                                 <input type="hidden" name="tugas_id" value="{{ tgs.id }}">
-                                                <button type="submit" class="btn btn-sm btn-link text-danger p-0 small text-decoration-none">Hapus</button>
+                                                <button type="submit" class="btn btn-link mentora-inline-action text-danger border-0">Hapus</button>
                                             </form>
                                         </li>
                                     {% empty %}
@@ -259,7 +263,35 @@
 <script>
 (function () {
     "use strict";
+    /* Navigasi panah keyboard WAI-ARIA + roving tabindex untuk #adminKontenTabs (F10) */
+    var tabList = document.getElementById("adminKontenTabs");
+    if (tabList) {
+        var enabledTabs = Array.prototype.slice.call(tabList.querySelectorAll('[role="tab"]:not([disabled])'));
+        var syncTabIndex = function () {
+            enabledTabs.forEach(function (t) {
+                t.setAttribute("tabindex", t.classList.contains("active") ? "0" : "-1");
+            });
+        };
+        syncTabIndex();
+        enabledTabs.forEach(function (tab, idx) {
+            tab.addEventListener("shown.bs.tab", syncTabIndex);
+            tab.addEventListener("keydown", function (ev) {
+                var next = null;
+                if (ev.key === "ArrowRight") next = (idx + 1) % enabledTabs.length;
+                else if (ev.key === "ArrowLeft") next = (idx - 1 + enabledTabs.length) % enabledTabs.length;
+                else if (ev.key === "Home") next = 0;
+                else if (ev.key === "End") next = enabledTabs.length - 1;
+                if (next !== null) {
+                    ev.preventDefault();
+                    enabledTabs[next].focus();
+                    enabledTabs[next].click();
+                }
+            });
+        });
+    }
+
     var selectTipe = document.getElementById("{{ form_materi.tipe.id_for_label }}");
+    var stageMateri = document.getElementById("blokDinamisMateri");
     var blokTeks = document.getElementById("blokMateriTeks");
     var blokPdf = document.getElementById("blokMateriPdf");
     if (!selectTipe || !blokTeks || !blokPdf) return;
@@ -269,7 +301,21 @@
         blokTeks.hidden = isPdf;
         blokPdf.hidden = !isPdf;
     }
-    selectTipe.addEventListener("change", sesuaikanFormatMateri);
+    var prevTipeIdx = selectTipe.selectedIndex;
+    selectTipe.addEventListener("change", function () {
+        var dir = selectTipe.selectedIndex >= prevTipeIdx ? 1 : -1;
+        prevTipeIdx = selectTipe.selectedIndex;
+        if (typeof window.mentoraSlideSwap === "function" && stageMateri) {
+            window.mentoraSlideSwap(stageMateri, dir, sesuaikanFormatMateri, {
+                distance: 12,
+                outDuration: 120,
+                inDuration: 220,
+                heightDuration: 260
+            });
+        } else {
+            sesuaikanFormatMateri();
+        }
+    });
     sesuaikanFormatMateri();
 })();
 </script>

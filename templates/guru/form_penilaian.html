@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Formulir Penilaian Guru — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -64,7 +65,7 @@
                     {% endfor %}
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                        <a href="{% url 'antrean_penilaian' %}" class="btn btn-mentora-outline">&larr; Kembali ke Antrean</a>
+                        <a href="{% url 'antrean_penilaian' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Antrean</a>
                         <button type="submit" class="btn btn-mentora-primary">Simpan Nilai &amp; Kirim Notifikasi</button>
                     </div>
                 </form>

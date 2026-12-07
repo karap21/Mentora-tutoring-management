@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Achievement Belajar — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -13,7 +14,7 @@
             </div>
             <div class="d-flex gap-2">
                 <a href="{% url 'gradebook_siswa' %}" class="btn btn-mentora-outline">Buku Nilai</a>
-                <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline">&larr; Dasbor</a>
+                <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Dasbor</a>
             </div>
         </div>
     </section>
@@ -23,10 +24,27 @@
             <div class="col-md-6">
                 <div class="mentora-panel-card {% if item.sudah_diraih %}mentora-ach-earned{% else %}mentora-ach-locked{% endif %}">
                     <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="mentora-mapel-code">{{ item.achievement.kode }}</span>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="mentora-ach-icon-box" aria-hidden="true">
+                                    <svg class="mentora-ico mentora-ico-badge" aria-hidden="true">
+                                        {% if item.achievement.kode == 'ACH-01' %}
+                                            <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-01"/>
+                                        {% elif item.achievement.kode == 'ACH-02' %}
+                                            <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-02"/>
+                                        {% elif item.achievement.kode == 'ACH-03' %}
+                                            <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-03"/>
+                                        {% elif item.achievement.kode == 'ACH-04' %}
+                                            <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-04"/>
+                                        {% else %}
+                                            <use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-ach-default"/>
+                                        {% endif %}
+                                    </svg>
+                                </span>
+                                <span class="mentora-ach-code">{{ item.achievement.kode }}</span>
+                            </div>
                             {% if item.sudah_diraih %}
-                                <span class="badge-21st badge-21st-emerald">Diraih &check;</span>
+                                <span class="badge-21st badge-21st-emerald">Diraih <svg class="mentora-ico mentora-ico-check" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check"/></svg></span>
                             {% else %}
                                 <span class="badge-21st">Belum Diraih</span>
                             {% endif %}

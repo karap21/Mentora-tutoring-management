@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Kelola Akun Guru — Panel Admin Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -89,7 +90,7 @@
                 <div class="mentora-workbench-body p-0">
                     <div class="mentora-table-scroll-hint">
                         <span>Daftar mitra guru</span>
-                        <span>Geser tabel &rarr;</span>
+                        <span>Geser tabel <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></span>
                     </div>
                     <div class="table-responsive">
                         <table class="table mentora-table align-middle" id="guruDataTable">

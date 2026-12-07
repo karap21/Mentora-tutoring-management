@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% load mentora_format %}
 {% block title %}Keranjang & Durasi Langganan — Mentora-LMS{% endblock %}
 
@@ -33,7 +34,7 @@
                                     <a href="{% url 'riwayat_transaksi' %}" class="btn btn-mentora-outline py-1 px-3 small">Lihat Riwayat Tagihan</a>
                                     {% if tampilkan_link_bayar_lokal or debug %}
                                         <a href="{% url 'bayar_tagihan' tagihan_baru.token %}" class="btn btn-mentora-primary py-1 px-3 small">
-                                            Simulasi Buka Link Orang Tua &rarr;
+                                            Simulasi Buka Link Orang Tua <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                         </a>
                                     {% endif %}
                                 </div>
@@ -62,7 +63,7 @@
                                     </form>
                                     {% if tampilkan_link_bayar_lokal or debug %}
                                         <a href="{% url 'bayar_tagihan' tagihan_menunggu_lama.token %}" class="btn btn-mentora-outline py-1 px-3 small">
-                                            Buka Link Pembayaran &rarr;
+                                            Buka Link Pembayaran <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                         </a>
                                     {% endif %}
                                 </div>

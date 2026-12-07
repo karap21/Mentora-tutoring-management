@@ -36,6 +36,7 @@ class LoginForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "contoh: andi.pratama@mentora.id",
+                "autocomplete": "email",
                 "required": True,
                 "autofocus": True,
             }
@@ -47,6 +48,7 @@ class LoginForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "Masukkan kata sandi",
+                "autocomplete": "current-password",
                 "required": True,
             }
         ),
@@ -66,6 +68,7 @@ class RegistrasiSiswaForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "Masukkan nama lengkap siswa",
+                "autocomplete": "name",
             }
         ),
     )
@@ -76,6 +79,7 @@ class RegistrasiSiswaForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "contoh: siswa@mentora.id",
+                "autocomplete": "email",
             }
         ),
     )
@@ -104,6 +108,7 @@ class RegistrasiSiswaForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "Minimal 8 karakter",
+                "autocomplete": "new-password",
             }
         ),
     )
@@ -114,6 +119,7 @@ class RegistrasiSiswaForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "Ulangi kata sandi",
+                "autocomplete": "new-password",
             }
         ),
     )
@@ -212,6 +218,7 @@ class KelolaGuruForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "Contoh: Budi Santoso, M.Pd.",
+                "autocomplete": "name",
             }
         ),
     )
@@ -221,6 +228,7 @@ class KelolaGuruForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "Contoh: budi.santoso@mentora.id",
+                "autocomplete": "email",
             }
         ),
     )
@@ -231,6 +239,7 @@ class KelolaGuruForm(forms.Form):
             attrs={
                 "class": "form-control mentora-form-control",
                 "placeholder": "Minimal 8 karakter",
+                "autocomplete": "new-password",
             }
         ),
     )

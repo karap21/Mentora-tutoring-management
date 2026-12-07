@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% comment %}
 Kerangka bersama halaman galat (403/404) bergaya Mentora.
 Template turunan mengisi blok: title, kode_galat, judul_galat, pesan_galat.
@@ -20,7 +21,7 @@ Template turunan mengisi blok: title, kode_galat, judul_galat, pesan_galat.
                 <p class="mb-4">{% block pesan_galat %}{% endblock %}</p>
 
                 <div class="d-flex flex-wrap justify-content-between gap-2">
-                    <a href="{% url 'beranda' %}" class="btn btn-mentora-outline">&larr; Beranda</a>
+                    <a href="{% url 'beranda' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Beranda</a>
                     {% if user.is_authenticated %}
                         {% if user.peran == "admin" %}
                             <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-primary">Kembali ke Panel Admin</a>

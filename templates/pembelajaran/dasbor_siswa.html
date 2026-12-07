@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dasbor Belajar Siswa — Mentora-LMS{% endblock %}
 
 {% block content %}
@@ -84,7 +85,7 @@
                                 <p class="small text-secondary mb-3">{{ alasan_rekomendasi }}</p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="{% url 'detail_mapel' rekomendasi.mapel.kode %}" class="btn btn-mentora-primary">
-                                        Buka Modul Dasar {{ rekomendasi.mapel.nama }} &rarr;
+                                        Buka Modul Dasar {{ rekomendasi.mapel.nama }} <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                     </a>
                                     <a href="{% url 'kuesioner_minat' %}?ulang=1" class="btn btn-mentora-outline">
                                         Ubah Minat / Tujuan
@@ -223,8 +224,9 @@
                                 {% if notif.tautan or not notif.dibaca %}
                                     <form method="post" action="{% url 'baca_notifikasi' notif.id %}" class="m-0">
                                         {% csrf_token %}
-                                        <button type="submit" class="btn btn-sm btn-link p-0 small fw-bold text-decoration-none">
-                                            {% if notif.tautan %}Buka &rarr;{% else %}Tandai Dibaca{% endif %}
+                                        <button type="submit" class="btn btn-link mentora-inline-action text-primary border-0"
+                                                aria-label="{% if notif.tautan %}Buka notifikasi: {{ notif.judul }}{% else %}Tandai dibaca: {{ notif.judul }}{% endif %}">
+                                            {% if notif.tautan %}Buka <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>{% else %}Tandai Dibaca{% endif %}
                                         </button>
                                     </form>
                                 {% endif %}
