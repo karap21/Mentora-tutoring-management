@@ -46,17 +46,17 @@
                         </div>
                         <ul class="nav mentora-admin-tabs" id="adminKontenTabs" role="tablist">
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link active w-100" id="tab-modul-btn" data-bs-toggle="tab" data-bs-target="#pane-modul" type="button" role="tab" aria-controls="pane-modul" aria-selected="true">
+                                <button class="nav-link {% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}active{% endif %} w-100" id="tab-modul-btn" data-bs-toggle="tab" data-bs-target="#pane-modul" type="button" role="tab" aria-controls="pane-modul" aria-selected="{% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}true{% else %}false{% endif %}">
                                     1. Modul
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link w-100" id="tab-materi-btn" data-bs-toggle="tab" data-bs-target="#pane-materi" type="button" role="tab" aria-controls="pane-materi" aria-selected="false" {% if not daftar_modul %}disabled{% endif %}>
+                                <button class="nav-link {% if tab_aktif == 'materi' %}active{% endif %} w-100" id="tab-materi-btn" data-bs-toggle="tab" data-bs-target="#pane-materi" type="button" role="tab" aria-controls="pane-materi" aria-selected="{% if tab_aktif == 'materi' %}true{% else %}false{% endif %}" {% if not daftar_modul %}disabled{% endif %}>
                                     2. Materi
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link w-100" id="tab-tugas-btn" data-bs-toggle="tab" data-bs-target="#pane-tugas" type="button" role="tab" aria-controls="pane-tugas" aria-selected="false" {% if not daftar_modul %}disabled{% endif %}>
+                                <button class="nav-link {% if tab_aktif == 'tugas' %}active{% endif %} w-100" id="tab-tugas-btn" data-bs-toggle="tab" data-bs-target="#pane-tugas" type="button" role="tab" aria-controls="pane-tugas" aria-selected="{% if tab_aktif == 'tugas' %}true{% else %}false{% endif %}" {% if not daftar_modul %}disabled{% endif %}>
                                     3. Tugas
                                 </button>
                             </li>
@@ -65,7 +65,7 @@
 
                     <div class="mentora-workbench-body tab-content">
                         <!-- Tab 1: Buat Modul Baru -->
-                        <div class="tab-pane fade show active" id="pane-modul" role="tabpanel" aria-labelledby="tab-modul-btn">
+                        <div class="tab-pane fade {% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}show active{% endif %}" id="pane-modul" role="tabpanel" aria-labelledby="tab-modul-btn">
                             <form method="post" novalidate>
                                 {% csrf_token %}
                                 <input type="hidden" name="jenis_form" value="tambah_modul">
@@ -73,15 +73,18 @@
                                 <div class="mb-3">
                                     <label for="{{ form_modul.judul.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_modul.judul.label }}</label>
                                     {{ form_modul.judul }}
+                                    {% if form_modul.judul.errors %}<div class="mentora-field-error" role="alert">{% for e in form_modul.judul.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                 </div>
                                 <div class="row g-2 mb-3">
                                     <div class="col-7">
                                         <label for="{{ form_modul.level.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_modul.level.label }}</label>
                                         {{ form_modul.level }}
+                                        {% if form_modul.level.errors %}<div class="mentora-field-error" role="alert">{% for e in form_modul.level.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                     <div class="col-5">
                                         <label for="{{ form_modul.urutan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_modul.urutan.label }}</label>
                                         {{ form_modul.urutan }}
+                                        {% if form_modul.urutan.errors %}<div class="mentora-field-error" role="alert">{% for e in form_modul.urutan.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                 </div>
                                 <button type="submit" class="btn btn-mentora-primary w-100">Simpan Modul Baru</button>
@@ -90,7 +93,7 @@
 
                         {% if daftar_modul %}
                             <!-- Tab 2: Tambah Materi ke Modul -->
-                            <div class="tab-pane fade" id="pane-materi" role="tabpanel" aria-labelledby="tab-materi-btn">
+                            <div class="tab-pane fade {% if tab_aktif == 'materi' %}show active{% endif %}" id="pane-materi" role="tabpanel" aria-labelledby="tab-materi-btn">
                                 <form method="post" enctype="multipart/form-data" novalidate>
                                     {% csrf_token %}
                                     <input type="hidden" name="jenis_form" value="tambah_materi">
@@ -99,42 +102,50 @@
                                         <label for="id_materi_modul_tujuan" class="form-label small fw-bold text-dark mb-1">Pilih Modul Tujuan</label>
                                         <select id="id_materi_modul_tujuan" name="modul_id" class="form-select mentora-form-control" required>
                                             {% for mod in daftar_modul %}
-                                                <option value="{{ mod.id }}">{{ mod.judul }} ({{ mod.get_level_display }})</option>
+                                                <option value="{{ mod.id }}" {% if modul_terpilih_id == mod.id|stringformat:"s" %}selected{% endif %}>{{ mod.judul }} ({{ mod.get_level_display }})</option>
                                             {% endfor %}
                                         </select>
                                     </div>
                                     <div class="mb-3">
                                         <label for="{{ form_materi.judul.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.judul.label }}</label>
                                         {{ form_materi.judul }}
+                                        {% if form_materi.judul.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.judul.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                     <div class="row g-2 mb-3">
                                         <div class="col-7">
                                             <label for="{{ form_materi.tipe.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.tipe.label }}</label>
                                             {{ form_materi.tipe }}
+                                            {% if form_materi.tipe.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.tipe.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                         </div>
                                         <div class="col-5">
                                             <label for="{{ form_materi.urutan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.urutan.label }}</label>
                                             {{ form_materi.urutan }}
+                                            {% if form_materi.urutan.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.urutan.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                         </div>
                                     </div>
-                                    <div class="mb-3">
-                                        <label for="{{ form_materi.konten_teks.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.konten_teks.label }}</label>
-                                        {{ form_materi.konten_teks }}
+                                    <div id="blokMateriTeks">
+                                        <div class="mb-3">
+                                            <label for="{{ form_materi.konten_teks.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.konten_teks.label }}</label>
+                                            {{ form_materi.konten_teks }}
+                                            {% if form_materi.konten_teks.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.konten_teks.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="{{ form_materi.gambar.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.gambar.label }}</label>
+                                            {{ form_materi.gambar }}
+                                            {% if form_materi.gambar.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.gambar.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
+                                        </div>
                                     </div>
-                                    <div class="mb-3">
+                                    <div id="blokMateriPdf" class="mb-3">
                                         <label for="{{ form_materi.file_pdf.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.file_pdf.label }}</label>
                                         {{ form_materi.file_pdf }}
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="{{ form_materi.gambar.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_materi.gambar.label }}</label>
-                                        {{ form_materi.gambar }}
+                                        {% if form_materi.file_pdf.errors %}<div class="mentora-field-error" role="alert">{% for e in form_materi.file_pdf.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                     <button type="submit" class="btn btn-mentora-primary w-100">Tambahkan Materi</button>
                                 </form>
                             </div>
 
                             <!-- Tab 3: Tambah Tugas Mandiri -->
-                            <div class="tab-pane fade" id="pane-tugas" role="tabpanel" aria-labelledby="tab-tugas-btn">
+                            <div class="tab-pane fade {% if tab_aktif == 'tugas' %}show active{% endif %}" id="pane-tugas" role="tabpanel" aria-labelledby="tab-tugas-btn">
                                 <form method="post" novalidate>
                                     {% csrf_token %}
                                     <input type="hidden" name="jenis_form" value="tambah_tugas">
@@ -143,21 +154,24 @@
                                         <label for="id_tugas_modul_tujuan" class="form-label small fw-bold text-dark mb-1">Modul Tujuan</label>
                                         <select id="id_tugas_modul_tujuan" name="modul_id" class="form-select mentora-form-control" required>
                                             {% for mod in daftar_modul %}
-                                                <option value="{{ mod.id }}">{{ mod.judul }}</option>
+                                                <option value="{{ mod.id }}" {% if modul_terpilih_id == mod.id|stringformat:"s" %}selected{% endif %}>{{ mod.judul }}</option>
                                             {% endfor %}
                                         </select>
                                     </div>
                                     <div class="mb-3">
                                         <label for="{{ form_tugas.judul.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_tugas.judul.label }}</label>
                                         {{ form_tugas.judul }}
+                                        {% if form_tugas.judul.errors %}<div class="mentora-field-error" role="alert">{% for e in form_tugas.judul.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                     <div class="mb-3">
                                         <label for="{{ form_tugas.deskripsi.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_tugas.deskripsi.label }}</label>
                                         {{ form_tugas.deskripsi }}
+                                        {% if form_tugas.deskripsi.errors %}<div class="mentora-field-error" role="alert">{% for e in form_tugas.deskripsi.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                     <div class="mb-3">
                                         <label for="{{ form_tugas.tenggat.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_tugas.tenggat.label }}</label>
                                         {{ form_tugas.tenggat }}
+                                        {% if form_tugas.tenggat.errors %}<div class="mentora-field-error" role="alert">{% for e in form_tugas.tenggat.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                     </div>
                                     <button type="submit" class="btn btn-mentora-primary w-100">Simpan Tugas Mandiri</button>
                                 </form>
@@ -192,9 +206,18 @@
                                                 <strong class="small text-dark">{{ mat.urutan }}. {{ mat.judul }}</strong>
                                                 <span class="badge-21st ms-1">{{ mat.get_tipe_display }}</span>
                                             </div>
-                                            {% if mat.file_pdf %}
-                                                <a href="{{ MEDIA_URL }}{{ mat.file_pdf }}" target="_blank" rel="noopener" class="small fw-semibold text-primary">PDF</a>
-                                            {% endif %}
+                                            <div class="d-flex align-items-center gap-2">
+                                                {% if mat.file_pdf %}
+                                                    <a href="{{ MEDIA_URL }}{{ mat.file_pdf }}" target="_blank" rel="noopener" class="small fw-semibold text-primary">PDF</a>
+                                                {% endif %}
+                                                <form method="post" class="m-0" onsubmit="return confirm('Hapus materi ini?');">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="jenis_form" value="hapus_materi">
+                                                    <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
+                                                    <input type="hidden" name="materi_id" value="{{ mat.id }}">
+                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0 small text-decoration-none">Hapus</button>
+                                                </form>
+                                            </div>
                                         </div>
                                     {% empty %}
                                         <div class="small text-secondary">Belum ada materi pada modul ini.</div>
@@ -202,9 +225,18 @@
                                 </div>
 
                                 <div class="small fw-bold text-dark mb-1">Tugas Mandiri ({{ mod.tugas.count }}):</div>
-                                <ul class="small text-secondary mb-0">
+                                <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-1">
                                     {% for tgs in mod.tugas.all %}
-                                        <li><strong>{{ tgs.judul }}</strong> &mdash; Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</li>
+                                        <li class="d-flex justify-content-between align-items-center gap-2">
+                                            <span><strong>{{ tgs.judul }}</strong> &mdash; Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</span>
+                                            <form method="post" class="m-0" onsubmit="return confirm('Hapus tugas mandiri ini?');">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="jenis_form" value="hapus_tugas">
+                                                <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
+                                                <input type="hidden" name="tugas_id" value="{{ tgs.id }}">
+                                                <button type="submit" class="btn btn-sm btn-link text-danger p-0 small text-decoration-none">Hapus</button>
+                                            </form>
+                                        </li>
                                     {% empty %}
                                         <li>Belum ada tugas pada modul ini.</li>
                                     {% endfor %}
@@ -221,4 +253,24 @@
         </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+    var selectTipe = document.getElementById("{{ form_materi.tipe.id_for_label }}");
+    var blokTeks = document.getElementById("blokMateriTeks");
+    var blokPdf = document.getElementById("blokMateriPdf");
+    if (!selectTipe || !blokTeks || !blokPdf) return;
+
+    function sesuaikanFormatMateri() {
+        var isPdf = selectTipe.value === "pdf";
+        blokTeks.hidden = isPdf;
+        blokPdf.hidden = !isPdf;
+    }
+    selectTipe.addEventListener("change", sesuaikanFormatMateri);
+    sesuaikanFormatMateri();
+})();
+</script>
 {% endblock %}

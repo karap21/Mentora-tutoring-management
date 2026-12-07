@@ -57,7 +57,13 @@
                                 <tbody>
                                     {% for k in grup.kuis_list %}
                                         <tr>
-                                            <td class="ps-4 fw-semibold text-dark">{{ k.kuis.judul }}</td>
+                                            <td class="ps-4 fw-semibold text-dark">
+                                                {% if not mode_guru and k.percobaan_id %}
+                                                    <a href="{% url 'hasil_kuis' k.percobaan_id %}" class="text-dark text-decoration-none">{{ k.kuis.judul }} &rarr;</a>
+                                                {% else %}
+                                                    {{ k.kuis.judul }}
+                                                {% endif %}
+                                            </td>
                                             <td><span class="badge-21st">{{ k.kuis.get_jenis_display }} ({{ k.jumlah_percobaan }}x)</span></td>
                                             <td class="font-tabular">{{ k.skor_otomatis|default:"-" }}</td>
                                             <td class="font-tabular fw-bold text-primary">{{ k.skor_akhir|default:"-" }}</td>

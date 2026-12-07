@@ -5,7 +5,7 @@ Lokasi Berkas                Nama Kelas                    NMC  AvgLOC   WMC  DI
 -----------------------------------------------------------------------------------------
 akun/forms.py                RegistrasiSiswaForm             7    10.0    33    1    22    7/7
 akun/forms.py                KelolaGuruForm                  3     5.7     9    1    13    3/3
-akun/seed_data.py            Command                        11    36.3    37    1    63  11/11
+akun/seed_data.py            Command                        11    38.1    40    1    65  11/11
 akun/models.py               PenggunaManager                 2    13.0     7    1    14    2/2
 akun/models.py               Pengguna                        9     5.8    16    1    28    9/9
 akun/models.py               ProfilSiswa                     2     7.5     6    1    11    2/2
@@ -30,7 +30,7 @@ pembelajaran/forms.py        TambahModulForm                 1     3.0     1    
 pembelajaran/forms.py        TambahMateriForm                2     3.5     4    1     5    2/2
 pembelajaran/forms.py        TambahTugasForm                 2     3.0     2    1     4    2/2
 pembelajaran/forms.py        BuatKuisForm                    1     3.0     1    1     3    1/1
-pembelajaran/forms.py        TambahSoalForm                  1     3.0     1    1     3    1/1
+pembelajaran/forms.py        TambahSoalForm                  2     4.5     3    1    10    2/2
 pembelajaran/models.py       Mapel                           1     3.0     1    1     3    1/1
 pembelajaran/models.py       Modul                           2     5.0     5    1    10    2/2
 pembelajaran/models.py       Materi                          1     3.0     1    1     3    1/1
@@ -47,7 +47,7 @@ pembelajaran/models.py       AksesModul                      1     3.0     1    
 pembelajaran/models.py       AchievementSiswa                1     3.0     1    1     4    1/1
 pembelajaran/achievement.py  AchievementService              3    15.0    11    0    18    3/3
 pembelajaran/adaptive.py     AdaptivePathService             4    15.2    15    0    26    4/4
-pembelajaran/konten.py       KontenPembelajaranService      11    18.8    68    0    53  11/11
+pembelajaran/konten.py       KontenPembelajaranService      14    15.9    71    0    59  14/14
 pembelajaran/penilaian.py    PenilaianService                6    25.3    38    0    62    6/6
 rekomendasi/forms.py         KuesionerMinatForm              2     5.0     4    1    13    2/2
 rekomendasi/models.py        KuesionerMinat                  1     3.0     1    1     6    1/1

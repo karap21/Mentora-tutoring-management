@@ -195,6 +195,60 @@ class PembelajaranAdaptifDanPenilaianTest(TestCase):
                 urutan=2,
             )
 
+    def test_admin_buat_header_kuis_hapus_soal_materi_dan_kuis_kosong_aman(self):
+        """UC-10, UC-11, UC-13: Admin dapat membuat header kuis tanpa error, hapus soal/materi, & kuis kosong tidak HTTP 500."""
+        admin = Pengguna.objects.create_superuser("admin.kuis@mentora.id", "Admin Kuis", "Mentora123!")
+        self.client.login(username="admin.kuis@mentora.id", password="Mentora123!")
+
+        # Buat header kuis baru sesuai field template (tanpa perlu memilih jenis manual)
+        resp_buat = self.client.post(
+            reverse("kelola_kuis", args=[self.mod_dasar.id]),
+            {"aksi": "buat_kuis", "judul": "Kuis Latihan Tambahan"},
+        )
+        self.assertEqual(resp_buat.status_code, 302)
+        kuis_kosong = Kuis.objects.get(judul="Kuis Latihan Tambahan", modul=self.mod_dasar)
+
+        # Tambah lalu hapus soal
+        resp_tambah_soal = self.client.post(
+            reverse("kelola_kuis", args=[self.mod_dasar.id]),
+            {
+                "aksi": "tambah_soal",
+                "kuis_id": kuis_kosong.id,
+                "tipe": "isian",
+                "pertanyaan": "Berapa 1+1?",
+                "bobot": 10,
+                "urutan": 1,
+                "kunci_isian": "2",
+            },
+        )
+        self.assertEqual(resp_tambah_soal.status_code, 302)
+        soal_baru = Soal.objects.get(kuis=kuis_kosong, pertanyaan="Berapa 1+1?")
+
+        resp_hapus_soal = self.client.post(
+            reverse("kelola_kuis", args=[self.mod_dasar.id]),
+            {"aksi": "hapus_soal", "soal_id": soal_baru.id},
+        )
+        self.assertEqual(resp_hapus_soal.status_code, 302)
+        self.assertFalse(Soal.objects.filter(pk=soal_baru.id).exists())
+
+        # Validasi error kelola_materi menampilkan pesan error (tidak gagal diam-diam)
+        resp_err = self.client.post(
+            reverse("kelola_materi") + "?mapel=MTK",
+            {"jenis_form": "tambah_tugas", "kode_mapel": "MTK", "modul_id": self.mod_dasar.id, "judul": "", "deskripsi": "", "tenggat": ""},
+        )
+        self.assertEqual(resp_err.status_code, 200)
+        self.assertContains(resp_err, "mentora-field-error")
+
+        # Siswa membuka & submit kuis kosong (0 soal) tidak crash HTTP 500
+        self.client.logout()
+        self.client.login(username="siswa@mentora.id", password="Mentora123!")
+        resp_kuis_get = self.client.get(reverse("kerjakan_kuis", args=[kuis_kosong.id]))
+        self.assertEqual(resp_kuis_get.status_code, 200)
+        self.assertContains(resp_kuis_get, "Butir Soal Belum Tersedia")
+        resp_kuis_post = self.client.post(reverse("kerjakan_kuis", args=[kuis_kosong.id]), {"konfirmasi_kosong": "1"})
+        self.assertEqual(resp_kuis_post.status_code, 200)
+        self.assertContains(resp_kuis_post, "belum memiliki butir soal")
+
 
 
 class IntegrasiPenuh27HalamanDanSeedTest(TestCase):

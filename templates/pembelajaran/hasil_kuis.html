@@ -84,7 +84,9 @@
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
                     <a href="{% url 'detail_mapel' percobaan.kuis.mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
-                    <a href="{% url 'kerjakan_kuis' percobaan.kuis.id %}" class="btn btn-mentora-primary">Ulangi Kuis Latihan</a>
+                    {% if percobaan.kuis.jenis == 'latihan' %}
+                        <a href="{% url 'kerjakan_kuis' percobaan.kuis.id %}" class="btn btn-mentora-primary">Ulangi Kuis Latihan</a>
+                    {% endif %}
                 </div>
             </div>
         </section>

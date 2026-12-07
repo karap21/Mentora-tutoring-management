@@ -64,10 +64,20 @@
                                         <a href="{% url 'unduh_invoice' t.nomor_invoice %}" class="btn btn-mentora-primary py-1 px-3 small">
                                             Unduh PDF
                                         </a>
-                                    {% elif t.status == 'menunggu' and debug %}
-                                        <a href="{% url 'bayar_tagihan' t.token %}" class="btn btn-mentora-outline py-1 px-3 small">
-                                            Link Bayar
-                                        </a>
+                                    {% elif t.status == 'menunggu' %}
+                                        <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                            {% if tampilkan_link_bayar_lokal or debug %}
+                                                <a href="{% url 'bayar_tagihan' t.token %}" class="btn btn-mentora-primary py-1 px-2 small">
+                                                    Link Bayar
+                                                </a>
+                                            {% endif %}
+                                            <form method="post" action="{% url 'keranjang' %}" class="m-0">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="aksi" value="kirim_ulang">
+                                                <input type="hidden" name="tagihan_id" value="{{ t.id }}">
+                                                <button type="submit" class="btn btn-mentora-outline py-1 px-2 small">Kirim Ulang</button>
+                                            </form>
+                                        </div>
                                     {% else %}
                                         <span class="small text-secondary">-</span>
                                     {% endif %}

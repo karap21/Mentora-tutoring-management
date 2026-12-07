@@ -45,10 +45,22 @@ def beranda_view(request):
         daftar_mapel, daftar_paket, daftar_achievement = [], [], []
         total_mapel = total_modul = total_kuis = 0
 
+    langganan_aktif_siswa = []
+    if request.user.is_authenticated and getattr(request.user, "peran", "") == "siswa":
+        hari_ini = timezone.localdate()
+        langganan_aktif_siswa = list(
+            Langganan.objects.filter(
+                siswa=request.user,
+                mulai__lte=hari_ini,
+                berakhir__gte=hari_ini,
+            ).select_related("paket")
+        )
+
     context = {
         "daftar_mapel": daftar_mapel,
         "daftar_paket": daftar_paket,
         "daftar_achievement": daftar_achievement,
+        "langganan_aktif_siswa": langganan_aktif_siswa,
         "total_mapel": total_mapel,
         "total_modul": total_modul,
         "total_kuis": total_kuis,
@@ -70,12 +82,26 @@ def syarat_ketentuan_view(request):
     return render(request, "syarat_ketentuan.html")
 
 
+def _simpan_handoff_paket(request) -> tuple[str, str]:
+    """Menyimpan pilihan paket & durasi dari kalkulator beranda ke sesi siswa."""
+    kode_paket = (request.POST.get("paket") or request.GET.get("paket") or "").strip().upper()
+    durasi_raw = (request.POST.get("durasi") or request.GET.get("durasi") or "").strip()
+    durasi_valid = durasi_raw if durasi_raw.isdigit() and 1 <= int(durasi_raw) <= 12 else ""
+    if kode_paket:
+        request.session["keranjang_kode_paket"] = kode_paket
+        if durasi_valid:
+            request.session["keranjang_durasi_bulan"] = durasi_valid
+    return kode_paket, durasi_valid
+
+
 @require_http_methods(["GET", "POST"])
 def daftar_view(request):
     """Realisasi UC-01: Memvalidasi registrasi siswa, menyimpan ke DB, & mengarahkan ke kuesioner (UC-03)."""
     if request.user.is_authenticated:
         return _arahkan_sesuai_peran(request.user)
 
+    paket_pilih = (request.POST.get("paket") or request.GET.get("paket") or "").strip().upper()
+    durasi_pilih = (request.POST.get("durasi") or request.GET.get("durasi") or "").strip()
     form = RegistrasiSiswaForm(request.POST or None)
     pesan_galat = None
 
@@ -91,6 +117,7 @@ def daftar_view(request):
                     setuju_tos=form.cleaned_data["setuju_tos"],
                 )
                 login(request, siswa_baru)
+                _simpan_handoff_paket(request)
                 messages.success(
                     request,
                     "Akun siswa berhasil dibuat! Silakan lengkapi kuesioner minat dan tes diagnostik awal.",
@@ -104,7 +131,12 @@ def daftar_view(request):
     return render(
         request,
         "akun/daftar.html",
-        {"form": form, "pesan_galat": pesan_galat},
+        {
+            "form": form,
+            "pesan_galat": pesan_galat,
+            "paket_pilih": paket_pilih,
+            "durasi_pilih": durasi_pilih,
+        },
     )
 
 
@@ -114,6 +146,8 @@ def masuk_view(request):
     if request.user.is_authenticated:
         return _arahkan_sesuai_peran(request.user)
 
+    paket_pilih = (request.POST.get("paket") or request.GET.get("paket") or "").strip().upper()
+    durasi_pilih = (request.POST.get("durasi") or request.GET.get("durasi") or "").strip()
     form = LoginForm(request.POST or None)
     pesan_galat = None
 
@@ -128,10 +162,23 @@ def masuk_view(request):
             user = authenticate(request, username=email, password=password)
             if user is not None:
                 login(request, user)
+                kode_handoff, durasi_handoff = _simpan_handoff_paket(request)
+                if kode_handoff and user.adalah_siswa() and user.sudah_selesai_onboarding():
+                    q_durasi = f"&durasi={durasi_handoff}" if durasi_handoff else ""
+                    return redirect(f"/langganan/keranjang/?paket={kode_handoff}{q_durasi}")
                 return _arahkan_sesuai_peran(user)
             pesan_galat = "Email atau kata sandi salah"
 
-    return render(request, "akun/masuk.html", {"form": form, "pesan_galat": pesan_galat})
+    return render(
+        request,
+        "akun/masuk.html",
+        {
+            "form": form,
+            "pesan_galat": pesan_galat,
+            "paket_pilih": paket_pilih,
+            "durasi_pilih": durasi_pilih,
+        },
+    )
 
 
 @require_http_methods(["GET", "POST"])

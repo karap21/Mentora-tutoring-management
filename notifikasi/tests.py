@@ -109,3 +109,13 @@ class NotifikasiDanLaporanProgresTest(TestCase):
         self.assertRedirects(resp, "/siswa/nilai/", fetch_redirect_response=False)
         notif.refresh_from_db()
         self.assertTrue(notif.dibaca)
+
+    def test_notifikasi_guru_redirect_ke_dasbor_guru_tanpa_403(self):
+        """Memastikan Guru yang menandai notifikasi tanpa tautan diarahkan ke Dasbor Guru (bukan 403)."""
+        guru = Pengguna.objects.create_user("guru.notif@mentora.id", "Guru Notif", "Mentora123!", peran="guru")
+        notif = LaporanProgresService().buat_notifikasi(guru, "Info Kelas", "Ada tugas baru.", "")
+        self.client.login(username="guru.notif@mentora.id", password="Mentora123!")
+        resp = self.client.post(reverse("baca_notifikasi", args=[notif.id]))
+        self.assertRedirects(resp, reverse("dasbor_guru"), fetch_redirect_response=False)
+        resp_all = self.client.post(reverse("baca_semua_notifikasi"))
+        self.assertRedirects(resp_all, reverse("dasbor_guru"), fetch_redirect_response=False)

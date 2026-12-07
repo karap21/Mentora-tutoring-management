@@ -29,9 +29,11 @@
                     <form method="post" novalidate>
                         {% csrf_token %}
                         <input type="hidden" name="aksi" value="buat_kuis">
+                        <input type="hidden" name="jenis" value="{{ jenis_default }}">
                         <div class="mb-3">
                             <label for="{{ form_kuis.judul.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_kuis.judul.label }}</label>
                             {{ form_kuis.judul }}
+                            {% if form_kuis.judul.errors %}<div class="mentora-field-error" role="alert">{% for e in form_kuis.judul.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                         </div>
                         <button type="submit" class="btn btn-mentora-outline w-100">+ Buat Header Kuis</button>
                     </form>
@@ -52,7 +54,7 @@
                                 <label for="id_pilih_kuis_soal" class="form-label small fw-bold text-dark mb-1">Pilih Kuis</label>
                                 <select id="id_pilih_kuis_soal" name="kuis_id" class="form-select mentora-form-control" required>
                                     {% for k in daftar_kuis %}
-                                        <option value="{{ k.id }}">{{ k.judul }} ({{ k.get_jenis_display }})</option>
+                                        <option value="{{ k.id }}" {% if kuis_terpilih_id == k.id|stringformat:"s" %}selected{% endif %}>{{ k.judul }} ({{ k.get_jenis_display }})</option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -61,20 +63,24 @@
                                 <div class="col-6">
                                     <label for="{{ form_soal.tipe.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.tipe.label }}</label>
                                     {{ form_soal.tipe }}
+                                    {% if form_soal.tipe.errors %}<div class="mentora-field-error" role="alert">{% for e in form_soal.tipe.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                 </div>
                                 <div class="col-3">
                                     <label for="{{ form_soal.bobot.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.bobot.label }}</label>
                                     {{ form_soal.bobot }}
+                                    {% if form_soal.bobot.errors %}<div class="mentora-field-error" role="alert">{% for e in form_soal.bobot.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                 </div>
                                 <div class="col-3">
                                     <label for="{{ form_soal.urutan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.urutan.label }}</label>
                                     {{ form_soal.urutan }}
+                                    {% if form_soal.urutan.errors %}<div class="mentora-field-error" role="alert">{% for e in form_soal.urutan.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label for="{{ form_soal.pertanyaan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form_soal.pertanyaan.label }}</label>
                                 {{ form_soal.pertanyaan }}
+                                {% if form_soal.pertanyaan.errors %}<div class="mentora-field-error" role="alert">{% for e in form_soal.pertanyaan.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                             </div>
 
                             <div id="blokOpsiPG" class="mentora-panel-subtle mb-3">
@@ -127,9 +133,17 @@
                             <div class="d-flex flex-column gap-2">
                                 {% for s in kuis.soal.all %}
                                     <div class="mentora-panel-subtle">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                                             <span class="small fw-bold text-primary font-tabular">#{{ s.urutan }} &middot; {{ s.get_tipe_display }}</span>
-                                            <span class="badge-21st font-tabular">{{ s.bobot }} Poin</span>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge-21st font-tabular">{{ s.bobot }} Poin</span>
+                                                <form method="post" class="m-0" onsubmit="return confirm('Hapus butir soal #{{ s.urutan }}?');">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="aksi" value="hapus_soal">
+                                                    <input type="hidden" name="soal_id" value="{{ s.id }}">
+                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0 small text-decoration-none">Hapus</button>
+                                                </form>
+                                            </div>
                                         </div>
                                         <div class="small fw-semibold text-dark mb-1">{{ s.pertanyaan }}</div>
                                         {% if s.tipe == 'pg' %}

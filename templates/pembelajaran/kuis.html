@@ -17,6 +17,10 @@
             </div>
 
             <div class="mentora-workbench-body">
+                {% if pesan_galat %}
+                    <div class="mentora-alert-danger mb-4" role="alert">{{ pesan_galat }}</div>
+                {% endif %}
+
                 {% if perlu_konfirmasi_kosong %}
                     <div class="mentora-alert-info mb-4" role="alert">
                         <div class="fw-bold mb-1">Masih Ada Soal yang Belum Dijawab</div>
@@ -26,6 +30,13 @@
                     </div>
                 {% endif %}
 
+                {% if not soal_list %}
+                    <div class="mentora-empty-state mb-3">
+                        <h2 class="h6 fw-bold text-dark mb-1">Butir Soal Belum Tersedia</h2>
+                        <p class="small text-secondary mb-3">Kuis ini belum memiliki soal dari Admin. Kembali lagi setelah soal ditambahkan.</p>
+                        <a href="{% url 'detail_mapel' kuis.mapel.kode %}" class="btn btn-mentora-outline">&larr; Kembali ke Modul</a>
+                    </div>
+                {% else %}
                 <form method="post" id="formPengerjaanKuis" novalidate>
                     {% csrf_token %}
                     {% if perlu_konfirmasi_kosong %}
@@ -71,6 +82,7 @@
                         </button>
                     </div>
                 </form>
+                {% endif %}
             </div>
         </section>
     </div>

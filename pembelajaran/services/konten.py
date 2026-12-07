@@ -215,6 +215,27 @@ class KontenPembelajaranService:
                 )
         return soal_baru
 
+    @transaction.atomic
+    def hapus_materi(self, materi: Materi) -> str:
+        """+ Public: Menghapus materi pembelajaran dari modul terkait (UC-10)."""
+        judul = materi.judul
+        materi.delete()
+        return judul
+
+    @transaction.atomic
+    def hapus_tugas(self, tugas: Tugas) -> str:
+        """+ Public: Menghapus instruksi tugas mandiri dari modul terkait (UC-10)."""
+        judul = tugas.judul
+        tugas.delete()
+        return judul
+
+    @transaction.atomic
+    def hapus_soal(self, soal: Soal) -> int:
+        """+ Public: Menghapus butir soal dari bank soal kuis terkait (UC-11)."""
+        urutan = soal.urutan
+        soal.delete()
+        return urutan
+
     def _simpan_berkas_aman(
         self,
         berkas_unggah,

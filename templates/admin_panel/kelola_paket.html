@@ -42,6 +42,7 @@
                             <div class="col-sm-6">
                                 <label for="{{ form.jenis.id_for_label }}" class="form-label small fw-bold text-dark mb-1">{{ form.jenis.label }}</label>
                                 {{ form.jenis }}
+                                {% if form.jenis.errors %}<div class="mentora-field-error">{% for e in form.jenis.errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
                             </div>
                         </div>
 

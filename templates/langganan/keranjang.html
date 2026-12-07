@@ -31,12 +31,17 @@
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="{% url 'riwayat_transaksi' %}" class="btn btn-mentora-outline py-1 px-3 small">Lihat Riwayat Tagihan</a>
-                                    {% if debug %}
+                                    {% if tampilkan_link_bayar_lokal or debug %}
                                         <a href="{% url 'bayar_tagihan' tagihan_baru.token %}" class="btn btn-mentora-primary py-1 px-3 small">
                                             Simulasi Buka Link Orang Tua &rarr;
                                         </a>
                                     {% endif %}
                                 </div>
+                                {% if tampilkan_link_bayar_lokal or debug %}
+                                    <div class="small text-secondary mt-2">
+                                        Token Pembayaran (Mode Lokal): <code class="font-mono-code text-dark">{{ tagihan_baru.token }}</code>
+                                    </div>
+                                {% endif %}
                             </div>
                         {% endif %}
 
@@ -55,9 +60,9 @@
                                         <input type="hidden" name="tagihan_id" value="{{ tagihan_menunggu_lama.id }}">
                                         <button type="submit" class="btn btn-mentora-primary py-1 px-3 small">Kirim Ulang Email ke Orang Tua</button>
                                     </form>
-                                    {% if debug %}
+                                    {% if tampilkan_link_bayar_lokal or debug %}
                                         <a href="{% url 'bayar_tagihan' tagihan_menunggu_lama.token %}" class="btn btn-mentora-outline py-1 px-3 small">
-                                            Buka Link Pembayaran
+                                            Buka Link Pembayaran &rarr;
                                         </a>
                                     {% endif %}
                                 </div>

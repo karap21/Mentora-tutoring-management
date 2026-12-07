@@ -350,7 +350,13 @@
                         </div>
                         <div class="pt-2 border-top">
                             {% if user.is_authenticated %}
-                                <a href="{% url 'dasbor_siswa' %}" class="mentora-step-link">Buka Ruang Belajar &rarr;</a>
+                                {% if user.peran == 'admin' %}
+                                    <a href="{% url 'kelola_guru' %}" class="mentora-step-link">Buka Panel Admin &rarr;</a>
+                                {% elif user.peran == 'guru' %}
+                                    <a href="{% url 'dasbor_guru' %}" class="mentora-step-link">Buka Dasbor Guru &rarr;</a>
+                                {% else %}
+                                    <a href="{% url 'dasbor_siswa' %}" class="mentora-step-link">Buka Ruang Belajar &rarr;</a>
+                                {% endif %}
                             {% else %}
                                 <a href="{% url 'daftar' %}" class="mentora-step-link">Daftar Akun Siswa &rarr;</a>
                             {% endif %}
@@ -1120,8 +1126,8 @@
     };
 
     var OWNED_PAKET_MAP = {
-        {% if user.is_authenticated and user.peran == 'siswa' %}
-        {% for item in user.langganan.all %}
+        {% if langganan_aktif_siswa %}
+        {% for item in langganan_aktif_siswa %}
         "{{ item.paket.kode|escapejs }}": "{{ item.berakhir|escapejs }}"{% if not forloop.last %},{% endif %}
         {% endfor %}
         {% endif %}

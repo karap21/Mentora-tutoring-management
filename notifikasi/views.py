@@ -11,6 +11,15 @@ from akun.decorators import peran_wajib
 from notifikasi.models import Notifikasi
 
 
+def _rute_dasbor_peran(user) -> str:
+    """Menentukan nama rute dasbor yang sesuai dengan peran pengguna aktif."""
+    if user.adalah_admin():
+        return "kelola_guru"
+    if user.adalah_guru():
+        return "dasbor_guru"
+    return "dasbor_siswa"
+
+
 @peran_wajib("siswa", "guru", "admin")
 @require_POST
 def baca_notifikasi_view(request, notifikasi_id: int):
@@ -19,7 +28,7 @@ def baca_notifikasi_view(request, notifikasi_id: int):
     notif.tandai_dibaca()
     if notif.tautan and notif.tautan.startswith("/"):
         return redirect(notif.tautan)
-    return redirect("dasbor_siswa")
+    return redirect(_rute_dasbor_peran(request.user))
 
 
 @peran_wajib("siswa", "guru", "admin")
@@ -27,4 +36,4 @@ def baca_notifikasi_view(request, notifikasi_id: int):
 def baca_semua_notifikasi_view(request):
     """Menandai seluruh notifikasi belum dibaca milik pengguna menjadi sudah dibaca."""
     Notifikasi.objects.filter(pengguna=request.user, dibaca=False).update(dibaca=True)
-    return redirect("dasbor_siswa")
+    return redirect(_rute_dasbor_peran(request.user))

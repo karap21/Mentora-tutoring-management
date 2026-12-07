@@ -155,3 +155,20 @@ class TransaksiDanLanggananTest(TestCase):
 
         pkt_valid = svc.simpan_paket("BDL-DUA", "Bundel Dua", "bundel", 90000, [self.mtk, self.fis])
         self.assertEqual(pkt_valid.daftar_mapel().count(), 2)
+
+    @override_settings(DEBUG=True)
+    def test_riwayat_sinkron_kedaluwarsa_dan_link_bayar_lokal_debug(self):
+        """BR-07 & UX Lokal: Riwayat otomatis menandai tagihan >72 jam kedaluwarsa & menampilkan Link Bayar saat DEBUG=True."""
+        layanan = PembayaranService()
+        tgh_exp = layanan.buat_tagihan(self.siswa, self.paket_mtk, 1)
+        tgh_exp.token_berlaku_sampai = timezone.now() - timedelta(hours=1)
+        tgh_exp.save(update_fields=["token_berlaku_sampai"])
+
+        tgh_aktif = layanan.buat_tagihan(self.siswa, self.paket_sains, 12)
+
+        self.client.login(username="andi@mentora.id", password="Mentora123!")
+        resp_riwayat = self.client.get(reverse("riwayat_transaksi"))
+        self.assertEqual(resp_riwayat.status_code, 200)
+        tgh_exp.refresh_from_db()
+        self.assertEqual(tgh_exp.status, StatusTagihan.KEDALUWARSA)
+        self.assertContains(resp_riwayat, f"/bayar/{tgh_aktif.token}/")

@@ -49,7 +49,17 @@
                 <hr class="my-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <a href="{% url 'beranda' %}" class="btn btn-mentora-outline">&larr; Kembali ke Beranda</a>
-                    <a href="{% url 'masuk' %}" class="btn btn-mentora-primary">Masuk ke Akun</a>
+                    {% if user.is_authenticated %}
+                        {% if user.peran == 'admin' %}
+                            <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-primary">Panel Admin</a>
+                        {% elif user.peran == 'guru' %}
+                            <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-primary">Dasbor Guru</a>
+                        {% else %}
+                            <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-primary">Dasbor Siswa</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'masuk' %}" class="btn btn-mentora-primary">Masuk ke Akun</a>
+                    {% endif %}
                 </div>
             </div>
         </div>

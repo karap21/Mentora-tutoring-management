@@ -255,6 +255,7 @@ class BuatKuisForm(forms.Form):
     )
     jenis = forms.ChoiceField(
         label="Jenis Kuis",
+        required=False,
         choices=JenisKuis.choices,
         initial=JenisKuis.LATIHAN,
         widget=forms.Select(attrs={"class": "form-select mentora-form-control"}),
@@ -342,6 +343,13 @@ class TambahSoalForm(forms.Form):
             }
         ),
     )
+
+    def __init__(self, *args, hanya_pg: bool = False, **kwargs) -> None:
+        """Menyesuaikan pilihan tipe soal (khusus PG untuk Kuis Diagnostik sesuai UC-11)."""
+        super().__init__(*args, **kwargs)
+        if hanya_pg:
+            self.fields["tipe"].choices = [(TipeSoal.PILIHAN_GANDA, TipeSoal.PILIHAN_GANDA.label)]
+            self.fields["tipe"].initial = TipeSoal.PILIHAN_GANDA
 
     def clean_pertanyaan(self) -> str:
         """Menyanitasi teks pertanyaan soal."""

@@ -242,3 +242,48 @@ class RegistrasiRbacDanKelolaGuruTest(TestCase):
         self.assertEqual(resp_nonaktif.status_code, 302)
         guru_baru.refresh_from_db()
         self.assertFalse(guru_baru.is_active)
+
+    def test_handoff_kalkulator_paket_saat_masuk_dan_daftar_serta_tautan_beranda_peran(self):
+        """Memastikan pilihan paket+durasi dari kalkulator beranda terbawa saat masuk/daftar & tautan beranda aman untuk Guru/Admin."""
+        # Daftar dengan ?paket=MAP-MTK&durasi=6 menyimpan ke session
+        resp_daftar = self.client.post(
+            reverse("daftar") + "?paket=MAP-MTK&durasi=6",
+            {
+                "nama": "Dina Kartika",
+                "email": "dina.handoff@mentora.id",
+                "kelas": "X",
+                "email_orang_tua": "ortu.dina@gmail.com",
+                "password": "Password123!",
+                "konfirmasi_password": "Password123!",
+                "setuju_tos": "on",
+                "paket": "MAP-MTK",
+                "durasi": "6",
+            },
+        )
+        self.assertRedirects(resp_daftar, reverse("kuesioner_minat"))
+        self.assertEqual(self.client.session.get("keranjang_kode_paket"), "MAP-MTK")
+        self.assertEqual(self.client.session.get("keranjang_durasi_bulan"), "6")
+        self.client.logout()
+
+        # Siswa tanpa profil (sudah selesai onboarding) masuk dengan ?paket=BDL-SAINS&durasi=12 -> redirect keranjang
+        siswa_siap = Pengguna.objects.create_user("siap@mentora.id", "Siswa Siap", "Mentora123!", peran="siswa")
+        from rekomendasi.models import KuesionerMinat
+        from pembelajaran.models import PercobaanKuis
+
+        KuesionerMinat.objects.create(siswa=siswa_siap, mapel_diminati=self.mapel_mtk, tujuan_belajar="utbk")
+        kuis_d = Kuis.objects.get(mapel=self.mapel_mtk, jenis="diagnostik")
+        PercobaanKuis.objects.create(siswa=siswa_siap, kuis=kuis_d, skor_otomatis=90, skor_akhir=90, status="selesai")
+
+        resp_masuk = self.client.post(
+            reverse("masuk") + "?paket=BDL-SAINS&durasi=12",
+            {"email": "siap@mentora.id", "password": "Mentora123!", "paket": "BDL-SAINS", "durasi": "12"},
+        )
+        self.assertEqual(resp_masuk.status_code, 302)
+        self.assertIn("/langganan/keranjang/?paket=BDL-SAINS&durasi=12", resp_masuk["Location"])
+        self.client.logout()
+
+        # Admin melihat beranda tidak mendapat tautan /siswa/ di Langkah 1
+        self.client.login(username="admin2@mentora.id", password="Mentora123!")
+        resp_home_admin = self.client.get(reverse("beranda"))
+        self.assertContains(resp_home_admin, "Buka Panel Admin")
+        self.assertNotContains(resp_home_admin, "Buka Ruang Belajar")

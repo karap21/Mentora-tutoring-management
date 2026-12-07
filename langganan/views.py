@@ -14,6 +14,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from akun.decorators import peran_wajib
@@ -89,9 +90,11 @@ def keranjang_view(request):
     layanan_bayar = PembayaranService()
 
     kode_awal = (request.GET.get("paket") or request.session.get("keranjang_kode_paket") or "").strip().upper()
-    durasi_awal = (request.GET.get("durasi") or "12").strip()
+    durasi_awal = (request.GET.get("durasi") or request.session.get("keranjang_durasi_bulan") or "12").strip()
     if request.GET.get("paket"):
         request.session["keranjang_kode_paket"] = kode_awal
+    if request.GET.get("durasi") and durasi_awal.isdigit() and 1 <= int(durasi_awal) <= 12:
+        request.session["keranjang_durasi_bulan"] = durasi_awal
 
     rincian_pratinjau = None
     paket_terpilih = None
@@ -123,6 +126,7 @@ def keranjang_view(request):
 
                 if aksi == "hitung":
                     request.session["keranjang_kode_paket"] = paket_terpilih.kode
+                    request.session["keranjang_durasi_bulan"] = str(durasi)
                 else:
                     cek_lama = layanan_bayar.cari_tagihan_menunggu(request.user, paket_terpilih)
                     if cek_lama is not None and request.POST.get("paksa_baru") != "1":
@@ -130,6 +134,7 @@ def keranjang_view(request):
                     else:
                         tagihan_baru = layanan_bayar.buat_tagihan(request.user, paket_terpilih, durasi)
                         request.session.pop("keranjang_kode_paket", None)
+                        request.session.pop("keranjang_durasi_bulan", None)
                         messages.success(
                             request,
                             f"Tagihan {tagihan_baru.nomor_invoice} sudah dikirim ke email orang tua.",
@@ -161,6 +166,7 @@ def keranjang_view(request):
             "tagihan_baru": tagihan_baru,
             "pesan_galat": pesan_galat,
             "daftar_paket": daftar_paket,
+            "tampilkan_link_bayar_lokal": bool(settings.DEBUG),
         },
     )
 
@@ -260,6 +266,12 @@ def unduh_invoice_ortu_view(request, token: str):
 @require_GET
 def riwayat_transaksi_view(request):
     """Realisasi UC-09: Menampilkan daftar seluruh tagihan milik siswa beserta unduhan invoice lunas."""
+    Tagihan.objects.filter(
+        siswa=request.user,
+        status=StatusTagihan.MENUNGGU,
+        token_berlaku_sampai__lt=timezone.now(),
+    ).update(status=StatusTagihan.KEDALUWARSA)
+
     tagihan_list = list(
         Tagihan.objects.filter(siswa=request.user)
         .prefetch_related("detail__paket")
@@ -268,7 +280,10 @@ def riwayat_transaksi_view(request):
     return render(
         request,
         "langganan/riwayat_transaksi.html",
-        {"tagihan_list": tagihan_list},
+        {
+            "tagihan_list": tagihan_list,
+            "tampilkan_link_bayar_lokal": bool(settings.DEBUG),
+        },
     )
 
 

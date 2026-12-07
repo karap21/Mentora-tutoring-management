@@ -42,6 +42,7 @@ from pembelajaran.models import (
     PengumpulanTugas,
     PercobaanKuis,
     ProgresMateri,
+    Soal,
     Tugas,
 )
 from pembelajaran.services.achievement import AchievementService
@@ -76,33 +77,43 @@ def tes_diagnostik_view(request, kode_mapel: str):
     soal_list = list(kuis_diag.soal.prefetch_related("pilihan").order_by("urutan", "id"))
     indeks_mapel = next((i for i, m in enumerate(semua_mapel, start=1) if m.id == mapel_obj.id), 1)
     pesan_galat = None
+    jawaban_input: dict[str, str] = {}
 
     if request.method == "POST":
-        jawaban_input = {str(s.id): request.POST.get(f"soal_{s.id}") for s in soal_list}
-        belum_dijawab = [s.urutan for s in soal_list if not jawaban_input.get(str(s.id))]
-        if belum_dijawab:
-            pesan_galat = "Seluruh soal tes diagnostik wajib dijawab sebelum dikumpulkan."
+        if not soal_list:
+            pesan_galat = "Soal tes diagnostik untuk mata pelajaran ini belum tersedia."
         else:
-            percobaan = PenilaianService().kumpulkan_kuis(siswa, kuis_diag, jawaban_input)
-            if KontenPembelajaranService().siswa_punya_akses_mapel(siswa, mapel_obj):
-                AdaptivePathService().cek_unlock(siswa, mapel_obj)
-            AchievementService().periksa(siswa)
+            jawaban_input = {str(s.id): (request.POST.get(f"soal_{s.id}") or "").strip() for s in soal_list}
+            belum_dijawab = [s.urutan for s in soal_list if not jawaban_input.get(str(s.id))]
+            if belum_dijawab:
+                pesan_galat = "Seluruh soal tes diagnostik wajib dijawab sebelum dikumpulkan."
+            else:
+                try:
+                    percobaan = PenilaianService().kumpulkan_kuis(siswa, kuis_diag, jawaban_input)
+                    if KontenPembelajaranService().siswa_punya_akses_mapel(siswa, mapel_obj):
+                        AdaptivePathService().cek_unlock(siswa, mapel_obj)
+                    AchievementService().periksa(siswa)
 
-            sisa_mapel = siswa.kode_mapel_diagnostik_belum_selesai()
-            if sisa_mapel:
-                messages.success(
-                    request,
-                    f"Skor diagnostik {mapel_obj.nama}: {percobaan.skor_otomatis}/100. Lanjut ke mata pelajaran berikutnya.",
-                )
-                return redirect("tes_diagnostik", kode_mapel=sisa_mapel[0])
+                    sisa_mapel = siswa.kode_mapel_diagnostik_belum_selesai()
+                    if sisa_mapel:
+                        messages.success(
+                            request,
+                            f"Skor diagnostik {mapel_obj.nama}: {percobaan.skor_otomatis}/100. Lanjut ke mata pelajaran berikutnya.",
+                        )
+                        return redirect("tes_diagnostik", kode_mapel=sisa_mapel[0])
 
-            if siswa.sudah_isi_kuesioner():
-                rek = RekomendasiService().rekomendasikan(siswa)
-                messages.success(
-                    request,
-                    f"Seluruh 7 tes diagnostik selesai! Rekomendasi mapel prioritasmu: {rek.mapel.nama}.",
-                )
-            return redirect("dasbor_siswa")
+                    if siswa.sudah_isi_kuesioner():
+                        rek = RekomendasiService().rekomendasikan(siswa)
+                        messages.success(
+                            request,
+                            f"Seluruh 7 tes diagnostik selesai! Rekomendasi mapel prioritasmu: {rek.mapel.nama}.",
+                        )
+                    return redirect("dasbor_siswa")
+                except ValidationError as exc:
+                    pesan_galat = "; ".join(exc.messages)
+
+    for s in soal_list:
+        s.nilai_sebelumnya = jawaban_input.get(str(s.id), "")
 
     return render(
         request,
@@ -249,24 +260,31 @@ def kerjakan_kuis_view(request, kuis_id: int):
 
     soal_list = list(kuis_obj.soal.prefetch_related("pilihan").order_by("urutan", "id"))
     perlu_konfirmasi_kosong = False
+    pesan_galat = None
     jawaban_sementara: dict[str, str] = {}
 
     if request.method == "POST":
-        for s in soal_list:
-            jawaban_sementara[str(s.id)] = (request.POST.get(f"soal_{s.id}") or "").strip()
-
-        ada_kosong = any(val == "" for val in jawaban_sementara.values())
-        sudah_konfirmasi = request.POST.get("konfirmasi_kosong") == "1"
-
-        if ada_kosong and not sudah_konfirmasi:
-            perlu_konfirmasi_kosong = True
+        if not soal_list:
+            pesan_galat = "Kuis ini belum memiliki butir soal. Silakan hubungi Admin atau Guru."
         else:
-            percobaan = PenilaianService().kumpulkan_kuis(siswa, kuis_obj, jawaban_sementara)
-            baru_terbuka = AdaptivePathService().cek_unlock(siswa, kuis_obj.mapel)
-            AchievementService().periksa(siswa)
-            if baru_terbuka:
-                request.session["baru_unlock_mapel"] = kuis_obj.mapel.nama
-            return redirect("hasil_kuis", percobaan_id=percobaan.id)
+            for s in soal_list:
+                jawaban_sementara[str(s.id)] = (request.POST.get(f"soal_{s.id}") or "").strip()
+
+            ada_kosong = any(val == "" for val in jawaban_sementara.values())
+            sudah_konfirmasi = request.POST.get("konfirmasi_kosong") == "1"
+
+            if ada_kosong and not sudah_konfirmasi:
+                perlu_konfirmasi_kosong = True
+            else:
+                try:
+                    percobaan = PenilaianService().kumpulkan_kuis(siswa, kuis_obj, jawaban_sementara)
+                    baru_terbuka = AdaptivePathService().cek_unlock(siswa, kuis_obj.mapel)
+                    AchievementService().periksa(siswa)
+                    if baru_terbuka:
+                        request.session["baru_unlock_mapel"] = kuis_obj.mapel.nama
+                    return redirect("hasil_kuis", percobaan_id=percobaan.id)
+                except ValidationError as exc:
+                    pesan_galat = "; ".join(exc.messages)
 
     for s in soal_list:
         s.nilai_sebelumnya = jawaban_sementara.get(str(s.id), "")
@@ -278,6 +296,7 @@ def kerjakan_kuis_view(request, kuis_id: int):
             "kuis": kuis_obj,
             "soal_list": soal_list,
             "perlu_konfirmasi_kosong": perlu_konfirmasi_kosong,
+            "pesan_galat": pesan_galat,
         },
     )
 
@@ -691,11 +710,14 @@ def kelola_materi_view(request):
     form_modul = TambahModulForm()
     form_materi = TambahMateriForm()
     form_tugas = TambahTugasForm()
+    tab_aktif = "modul"
+    modul_terpilih_id = request.POST.get("modul_id", "")
 
     if request.method == "POST" and mapel_aktif is not None:
         jenis_form = request.POST.get("jenis_form", "")
         try:
             if jenis_form == "tambah_modul":
+                tab_aktif = "modul"
                 form_modul = TambahModulForm(request.POST)
                 if form_modul.is_valid():
                     mod = layanan.simpan_modul(
@@ -706,7 +728,9 @@ def kelola_materi_view(request):
                     )
                     messages.success(request, f"Modul '{mod.judul}' berhasil dibuat.")
                     return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
+                messages.error(request, "Gagal menyimpan modul. Periksa kembali kolom yang wajib diisi.")
             elif jenis_form == "tambah_materi":
+                tab_aktif = "materi"
                 form_materi = TambahMateriForm(request.POST, request.FILES)
                 if form_materi.is_valid():
                     mod_target = get_object_or_404(Modul, pk=form_materi.cleaned_data["modul_id"], mapel=mapel_aktif)
@@ -721,7 +745,9 @@ def kelola_materi_view(request):
                     )
                     messages.success(request, f"Materi '{mat.judul}' berhasil disimpan.")
                     return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
+                messages.error(request, "Gagal menyimpan materi. Periksa kembali judul, format, dan isi materi.")
             elif jenis_form == "tambah_tugas":
+                tab_aktif = "tugas"
                 form_tugas = TambahTugasForm(request.POST)
                 if form_tugas.is_valid():
                     mod_target = get_object_or_404(Modul, pk=form_tugas.cleaned_data["modul_id"], mapel=mapel_aktif)
@@ -733,6 +759,17 @@ def kelola_materi_view(request):
                     )
                     messages.success(request, f"Tugas '{tgs.judul}' berhasil ditambahkan.")
                     return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
+                messages.error(request, "Gagal menyimpan tugas mandiri. Lengkapi judul, instruksi, dan tenggat.")
+            elif jenis_form == "hapus_materi":
+                mat_hapus = get_object_or_404(Materi, pk=request.POST.get("materi_id"), modul__mapel=mapel_aktif)
+                judul_hapus = layanan.hapus_materi(mat_hapus)
+                messages.success(request, f"Materi '{judul_hapus}' berhasil dihapus.")
+                return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
+            elif jenis_form == "hapus_tugas":
+                tgs_hapus = get_object_or_404(Tugas, pk=request.POST.get("tugas_id"), modul__mapel=mapel_aktif)
+                judul_hapus = layanan.hapus_tugas(tgs_hapus)
+                messages.success(request, f"Tugas '{judul_hapus}' berhasil dihapus.")
+                return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
         except ValidationError as exc:
             messages.error(request, "; ".join(exc.messages))
 
@@ -758,6 +795,8 @@ def kelola_materi_view(request):
             "form_modul": form_modul,
             "form_materi": form_materi,
             "form_tugas": form_tugas,
+            "tab_aktif": tab_aktif,
+            "modul_terpilih_id": modul_terpilih_id,
         },
     )
 
@@ -777,9 +816,18 @@ def kelola_kuis_view(request, modul_id: int = None, kode_mapel: str = None):
         daftar_kuis_qs = Kuis.objects.filter(mapel=mapel_obj, jenis=JenisKuis.DIAGNOSTIK)
         jenis_default = JenisKuis.DIAGNOSTIK
 
+    hanya_pg = jenis_default == JenisKuis.DIAGNOSTIK
+    kuis_pertama = daftar_kuis_qs.order_by("id").first()
+    urutan_berikut = (
+        (Soal.objects.filter(kuis=kuis_pertama).aggregate(m=Max("urutan"))["m"] or 0) + 1
+        if kuis_pertama
+        else 1
+    )
+
     layanan = KontenPembelajaranService()
     form_kuis = BuatKuisForm(initial={"jenis": jenis_default})
-    form_soal = TambahSoalForm()
+    form_soal = TambahSoalForm(hanya_pg=hanya_pg, initial={"urutan": urutan_berikut})
+    kuis_terpilih_id = request.POST.get("kuis_id", "")
 
     if request.method == "POST":
         aksi = request.POST.get("aksi", "")
@@ -787,17 +835,17 @@ def kelola_kuis_view(request, modul_id: int = None, kode_mapel: str = None):
             if aksi == "buat_kuis":
                 form_kuis = BuatKuisForm(request.POST)
                 if form_kuis.is_valid():
-                    jenis_kuis = jenis_default
                     kuis_baru = Kuis.objects.create(
                         mapel=mapel_obj,
-                        modul=modul_obj if jenis_kuis == JenisKuis.LATIHAN else None,
+                        modul=modul_obj if jenis_default == JenisKuis.LATIHAN else None,
                         judul=form_kuis.cleaned_data["judul"],
-                        jenis=jenis_kuis,
+                        jenis=jenis_default,
                     )
                     messages.success(request, f"Kuis '{kuis_baru.judul}' berhasil dibuat.")
                     return redirect(request.path)
+                messages.error(request, "Gagal membuat kuis. Pastikan judul kuis sudah diisi dengan benar.")
             elif aksi == "tambah_soal":
-                form_soal = TambahSoalForm(request.POST)
+                form_soal = TambahSoalForm(request.POST, hanya_pg=hanya_pg)
                 if form_soal.is_valid():
                     kuis_target = get_object_or_404(Kuis, pk=form_soal.cleaned_data["kuis_id"], mapel=mapel_obj)
                     indeks_benar = form_soal.cleaned_data.get("opsi_benar") or "1"
@@ -818,6 +866,12 @@ def kelola_kuis_view(request, modul_id: int = None, kode_mapel: str = None):
                     )
                     messages.success(request, "Butir soal baru berhasil ditambahkan ke dalam kuis.")
                     return redirect(request.path)
+                messages.error(request, "Gagal menambahkan soal. Periksa kembali pertanyaan, bobot, dan pilihan jawaban.")
+            elif aksi == "hapus_soal":
+                soal_hapus = get_object_or_404(Soal, pk=request.POST.get("soal_id"), kuis__mapel=mapel_obj)
+                no_hapus = layanan.hapus_soal(soal_hapus)
+                messages.success(request, f"Butir soal #{no_hapus} berhasil dihapus dari kuis.")
+                return redirect(request.path)
         except ValidationError as exc:
             messages.error(request, "; ".join(exc.messages))
 
@@ -832,5 +886,6 @@ def kelola_kuis_view(request, modul_id: int = None, kode_mapel: str = None):
             "daftar_kuis": daftar_kuis,
             "form_kuis": form_kuis,
             "form_soal": form_soal,
+            "kuis_terpilih_id": kuis_terpilih_id,
         },
     )
