@@ -199,7 +199,10 @@ class RegistrasiRbacDanKelolaGuruTest(TestCase):
         """NFR-02: Siswa yang mencoba membuka URL milik Admin atau Guru menerima HTTP 403."""
         self.client.login(username="siswa2@mentora.id", password="Mentora123!")
         self.assertEqual(self.client.get(reverse("kelola_guru")).status_code, 403)
-        self.assertEqual(self.client.get(reverse("dasbor_guru")).status_code, 403)
+        resp_guru = self.client.get(reverse("dasbor_guru"))
+        self.assertEqual(resp_guru.status_code, 403)
+        self.assertTemplateUsed(resp_guru, "403.html")
+        self.assertContains(resp_guru, "Akses Ditolak", status_code=403)
 
     def test_admin_kelola_guru_tambah_ubah_dan_nonaktifkan(self):
         """UC-04: Admin menambah guru baru, mengubah penugasan mapel, & menonaktifkan akun guru."""
