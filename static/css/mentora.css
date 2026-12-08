@@ -1384,8 +1384,16 @@ html:not(.js-sliding-ready) .mentora-role-tab.active {
 }
 
 @media (min-width: 992px) {
+    .mentora-role-highlight {
+        min-height: 14.25rem;
+        display: flex;
+        align-items: center;
+    }
+    #roleHighlightInner {
+        width: 100%;
+    }
     .mentora-role-desc {
-        min-height: 4.5rem;
+        min-height: 6.75rem;
     }
 }
 
