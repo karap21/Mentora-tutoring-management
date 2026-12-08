@@ -3,28 +3,23 @@
 {% block title %}Masuk ke Akun — Mentora-LMS{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center py-3">
+<div class="row justify-content-center py-4">
     <div class="col-12 col-sm-10 col-md-7 col-lg-5">
         <div class="mentora-workbench" role="region" aria-labelledby="loginHeading">
-            <div class="mentora-workbench-header">
-                <div>
-                    <h1 id="loginHeading" class="h4 fw-bold mb-1">Masuk ke Mentora-LMS</h1>
-                    <p class="mentora-workbench-subtitle mb-0">Gunakan akun Siswa, Guru Pengampu, atau Admin</p>
+            <div class="mentora-workbench-body p-4 p-sm-5">
+                <div class="mb-4">
+                    <h1 id="loginHeading" class="h3 fw-bold mb-1">Masuk ke Mentora-LMS</h1>
+                    <p class="small text-secondary mb-0">Gunakan akun Siswa, Guru Pengampu, atau Admin.</p>
                 </div>
-            </div>
 
-            <div class="mentora-workbench-body">
                 {% if paket_pilih %}
-                <div class="mentora-alert-info mb-3 d-flex align-items-start justify-content-between gap-2" role="status">
-                    <div>
-                        <div class="fw-bold small">Pilihan Paket Tersimpan</div>
-                        <div class="small">
-                            Paket <span class="font-mono-code fw-bold">{{ paket_pilih }}</span>
-                            {% if durasi_pilih %}&middot; <span class="font-tabular fw-semibold">{{ durasi_pilih }} Bulan</span>{% endif %}
-                            siap dilanjutkan setelah kamu masuk.
-                        </div>
+                <div class="mentora-alert-info mb-3" role="status">
+                    <div class="fw-bold small">Pilihan Paket Tersimpan</div>
+                    <div class="small">
+                        Paket <span class="font-mono-code fw-bold">{{ paket_pilih }}</span>
+                        {% if durasi_pilih %}&middot; <span class="font-tabular fw-semibold">{{ durasi_pilih }} Bulan</span>{% endif %}
+                        siap dilanjutkan setelah kamu masuk.
                     </div>
-                    <span class="badge-21st badge-21st-primary font-mono-code">{{ paket_pilih }}</span>
                 </div>
                 {% endif %}
 
@@ -85,16 +80,15 @@
                     </button>
                 </form>
 
-                <div class="mentora-panel-subtle mt-4">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-3">
                         <span class="text-secondary">Belum memiliki akun belajar siswa?</span>
-                        <a href="{% url 'daftar' %}{% if paket_pilih %}?paket={{ paket_pilih|urlencode }}{% if durasi_pilih %}&amp;durasi={{ durasi_pilih|urlencode }}{% endif %}{% endif %}" class="fw-bold text-primary text-decoration-none">
+                        <a href="{% url 'daftar' %}{% if paket_pilih %}?paket={{ paket_pilih|urlencode }}{% if durasi_pilih %}&amp;durasi={{ durasi_pilih|urlencode }}{% endif %}{% endif %}" class="fw-semibold text-primary text-decoration-none">
                             Daftar Akun Siswa <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                         </a>
                     </div>
-                    <hr class="my-2 border-secondary border-opacity-25">
                     <p class="small text-secondary mb-0">
-                        <strong>Info Orang Tua/Wali:</strong> Tidak perlu membuat atau masuk akun. Tautan konfirmasi pembayaran dan rapor belajar dikirim langsung ke email orang tua.
+                        <strong class="text-dark">Info Orang Tua/Wali:</strong> Tidak perlu membuat akun. Tautan pembayaran dan laporan progres dikirim langsung ke email orang tua.
                     </p>
                 </div>
 

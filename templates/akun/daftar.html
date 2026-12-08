@@ -3,31 +3,25 @@
 {% block title %}Daftar Akun Siswa — Mentora-LMS{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center py-3">
+<div class="row justify-content-center py-4">
     <div class="col-12 col-md-9 col-lg-7">
         <div class="mentora-workbench" role="region" aria-labelledby="registerHeading">
-            <div class="mentora-workbench-header">
-                <div>
-                    <h1 id="registerHeading" class="h4 fw-bold mb-1">Daftar Akun Siswa</h1>
-                    <p class="mentora-workbench-subtitle mb-0">
-                        Lengkapi data diri siswa SMA Kelas X–XII dan email orang tua untuk mulai belajar di Mentora-LMS
+            <div class="mentora-workbench-body p-4 p-sm-5">
+                <div class="mb-4">
+                    <h1 id="registerHeading" class="h3 fw-bold mb-1">Daftar Akun Siswa</h1>
+                    <p class="small text-secondary mb-0">
+                        Lengkapi data diri siswa SMA Kelas X–XII dan email orang tua untuk mulai belajar di Mentora-LMS.
                     </p>
                 </div>
-                <span class="badge-21st badge-21st-primary">SMA X–XII</span>
-            </div>
 
-            <div class="mentora-workbench-body">
                 {% if paket_pilih %}
-                <div class="mentora-alert-info mb-3 d-flex align-items-start justify-content-between gap-2" role="status">
-                    <div>
-                        <div class="fw-bold small">Pilihan Paket Tersimpan</div>
-                        <div class="small">
-                            Paket <span class="font-mono-code fw-bold">{{ paket_pilih }}</span>
-                            {% if durasi_pilih %}&middot; <span class="font-tabular fw-semibold">{{ durasi_pilih }} Bulan</span>{% endif %}
-                            siap dilanjutkan setelah pendaftaran selesai.
-                        </div>
+                <div class="mentora-alert-info mb-3" role="status">
+                    <div class="fw-bold small">Pilihan Paket Tersimpan</div>
+                    <div class="small">
+                        Paket <span class="font-mono-code fw-bold">{{ paket_pilih }}</span>
+                        {% if durasi_pilih %}&middot; <span class="font-tabular fw-semibold">{{ durasi_pilih }} Bulan</span>{% endif %}
+                        siap dilanjutkan setelah pendaftaran selesai.
                     </div>
-                    <span class="badge-21st badge-21st-primary font-mono-code">{{ paket_pilih }}</span>
                 </div>
                 {% endif %}
 
