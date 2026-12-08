@@ -66,7 +66,7 @@
                             <div class="mentora-rec-box mb-3" data-mapel="{{ rekomendasi.mapel.kode }}">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                     <span class="small fw-bold text-primary">Fokus Utama yang Disarankan</span>
-                                    <span class="badge-21st badge-21st-emerald">Sumber: {{ rekomendasi.get_sumber_display }}</span>
+                                    <span class="small text-secondary">{{ rekomendasi.get_sumber_display }}</span>
                                 </div>
                                 <h3 class="h5 fw-bold text-dark mb-1">
                                     {{ rekomendasi.mapel.nama }}
@@ -93,10 +93,11 @@
                                                 </a>
                                                 <div class="d-flex align-items-center gap-2">
                                                     {% if item.lanjutan_terbuka %}
-                                                        <span class="badge-21st badge-21st-emerald">Lanjutan Terbuka</span>
+                                                        <span class="mentora-status-text is-success">Lanjutan Terbuka</span>
                                                     {% else %}
-                                                        <span class="badge-21st">Modul Dasar</span>
+                                                        <span class="mentora-status-text">Modul Dasar</span>
                                                     {% endif %}
+                                                    <span class="small text-secondary" aria-hidden="true">&middot;</span>
                                                     <span class="small fw-bold font-tabular text-nowrap">{{ item.persen }}% ({{ item.selesai }}/{{ item.total }})</span>
                                                 </div>
                                             </div>
@@ -134,7 +135,9 @@
                         <h2 id="langgananHeading" class="mentora-workbench-title">Status Langganan Aktif</h2>
                         <p class="mentora-workbench-subtitle mb-0">Masa berlaku akses materi dan modul belajar</p>
                     </div>
-                    <span class="badge-21st badge-21st-emerald font-tabular">{{ langganan_list|length }} Aktif</span>
+                    {% if langganan_list|length > 1 %}
+                        <span class="small text-secondary font-tabular">{{ langganan_list|length }} paket</span>
+                    {% endif %}
                 </div>
 
                 <div class="mentora-workbench-body d-flex flex-column gap-3">
