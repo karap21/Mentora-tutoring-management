@@ -906,7 +906,7 @@
                                 </p>
                                 <div class="d-grid gap-2" style="grid-template-columns: 1fr 1fr;">
                                     <a id="calcPesanBtn" href="{% url 'keranjang' %}?paket=BDL-SAINS&amp;durasi=12" data-base-href="{% url 'keranjang' %}" class="btn btn-mentora-primary">
-                                        <span id="calcPesanBtnLabel">Pesan Paket Ini</span>
+                                        <span id="calcPesanBtnLabel" class="d-inline-block">Pesan Paket Ini</span>
                                     </a>
                                     <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline-light">
                                         Ruang Belajar
@@ -1700,6 +1700,7 @@
 
         syncDurationPresetButtons(durasi);
 
+        var isReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var paketChanged = selectedNameEl.textContent !== selectedPaket.nama;
 
         selectedNameEl.textContent = selectedPaket.nama;
@@ -1711,7 +1712,7 @@
         hargaBulanEl.textContent = formatRupiah(selectedPaket.harga);
         durasiTextEl.textContent = durasi + " Bulan";
 
-        if (animateReceipt && paketChanged && !reducedMotion && typeof Element.prototype.animate === "function") {
+        if (animateReceipt && paketChanged && !isReduced && typeof Element.prototype.animate === "function") {
             var titleBox = selectedNameEl.closest(".mentora-calc-title-box");
             if (titleBox) {
                 titleBox.animate(
@@ -1768,17 +1769,24 @@
             var nextBtnText = ownedUntil ? "Perpanjang / Pesan Lagi" : "Pesan Paket Ini";
             var btnLabelEl = document.getElementById("calcPesanBtnLabel");
             if (btnLabelEl) {
-                if (btnLabelEl.textContent !== nextBtnText) {
-                    if (animateReceipt && !reducedMotion && typeof btnLabelEl.animate === "function") {
+                if (btnLabelEl.getAttribute("data-target-text") !== nextBtnText) {
+                    btnLabelEl.setAttribute("data-target-text", nextBtnText);
+                    if (window._calcBtnAnim) {
+                        try { window._calcBtnAnim.cancel(); } catch (e) {}
+                        window._calcBtnAnim = null;
+                    }
+                    if (animateReceipt && !isReduced && typeof btnLabelEl.animate === "function") {
                         var fadeOut = btnLabelEl.animate(
-                            [{ opacity: 1, transform: "translate3d(0, 0, 0)" }, { opacity: 0, transform: "translate3d(0, -2px, 0)" }],
-                            { duration: 95, easing: "cubic-bezier(0.4, 0, 1, 1)" }
+                            [{ opacity: 1, transform: "translate3d(0, 0, 0)" }, { opacity: 0, transform: "translate3d(0, -4px, 0)" }],
+                            { duration: 100, easing: "cubic-bezier(0.4, 0, 1, 1)" }
                         );
+                        window._calcBtnAnim = fadeOut;
                         fadeOut.onfinish = function () {
+                            if (btnLabelEl.getAttribute("data-target-text") !== nextBtnText) return;
                             btnLabelEl.textContent = nextBtnText;
-                            btnLabelEl.animate(
-                                [{ opacity: 0, transform: "translate3d(0, 3px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
-                                { duration: 190, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+                            window._calcBtnAnim = btnLabelEl.animate(
+                                [{ opacity: 0, transform: "translate3d(0, 5px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
+                                { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
                             );
                         };
                     } else {
