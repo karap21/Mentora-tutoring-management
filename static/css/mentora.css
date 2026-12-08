@@ -2655,35 +2655,51 @@ select.form-select::picker-icon,
     transform-origin: left center;
 }
 
-/* Tab Form Admin Minimalis (Kelola Materi) */
+/* Tab Form Admin Minimalis (Kelola Materi) dengan Sliding Pill */
 .mentora-admin-tabs {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.25rem;
-    background-color: var(--palette-lionsmane);
-    border: 1px solid var(--color-border-strong);
+    background-color: var(--segmented-bg);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--primitive-radius-md);
     padding: 0.25rem;
 }
 
 .mentora-admin-tabs .nav-link {
+    position: relative;
+    z-index: 1;
     min-height: var(--touch-target-min);
     border: none;
     border-radius: var(--primitive-radius-sm);
+    background: transparent;
     color: var(--color-text-secondary);
     font-size: 0.82rem;
     font-weight: 600;
     padding: 0.4rem 0.5rem;
     text-align: center;
+    cursor: pointer;
+    transition: color var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
-.mentora-admin-tabs .nav-link:hover {
+.mentora-admin-tabs .nav-link:hover:not([disabled]) {
     color: var(--palette-midnight);
 }
 
 .mentora-admin-tabs .nav-link.active {
-    background-color: var(--palette-midnight);
+    background-color: transparent;
     color: #FFFFFF;
+}
+
+html:not(.js-sliding-ready) .mentora-admin-tabs .nav-link.active {
+    background-color: var(--palette-midnight);
+}
+
+.mentora-admin-tabs .nav-link[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .mentora-stat-tile {

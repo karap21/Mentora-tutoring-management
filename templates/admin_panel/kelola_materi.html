@@ -42,28 +42,23 @@
                 <section class="mentora-workbench" data-mapel="{{ mapel_aktif.kode }}" aria-labelledby="adminFormHeading">
                     <div class="mentora-workbench-header flex-column align-items-stretch gap-2">
                         <h2 id="adminFormHeading" class="mentora-workbench-title mb-0">Tambah Konten ({{ mapel_aktif.nama }})</h2>
-                        <ul class="nav mentora-admin-tabs" id="adminKontenTabs" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}active{% endif %} w-100" id="tab-modul-btn" data-bs-toggle="tab" data-bs-target="#pane-modul" type="button" role="tab" aria-controls="pane-modul" aria-selected="{% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}true{% else %}false{% endif %}">
-                                    1. Modul
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {% if tab_aktif == 'materi' %}active{% endif %} w-100" id="tab-materi-btn" data-bs-toggle="tab" data-bs-target="#pane-materi" type="button" role="tab" aria-controls="pane-materi" aria-selected="{% if tab_aktif == 'materi' %}true{% else %}false{% endif %}" {% if not daftar_modul %}disabled{% endif %}>
-                                    2. Materi
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {% if tab_aktif == 'tugas' %}active{% endif %} w-100" id="tab-tugas-btn" data-bs-toggle="tab" data-bs-target="#pane-tugas" type="button" role="tab" aria-controls="pane-tugas" aria-selected="{% if tab_aktif == 'tugas' %}true{% else %}false{% endif %}" {% if not daftar_modul %}disabled{% endif %}>
-                                    3. Tugas
-                                </button>
-                            </li>
-                        </ul>
+                        <div class="mentora-admin-tabs" id="adminKontenTabs" data-sliding-group role="tablist" aria-label="Pilih jenis konten yang ditambahkan">
+                            <span class="mentora-sliding-pill mentora-sliding-pill-dark" aria-hidden="true"></span>
+                            <button class="nav-link js-admin-tab {% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}active{% endif %}" id="tab-modul-btn" data-target-pane="pane-modul" type="button" role="tab" aria-controls="pane-modul" aria-selected="{% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}true{% else %}false{% endif %}">
+                                1. Modul
+                            </button>
+                            <button class="nav-link js-admin-tab {% if tab_aktif == 'materi' %}active{% endif %}" id="tab-materi-btn" data-target-pane="pane-materi" type="button" role="tab" aria-controls="pane-materi" aria-selected="{% if tab_aktif == 'materi' %}true{% else %}false{% endif %}" {% if not daftar_modul %}disabled{% endif %}>
+                                2. Materi
+                            </button>
+                            <button class="nav-link js-admin-tab {% if tab_aktif == 'tugas' %}active{% endif %}" id="tab-tugas-btn" data-target-pane="pane-tugas" type="button" role="tab" aria-controls="pane-tugas" aria-selected="{% if tab_aktif == 'tugas' %}true{% else %}false{% endif %}" {% if not daftar_modul %}disabled{% endif %}>
+                                3. Tugas
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="mentora-workbench-body tab-content">
+                    <div class="mentora-workbench-body mentora-slide-stage" id="adminKontenStage">
                         <!-- Tab 1: Buat Modul Baru -->
-                        <div class="tab-pane fade {% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}show active{% endif %}" id="pane-modul" role="tabpanel" aria-labelledby="tab-modul-btn">
+                        <div class="js-admin-pane" id="pane-modul" role="tabpanel" aria-labelledby="tab-modul-btn" {% if tab_aktif == 'materi' or tab_aktif == 'tugas' %}hidden{% endif %}>
                             <form method="post" novalidate>
                                 {% csrf_token %}
                                 <input type="hidden" name="jenis_form" value="tambah_modul">
@@ -91,7 +86,7 @@
 
                         {% if daftar_modul %}
                             <!-- Tab 2: Tambah Materi ke Modul -->
-                            <div class="tab-pane fade {% if tab_aktif == 'materi' %}show active{% endif %}" id="pane-materi" role="tabpanel" aria-labelledby="tab-materi-btn">
+                            <div class="js-admin-pane" id="pane-materi" role="tabpanel" aria-labelledby="tab-materi-btn" {% if tab_aktif != 'materi' %}hidden{% endif %}>
                                 <form method="post" enctype="multipart/form-data" novalidate>
                                     {% csrf_token %}
                                     <input type="hidden" name="jenis_form" value="tambah_materi">
@@ -146,7 +141,7 @@
                             </div>
 
                             <!-- Tab 3: Tambah Tugas Mandiri -->
-                            <div class="tab-pane fade {% if tab_aktif == 'tugas' %}show active{% endif %}" id="pane-tugas" role="tabpanel" aria-labelledby="tab-tugas-btn">
+                            <div class="js-admin-pane" id="pane-tugas" role="tabpanel" aria-labelledby="tab-tugas-btn" {% if tab_aktif != 'tugas' %}hidden{% endif %}>
                                 <form method="post" novalidate>
                                     {% csrf_token %}
                                     <input type="hidden" name="jenis_form" value="tambah_tugas">
@@ -267,29 +262,62 @@
             pdfInput.setAttribute("aria-describedby", pdfDesc ? pdfDesc + " pdfLimitHint" : "pdfLimitHint");
         }
     }
-    /* Navigasi panah keyboard WAI-ARIA + roving tabindex untuk #adminKontenTabs (F10) */
+    /* Sliding Pill + Directional Slide Swap + Keyboard Nav untuk #adminKontenTabs */
     var tabList = document.getElementById("adminKontenTabs");
+    var tabStage = document.getElementById("adminKontenStage");
     if (tabList) {
-        var enabledTabs = Array.prototype.slice.call(tabList.querySelectorAll('[role="tab"]:not([disabled])'));
+        var enabledTabs = Array.prototype.slice.call(tabList.querySelectorAll('.js-admin-tab:not([disabled])'));
+        var panes = tabStage ? Array.prototype.slice.call(tabStage.querySelectorAll('.js-admin-pane')) : [];
+        var activeIdx = Math.max(0, enabledTabs.findIndex(function (t) { return t.classList.contains("active"); }));
+
         var syncTabIndex = function () {
             enabledTabs.forEach(function (t) {
                 t.setAttribute("tabindex", t.classList.contains("active") ? "0" : "-1");
             });
         };
         syncTabIndex();
+
+        var activateTab = function (tab, idx) {
+            if (tab.disabled) return;
+            var targetId = tab.getAttribute("data-target-pane");
+            if (!targetId) return;
+            if (idx === activeIdx && tab.classList.contains("active")) return;
+
+            var dir = idx >= activeIdx ? 1 : -1;
+            activeIdx = idx;
+
+            enabledTabs.forEach(function (t) {
+                var isAct = t === tab;
+                t.classList.toggle("active", isAct);
+                t.setAttribute("aria-selected", isAct ? "true" : "false");
+            });
+            syncTabIndex();
+
+            if (typeof window.mentoraSyncSlidingPill === "function") {
+                window.mentoraSyncSlidingPill(tabList, false);
+            }
+
+            var swapPanes = function () {
+                panes.forEach(function (p) {
+                    p.hidden = p.id !== targetId;
+                });
+            };
+
+            if (typeof window.mentoraSlideSwap === "function" && tabStage) {
+                window.mentoraSlideSwap(tabStage, dir, swapPanes, {
+                    distance: 16,
+                    outDuration: 120,
+                    inDuration: 220,
+                    heightDuration: 260
+                });
+            } else {
+                swapPanes();
+            }
+        };
+
         enabledTabs.forEach(function (tab, idx) {
-            tab.addEventListener("shown.bs.tab", syncTabIndex);
-            tab.addEventListener("keydown", function (ev) {
-                var next = null;
-                if (ev.key === "ArrowRight") next = (idx + 1) % enabledTabs.length;
-                else if (ev.key === "ArrowLeft") next = (idx - 1 + enabledTabs.length) % enabledTabs.length;
-                else if (ev.key === "Home") next = 0;
-                else if (ev.key === "End") next = enabledTabs.length - 1;
-                if (next !== null) {
-                    ev.preventDefault();
-                    enabledTabs[next].focus();
-                    enabledTabs[next].click();
-                }
+            tab.addEventListener("click", function () {
+                activateTab(tab, idx);
             });
         });
     }
