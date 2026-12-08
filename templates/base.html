@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{% static 'css/mentora.css' %}?v=41" rel="stylesheet">
+    <link href="{% static 'css/mentora.css' %}?v=42" rel="stylesheet">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -549,14 +549,16 @@
         });
 
         /* 4. Elevasi Navbar Halus Saat Halaman Digulir */
+        var navShell = document.querySelector(".mentora-nav-shell");
         var navPill = document.querySelector(".mentora-floating-pill");
-        if (navPill) {
+        if (navPill || navShell) {
             var isScrolled = false;
             var onScrollNav = function () {
                 var next = window.scrollY > 12;
                 if (next !== isScrolled) {
                     isScrolled = next;
-                    navPill.classList.toggle("is-scrolled", isScrolled);
+                    if (navPill) navPill.classList.toggle("is-scrolled", isScrolled);
+                    if (navShell) navShell.classList.toggle("is-scrolled", isScrolled);
                 }
             };
             window.addEventListener("scroll", onScrollNav, { passive: true });
