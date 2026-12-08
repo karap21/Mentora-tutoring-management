@@ -904,11 +904,11 @@
                                 <p class="mentora-calc-meta mb-3">
                                     Kamu masuk sebagai <strong class="text-white">{{ user.nama }}</strong>. Pilihan paketmu (<span id="calcHandoffHint" class="text-white fw-semibold">BDL-SAINS &middot; 12 Bulan</span>) siap dilanjutkan ke halaman pemesanan.
                                 </p>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <a id="calcPesanBtn" href="{% url 'keranjang' %}?paket=BDL-SAINS&amp;durasi=12" data-base-href="{% url 'keranjang' %}" class="btn btn-mentora-primary flex-grow-1">
-                                        Pesan Paket Ini
+                                <div class="d-grid gap-2" style="grid-template-columns: 1fr 1fr;">
+                                    <a id="calcPesanBtn" href="{% url 'keranjang' %}?paket=BDL-SAINS&amp;durasi=12" data-base-href="{% url 'keranjang' %}" class="btn btn-mentora-primary">
+                                        <span id="calcPesanBtnLabel">Pesan Paket Ini</span>
                                     </a>
-                                    <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline-light flex-grow-1">
+                                    <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline-light">
                                         Ruang Belajar
                                     </a>
                                 </div>
@@ -1711,16 +1711,17 @@
         hargaBulanEl.textContent = formatRupiah(selectedPaket.harga);
         durasiTextEl.textContent = durasi + " Bulan";
 
-        if (animateReceipt && typeof window.mentoraGlide === "function") {
-            if (paketChanged) {
-                var titleBox = selectedNameEl.closest(".mentora-calc-title-box");
-                if (titleBox) window.mentoraGlide(titleBox, { y: 8, duration: 240 });
-                window.mentoraGlide(selectedKodeEl, { y: 4, duration: 200 });
-                window.mentoraGlide(hargaBulanEl, { y: 5, duration: 210 });
-            } else {
-                window.mentoraGlide(durasiTextEl, { y: 4, duration: 190 });
+        if (animateReceipt && paketChanged && !reducedMotion && typeof Element.prototype.animate === "function") {
+            var titleBox = selectedNameEl.closest(".mentora-calc-title-box");
+            if (titleBox) {
+                titleBox.animate(
+                    [
+                        { opacity: 0.55, transform: "translate3d(0, 3px, 0)" },
+                        { opacity: 1, transform: "translate3d(0, 0, 0)" }
+                    ],
+                    { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+                );
             }
-            if (diskonNominalEl) window.mentoraGlide(diskonNominalEl, { y: 4, duration: 210 });
         }
 
         animateCurrencyValue(subtotalEl, "subtotal", lastSubtotalValue, subtotal, animateReceipt);
@@ -1764,7 +1765,29 @@
         var querySuffix = "?paket=" + encodeURIComponent(selectedPaket.kode) + "&durasi=" + encodeURIComponent(durasi);
         if (calcPesanBtn) {
             calcPesanBtn.setAttribute("href", (calcPesanBtn.getAttribute("data-base-href") || "/langganan/keranjang/") + querySuffix);
-            calcPesanBtn.textContent = ownedUntil ? "Perpanjang / Pesan Lagi" : "Pesan Paket Ini";
+            var nextBtnText = ownedUntil ? "Perpanjang / Pesan Lagi" : "Pesan Paket Ini";
+            var btnLabelEl = document.getElementById("calcPesanBtnLabel");
+            if (btnLabelEl) {
+                if (btnLabelEl.textContent !== nextBtnText) {
+                    if (animateReceipt && !reducedMotion && typeof btnLabelEl.animate === "function") {
+                        var fadeOut = btnLabelEl.animate(
+                            [{ opacity: 1, transform: "translate3d(0, 0, 0)" }, { opacity: 0, transform: "translate3d(0, -2px, 0)" }],
+                            { duration: 95, easing: "cubic-bezier(0.4, 0, 1, 1)" }
+                        );
+                        fadeOut.onfinish = function () {
+                            btnLabelEl.textContent = nextBtnText;
+                            btnLabelEl.animate(
+                                [{ opacity: 0, transform: "translate3d(0, 3px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
+                                { duration: 190, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+                            );
+                        };
+                    } else {
+                        btnLabelEl.textContent = nextBtnText;
+                    }
+                }
+            } else {
+                calcPesanBtn.textContent = nextBtnText;
+            }
         }
         if (calcDaftarBtn) {
             calcDaftarBtn.setAttribute("href", (calcDaftarBtn.getAttribute("data-base-href") || "/akun/daftar/") + querySuffix);
