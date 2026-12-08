@@ -1700,6 +1700,8 @@
 
         syncDurationPresetButtons(durasi);
 
+        var paketChanged = selectedNameEl.textContent !== selectedPaket.nama;
+
         selectedNameEl.textContent = selectedPaket.nama;
         selectedKodeEl.textContent = selectedPaket.kode;
         selectedJenisEl.textContent = selectedPaket.jenis;
@@ -1708,6 +1710,18 @@
         }
         hargaBulanEl.textContent = formatRupiah(selectedPaket.harga);
         durasiTextEl.textContent = durasi + " Bulan";
+
+        if (animateReceipt && typeof window.mentoraGlide === "function") {
+            if (paketChanged) {
+                var titleBox = selectedNameEl.closest(".mentora-calc-title-box");
+                if (titleBox) window.mentoraGlide(titleBox, { y: 8, duration: 240 });
+                window.mentoraGlide(selectedKodeEl, { y: 4, duration: 200 });
+                window.mentoraGlide(hargaBulanEl, { y: 5, duration: 210 });
+            } else {
+                window.mentoraGlide(durasiTextEl, { y: 4, duration: 190 });
+            }
+            if (diskonNominalEl) window.mentoraGlide(diskonNominalEl, { y: 4, duration: 210 });
+        }
 
         animateCurrencyValue(subtotalEl, "subtotal", lastSubtotalValue, subtotal, animateReceipt);
         animateCurrencyValue(totalEl, "total", lastTotalValue, total, animateReceipt);
