@@ -126,6 +126,11 @@
 <script>
 (function () {
     "use strict";
+    window.addEventListener("pageshow", function (ev) {
+        if (ev.persisted) {
+            window.location.reload();
+        }
+    });
     var emailInput = document.getElementById("{{ form.email.id_for_label }}");
     var passInput = document.getElementById("{{ form.password.id_for_label }}");
     var toggleBtn = document.getElementById("togglePasswordBtn");

@@ -38,7 +38,7 @@
                     </div>
                 {% endif %}
 
-                <form method="post" novalidate>
+                <form method="post" id="mentoraDaftarForm" novalidate>
                     {% csrf_token %}
                     {% if paket_pilih %}<input type="hidden" name="paket" value="{{ paket_pilih }}">{% endif %}
                     {% if durasi_pilih %}<input type="hidden" name="durasi" value="{{ durasi_pilih }}">{% endif %}
@@ -58,6 +58,9 @@
                                 {{ form.email.label }}
                             </label>
                             {{ form.email }}
+                            <div id="emailDuplicateWarning" class="d-none" role="alert">
+                                <span>Email ini sudah terdaftar. Gunakan alamat email lain atau <a href="{% url 'masuk' %}" class="fw-semibold text-primary">masuk di sini</a>.</span>
+                            </div>
                             {% if form.email.errors %}
                                 <div class="mentora-field-error" role="alert">{% for err in form.email.errors %}<span>{{ err }}</span>{% endfor %}</div>
                             {% endif %}
@@ -79,6 +82,9 @@
                             </label>
                             {{ form.email_orang_tua }}
                             <div class="form-text small text-secondary" id="ortuEmailHint">Digunakan untuk pengiriman tautan pembayaran &amp; rapor progres tiap 14 hari.</div>
+                            <div id="ortuSameEmailWarning" class="d-none" role="alert">
+                                <span>Email orang tua tidak boleh sama dengan email siswa.</span>
+                            </div>
                             {% if form.email_orang_tua.errors %}
                                 <div class="mentora-field-error" role="alert">{% for err in form.email_orang_tua.errors %}<span>{{ err }}</span>{% endfor %}</div>
                             {% endif %}
@@ -159,6 +165,140 @@
             pwInput.setAttribute("aria-describedby", curPw ? curPw + " passwordHint" : "passwordHint");
         }
     }
+    window.addEventListener("pageshow", function (ev) {
+        if (ev.persisted) {
+            window.location.reload();
+        }
+    });
+
+    var daftarForm = document.getElementById("mentoraDaftarForm");
+    var emailInput = document.getElementById("{{ form.email.id_for_label }}");
+    var emailDupWarn = document.getElementById("emailDuplicateWarning");
+    var ortuSameWarn = document.getElementById("ortuSameEmailWarning");
+    var cekEmailUrl = "{% url 'cek_email_daftar' %}";
+    var lastCheckedEmail = "";
+    var lastCheckedTaken = false;
+    var checkTimer = null;
+    var checkController = null;
+
+    function toggleInlineWarn(el, inputEl, show, warnId) {
+        if (!el) return;
+        if (show) {
+            el.className = "mentora-field-error";
+            if (inputEl) {
+                inputEl.setAttribute("aria-invalid", "true");
+                var desc = (inputEl.getAttribute("aria-describedby") || "").trim();
+                if (desc.indexOf(warnId) === -1) {
+                    inputEl.setAttribute("aria-describedby", desc ? desc + " " + warnId : warnId);
+                }
+            }
+        } else {
+            el.className = "d-none";
+            if (inputEl) {
+                inputEl.removeAttribute("aria-invalid");
+            }
+        }
+    }
+
+    function cekSamaOrtu() {
+        if (!emailInput || !ortuInput) return false;
+        var e1 = (emailInput.value || "").trim().toLowerCase();
+        var e2 = (ortuInput.value || "").trim().toLowerCase();
+        var sama = Boolean(e1 && e2 && e1 === e2);
+        toggleInlineWarn(ortuSameWarn, ortuInput, sama, "ortuSameEmailWarning");
+        return sama;
+    }
+
+    function periksaEmailServer(emailVal) {
+        if (!emailVal || emailVal.indexOf("@") === -1 || typeof window.fetch !== "function") {
+            lastCheckedEmail = emailVal;
+            lastCheckedTaken = false;
+            toggleInlineWarn(emailDupWarn, emailInput, false, "emailDuplicateWarning");
+            return Promise.resolve(false);
+        }
+        if (checkController && typeof checkController.abort === "function") {
+            checkController.abort();
+        }
+        checkController = typeof AbortController !== "undefined" ? new AbortController() : null;
+        return fetch(cekEmailUrl + "?email=" + encodeURIComponent(emailVal), {
+            credentials: "same-origin",
+            signal: checkController ? checkController.signal : undefined
+        })
+        .then(function (resp) {
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            return resp.json();
+        })
+        .then(function (data) {
+            var currentVal = emailInput ? (emailInput.value || "").trim().toLowerCase() : "";
+            if (currentVal !== emailVal) return false;
+            lastCheckedEmail = emailVal;
+            lastCheckedTaken = Boolean(data && data.terdaftar);
+            toggleInlineWarn(emailDupWarn, emailInput, lastCheckedTaken, "emailDuplicateWarning");
+            return lastCheckedTaken;
+        })
+        .catch(function (err) {
+            if (err && err.name === "AbortError") return lastCheckedTaken;
+            lastCheckedEmail = emailVal;
+            lastCheckedTaken = false;
+            return false;
+        });
+    }
+
+    if (emailInput) {
+        emailInput.addEventListener("input", function () {
+            var val = (emailInput.value || "").trim().toLowerCase();
+            if (val !== lastCheckedEmail) {
+                lastCheckedTaken = false;
+                toggleInlineWarn(emailDupWarn, emailInput, false, "emailDuplicateWarning");
+            }
+            cekSamaOrtu();
+            if (checkTimer) clearTimeout(checkTimer);
+            if (val && val.indexOf("@") !== -1) {
+                checkTimer = setTimeout(function () { periksaEmailServer(val); }, 250);
+            }
+        });
+        emailInput.addEventListener("blur", function () {
+            var val = (emailInput.value || "").trim().toLowerCase();
+            if (val && val.indexOf("@") !== -1 && val !== lastCheckedEmail) {
+                periksaEmailServer(val);
+            }
+        });
+    }
+
+    if (ortuInput) {
+        ortuInput.addEventListener("input", cekSamaOrtu);
+    }
+
+    if (daftarForm) {
+        daftarForm.addEventListener("submit", function (ev) {
+            if (cekSamaOrtu()) {
+                ev.preventDefault();
+                if (ortuInput) ortuInput.focus();
+                return;
+            }
+            var val = emailInput ? (emailInput.value || "").trim().toLowerCase() : "";
+            if (!val || val.indexOf("@") === -1) return;
+            if (val === lastCheckedEmail && lastCheckedTaken) {
+                ev.preventDefault();
+                toggleInlineWarn(emailDupWarn, emailInput, true, "emailDuplicateWarning");
+                if (emailInput) emailInput.focus();
+                return;
+            }
+            if (val !== lastCheckedEmail && typeof window.fetch === "function") {
+                ev.preventDefault();
+                periksaEmailServer(val).then(function (taken) {
+                    if (taken) {
+                        if (emailInput) emailInput.focus();
+                    } else if (typeof daftarForm.requestSubmit === "function") {
+                        daftarForm.requestSubmit();
+                    } else {
+                        daftarForm.submit();
+                    }
+                });
+            }
+        });
+    }
+
     document.querySelectorAll(".js-toggle-pw").forEach(function (btn) {
         btn.addEventListener("click", function () {
             var target = document.getElementById(btn.getAttribute("data-target"));

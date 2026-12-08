@@ -13,8 +13,10 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from akun.decorators import peran_wajib
@@ -95,6 +97,27 @@ def _simpan_handoff_paket(request) -> tuple[str, str]:
     return kode_paket, durasi_valid
 
 
+@never_cache
+@require_GET
+def cek_email_daftar_view(request):
+    """Memeriksa apakah email sudah terdaftar untuk peringatan dini saat registrasi siswa."""
+    email = (request.GET.get("email") or "").strip().lower()
+    if not email:
+        return JsonResponse({"terdaftar": False})
+    return JsonResponse({"terdaftar": Pengguna.objects.filter(email__iexact=email).exists()})
+
+
+def csrf_failure_view(request, reason=""):
+    """Menampilkan halaman peringatan ramah saat token CSRF formulir kedaluwarsa atau tidak cocok."""
+    return render(
+        request,
+        "akun/csrf_gagal.html",
+        {"tujuan_muat_ulang": request.path or "/"},
+        status=403,
+    )
+
+
+@never_cache
 @require_http_methods(["GET", "POST"])
 def daftar_view(request):
     """Realisasi UC-01: Memvalidasi registrasi siswa, menyimpan ke DB, & mengarahkan ke kuesioner (UC-03)."""
@@ -141,6 +164,7 @@ def daftar_view(request):
     )
 
 
+@never_cache
 @require_http_methods(["GET", "POST"])
 def masuk_view(request):
     """Realisasi UC-02: Login pengguna (Siswa, Guru, Admin) dengan pemeriksaan hash bcrypt & status aktif."""

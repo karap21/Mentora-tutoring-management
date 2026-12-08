@@ -287,3 +287,26 @@ class RegistrasiRbacDanKelolaGuruTest(TestCase):
         resp_home_admin = self.client.get(reverse("beranda"))
         self.assertContains(resp_home_admin, "Buka Panel Admin")
         self.assertNotContains(resp_home_admin, "Buka Ruang Belajar")
+
+    def test_cek_email_daftar_dan_halaman_csrf_gagal_ramah(self):
+        """Endpoint cek-email mendeteksi email terdaftar (case-insensitive) & CSRF gagal memakai template ramah."""
+        resp_ada = self.client.get(reverse("cek_email_daftar"), {"email": "SISWA2@mentora.id"})
+        self.assertEqual(resp_ada.status_code, 200)
+        self.assertEqual(resp_ada.json(), {"terdaftar": True})
+
+        resp_belum = self.client.get(reverse("cek_email_daftar"), {"email": "belum.ada@mentora.id"})
+        self.assertEqual(resp_belum.status_code, 200)
+        self.assertEqual(resp_belum.json(), {"terdaftar": False})
+
+        resp_get_daftar = self.client.get(reverse("daftar"))
+        self.assertIn("no-store", resp_get_daftar.get("Cache-Control", ""))
+
+        csrf_client = Client(enforce_csrf_checks=True)
+        resp_csrf = csrf_client.post(
+            reverse("daftar"),
+            {"email": "siswa2@mentora.id", "csrfmiddlewaretoken": "token-kedaluwarsa"},
+        )
+        self.assertEqual(resp_csrf.status_code, 403)
+        self.assertTemplateUsed(resp_csrf, "akun/csrf_gagal.html")
+        self.assertContains(resp_csrf, "Sesi Formulir Perlu Dimuat Ulang", status_code=403)
+        self.assertNotContains(resp_csrf, "CSRF token from POST incorrect", status_code=403)
