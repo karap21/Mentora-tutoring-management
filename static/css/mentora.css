@@ -2075,6 +2075,31 @@ html:not(.js-sliding-ready) .mentora-calc-mode-btn.active {
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+@media (min-width: 992px) {
+    .mentora-calc-panel {
+        min-height: 33.5rem;
+    }
+    .mentora-calc-tier-pane {
+        min-height: 15.5rem;
+    }
+    #calcOwnedNoticeWrap.mentora-collapse-row,
+    #calcOwnedNoticeWrap.mentora-collapse-row[hidden] {
+        display: flex !important;
+        align-items: center;
+        min-height: 2rem;
+        margin-bottom: 0.5rem;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 200ms var(--primitive-ease-out);
+    }
+    #calcOwnedNoticeWrap.mentora-collapse-row.is-open {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
 .mentora-calc-title-box {
     min-height: 4.25rem;
     display: flex;
