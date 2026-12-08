@@ -12,7 +12,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 {% if mapel_aktif %}
-                    <a href="{% url 'kelola_kuis_diagnostik' mapel_aktif.kode %}" class="btn btn-mentora-primary">
+                    <a id="jsDiagnostikLink" href="{% url 'kelola_kuis_diagnostik' mapel_aktif.kode %}" class="btn btn-mentora-primary">
                         Kuis Diagnostik ({{ mapel_aktif.kode }})
                     </a>
                 {% endif %}
@@ -21,7 +21,7 @@
         </div>
 
         <!-- Tab Pemilih Mata Pelajaran dengan Warna Khas Masing-Masing -->
-        <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top" role="navigation" aria-label="Pilih mata pelajaran">
+        <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top" id="jsMapelTabNav" role="navigation" aria-label="Pilih mata pelajaran">
             {% for m in daftar_mapel %}
                 <a href="?mapel={{ m.kode }}"
                    data-mapel="{{ m.kode }}"
@@ -35,6 +35,7 @@
         </div>
     </section>
 
+    <div id="kelolaMateriContent" class="mentora-slide-stage">
     {% if mapel_aktif %}
         <div class="row g-4">
             <!-- Form Minimalis Bertab: 1. Modul | 2. Materi | 3. Tugas -->
@@ -248,6 +249,7 @@
             </div>
         </div>
     {% endif %}
+    </div>
 </div>
 {% endblock %}
 
@@ -255,100 +257,220 @@
 <script>
 (function () {
     "use strict";
-    var pdfInput = document.getElementById("{{ form_materi.file_pdf.id_for_label }}");
-    if (pdfInput) {
-        var pdfDesc = (pdfInput.getAttribute("aria-describedby") || "").trim();
-        if (pdfDesc.indexOf("pdfLimitHint") === -1) {
-            pdfInput.setAttribute("aria-describedby", pdfDesc ? pdfDesc + " pdfLimitHint" : "pdfLimitHint");
+
+    function initKontenArea(root) {
+        if (!root) return;
+        var pdfInput = root.querySelector('input[type="file"][name="file_pdf"]');
+        if (pdfInput) {
+            var pdfDesc = (pdfInput.getAttribute("aria-describedby") || "").trim();
+            if (pdfDesc.indexOf("pdfLimitHint") === -1) {
+                pdfInput.setAttribute("aria-describedby", pdfDesc ? pdfDesc + " pdfLimitHint" : "pdfLimitHint");
+            }
         }
-    }
-    /* Sliding Pill + Directional Slide Swap + Keyboard Nav untuk #adminKontenTabs */
-    var tabList = document.getElementById("adminKontenTabs");
-    var tabStage = document.getElementById("adminKontenStage");
-    if (tabList) {
-        var enabledTabs = Array.prototype.slice.call(tabList.querySelectorAll('.js-admin-tab:not([disabled])'));
-        var panes = tabStage ? Array.prototype.slice.call(tabStage.querySelectorAll('.js-admin-pane')) : [];
-        var activeIdx = Math.max(0, enabledTabs.findIndex(function (t) { return t.classList.contains("active"); }));
 
-        var syncTabIndex = function () {
-            enabledTabs.forEach(function (t) {
-                t.setAttribute("tabindex", t.classList.contains("active") ? "0" : "-1");
-            });
-        };
-        syncTabIndex();
+        /* Sliding Pill + Directional Slide Swap + Keyboard Nav untuk #adminKontenTabs */
+        var tabList = root.querySelector("#adminKontenTabs");
+        var tabStage = root.querySelector("#adminKontenStage");
+        if (tabList) {
+            var enabledTabs = Array.prototype.slice.call(tabList.querySelectorAll('.js-admin-tab:not([disabled])'));
+            var panes = tabStage ? Array.prototype.slice.call(tabStage.querySelectorAll('.js-admin-pane')) : [];
+            var activeIdx = Math.max(0, enabledTabs.findIndex(function (t) { return t.classList.contains("active"); }));
 
-        var activateTab = function (tab, idx) {
-            if (tab.disabled) return;
-            var targetId = tab.getAttribute("data-target-pane");
-            if (!targetId) return;
-            if (idx === activeIdx && tab.classList.contains("active")) return;
-
-            var dir = idx >= activeIdx ? 1 : -1;
-            activeIdx = idx;
-
-            enabledTabs.forEach(function (t) {
-                var isAct = t === tab;
-                t.classList.toggle("active", isAct);
-                t.setAttribute("aria-selected", isAct ? "true" : "false");
-            });
+            var syncTabIndex = function () {
+                enabledTabs.forEach(function (t) {
+                    t.setAttribute("tabindex", t.classList.contains("active") ? "0" : "-1");
+                });
+            };
             syncTabIndex();
 
             if (typeof window.mentoraSyncSlidingPill === "function") {
-                window.mentoraSyncSlidingPill(tabList, false);
+                window.mentoraSyncSlidingPill(tabList, true);
             }
 
-            var swapPanes = function () {
-                panes.forEach(function (p) {
-                    p.hidden = p.id !== targetId;
+            var activateTab = function (tab, idx) {
+                if (tab.disabled) return;
+                var targetId = tab.getAttribute("data-target-pane");
+                if (!targetId) return;
+                if (idx === activeIdx && tab.classList.contains("active")) return;
+
+                var dir = idx >= activeIdx ? 1 : -1;
+                activeIdx = idx;
+
+                enabledTabs.forEach(function (t) {
+                    var isAct = t === tab;
+                    t.classList.toggle("active", isAct);
+                    t.setAttribute("aria-selected", isAct ? "true" : "false");
                 });
+                syncTabIndex();
+
+                if (typeof window.mentoraSyncSlidingPill === "function") {
+                    window.mentoraSyncSlidingPill(tabList, false);
+                }
+
+                var swapPanes = function () {
+                    panes.forEach(function (p) {
+                        p.hidden = p.id !== targetId;
+                    });
+                };
+
+                if (typeof window.mentoraSlideSwap === "function" && tabStage) {
+                    window.mentoraSlideSwap(tabStage, dir, swapPanes, {
+                        distance: 16,
+                        outDuration: 120,
+                        inDuration: 220,
+                        heightDuration: 260
+                    });
+                } else {
+                    swapPanes();
+                }
             };
 
-            if (typeof window.mentoraSlideSwap === "function" && tabStage) {
-                window.mentoraSlideSwap(tabStage, dir, swapPanes, {
-                    distance: 16,
-                    outDuration: 120,
+            enabledTabs.forEach(function (tab, idx) {
+                tab.addEventListener("click", function () {
+                    activateTab(tab, idx);
+                });
+                tab.addEventListener("keydown", function (ev) {
+                    var next = null;
+                    if (ev.key === "ArrowRight") next = (idx + 1) % enabledTabs.length;
+                    else if (ev.key === "ArrowLeft") next = (idx - 1 + enabledTabs.length) % enabledTabs.length;
+                    else if (ev.key === "Home") next = 0;
+                    else if (ev.key === "End") next = enabledTabs.length - 1;
+                    if (next !== null) {
+                        ev.preventDefault();
+                        enabledTabs[next].focus();
+                        activateTab(enabledTabs[next], next);
+                    }
+                });
+            });
+        }
+
+        var selectTipe = root.querySelector('select[name="tipe"]');
+        var stageMateri = root.querySelector("#blokDinamisMateri");
+        var blokTeks = root.querySelector("#blokMateriTeks");
+        var blokPdf = root.querySelector("#blokMateriPdf");
+        if (selectTipe && blokTeks && blokPdf) {
+            var sesuaikanFormatMateri = function () {
+                var isPdf = selectTipe.value === "pdf";
+                blokTeks.hidden = isPdf;
+                blokPdf.hidden = !isPdf;
+            };
+            var prevTipeIdx = selectTipe.selectedIndex;
+            selectTipe.addEventListener("change", function () {
+                var dir = selectTipe.selectedIndex >= prevTipeIdx ? 1 : -1;
+                prevTipeIdx = selectTipe.selectedIndex;
+                if (typeof window.mentoraSlideSwap === "function" && stageMateri) {
+                    window.mentoraSlideSwap(stageMateri, dir, sesuaikanFormatMateri, {
+                        distance: 12,
+                        outDuration: 120,
+                        inDuration: 220,
+                        heightDuration: 260
+                    });
+                } else {
+                    sesuaikanFormatMateri();
+                }
+            });
+            sesuaikanFormatMateri();
+        }
+    }
+
+    var contentHost = document.getElementById("kelolaMateriContent");
+    initKontenArea(contentHost);
+
+    /* Perpindahan Mata Pelajaran Halus Tanpa Reload Patah (Fetch + Directional Slide Swap) */
+    var headerEl = document.querySelector(".mentora-workspace-header[data-mapel]");
+    var mapelNav = document.getElementById("jsMapelTabNav");
+    var diagLink = document.getElementById("jsDiagnostikLink");
+    if (!mapelNav || !contentHost || typeof window.fetch !== "function" || typeof DOMParser === "undefined") return;
+
+    var mapelTabs = Array.prototype.slice.call(mapelNav.querySelectorAll(".mentora-mapel-tab"));
+    var currentIdx = Math.max(0, mapelTabs.findIndex(function (t) { return t.classList.contains("is-active"); }));
+    var inflightController = null;
+
+    function switchMapel(tab, idx, pushUrl) {
+        var href = tab.getAttribute("href");
+        var kode = tab.getAttribute("data-mapel");
+        if (!href || !kode) return;
+        if (idx === currentIdx && tab.classList.contains("is-active")) return;
+
+        var dir = idx >= currentIdx ? 1 : -1;
+        currentIdx = idx;
+
+        mapelTabs.forEach(function (t) {
+            var active = t === tab;
+            t.classList.toggle("is-active", active);
+            if (active) t.setAttribute("aria-current", "page");
+            else t.removeAttribute("aria-current");
+        });
+        if (headerEl) headerEl.setAttribute("data-mapel", kode);
+
+        if (inflightController && typeof inflightController.abort === "function") {
+            inflightController.abort();
+        }
+        inflightController = typeof AbortController !== "undefined" ? new AbortController() : null;
+
+        fetch(href, {
+            credentials: "same-origin",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            signal: inflightController ? inflightController.signal : undefined
+        })
+        .then(function (resp) {
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            return resp.text();
+        })
+        .then(function (html) {
+            var doc = new DOMParser().parseFromString(html, "text/html");
+            var nextContent = doc.getElementById("kelolaMateriContent");
+            var nextDiag = doc.getElementById("jsDiagnostikLink");
+            if (!nextContent) {
+                window.location.href = href;
+                return;
+            }
+            if (diagLink && nextDiag) {
+                diagLink.setAttribute("href", nextDiag.getAttribute("href"));
+                diagLink.textContent = nextDiag.textContent;
+            }
+            if (pushUrl && window.history && window.history.pushState) {
+                window.history.pushState({ mapel: kode }, "", href);
+            }
+
+            var applyDom = function () {
+                contentHost.innerHTML = nextContent.innerHTML;
+                initKontenArea(contentHost);
+            };
+
+            if (typeof window.mentoraSlideSwap === "function") {
+                window.mentoraSlideSwap(contentHost, dir, applyDom, {
+                    distance: 18,
+                    outDuration: 110,
                     inDuration: 220,
                     heightDuration: 260
                 });
             } else {
-                swapPanes();
+                applyDom();
             }
-        };
-
-        enabledTabs.forEach(function (tab, idx) {
-            tab.addEventListener("click", function () {
-                activateTab(tab, idx);
-            });
+        })
+        .catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            window.location.href = href;
         });
     }
 
-    var selectTipe = document.getElementById("{{ form_materi.tipe.id_for_label }}");
-    var stageMateri = document.getElementById("blokDinamisMateri");
-    var blokTeks = document.getElementById("blokMateriTeks");
-    var blokPdf = document.getElementById("blokMateriPdf");
-    if (!selectTipe || !blokTeks || !blokPdf) return;
+    mapelTabs.forEach(function (tab, idx) {
+        tab.addEventListener("click", function (ev) {
+            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+            ev.preventDefault();
+            switchMapel(tab, idx, true);
+        });
+    });
 
-    function sesuaikanFormatMateri() {
-        var isPdf = selectTipe.value === "pdf";
-        blokTeks.hidden = isPdf;
-        blokPdf.hidden = !isPdf;
-    }
-    var prevTipeIdx = selectTipe.selectedIndex;
-    selectTipe.addEventListener("change", function () {
-        var dir = selectTipe.selectedIndex >= prevTipeIdx ? 1 : -1;
-        prevTipeIdx = selectTipe.selectedIndex;
-        if (typeof window.mentoraSlideSwap === "function" && stageMateri) {
-            window.mentoraSlideSwap(stageMateri, dir, sesuaikanFormatMateri, {
-                distance: 12,
-                outDuration: 120,
-                inDuration: 220,
-                heightDuration: 260
-            });
-        } else {
-            sesuaikanFormatMateri();
+    window.addEventListener("popstate", function () {
+        var params = new URLSearchParams(window.location.search);
+        var kode = params.get("mapel");
+        var idx = kode ? mapelTabs.findIndex(function (t) { return t.getAttribute("data-mapel") === kode; }) : 0;
+        if (idx >= 0 && mapelTabs[idx]) {
+            switchMapel(mapelTabs[idx], idx, false);
         }
     });
-    sesuaikanFormatMateri();
 })();
 </script>
 {% endblock %}

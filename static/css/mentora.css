@@ -2409,6 +2409,8 @@ select.form-select::picker-icon,
     border-radius: var(--card-radius);
     background-color: var(--mapel-bg);
     padding: 1.35rem 1.5rem;
+    transition: background-color 260ms var(--primitive-ease-out),
+                border-color 260ms var(--primitive-ease-out);
 }
 
 .mentora-workspace-meta {
