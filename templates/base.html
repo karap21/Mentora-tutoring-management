@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Mentora-LMS — Bimbingan belajar mandiri SMA Kelas X–XII berbasis Kurikulum Merdeka dengan jalur modul adaptif dan laporan berkala untuk orang tua.">
     <title>{% block title %}Mentora-LMS — Belajar Mandiri SMA Kelas X–XII{% endblock %}</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23013D5A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A2533' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 18h5v-5h5V8h6'/%3E%3Ccircle cx='20' cy='8' r='2' fill='%23B87333' stroke='none'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{% static 'css/mentora.css' %}?v=39" rel="stylesheet">
+    <link href="{% static 'css/mentora.css' %}?v=40" rel="stylesheet">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -25,13 +25,12 @@
             <nav class="navbar navbar-expand-xl mentora-floating-pill" aria-label="Navigasi Utama">
                 <a class="mentora-brand" href="{% url 'beranda' %}">
                     <span class="mentora-brand-mark" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 18h5v-5h5V8h5"></path>
+                            <circle cx="19.5" cy="8" r="2" fill="#E3A857" stroke="none"></circle>
                         </svg>
                     </span>
                     <span class="mentora-brand-text">Mentora<span class="mentora-brand-accent">-LMS</span></span>
-                    <span class="mentora-brand-badge {% if user.is_authenticated %}d-none d-xxl-inline-block{% else %}d-none d-sm-inline-block{% endif %}">SMA X–XII</span>
                 </a>
 
                 <button class="navbar-toggler mentora-nav-toggler shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mentoraNavbar" aria-controls="mentoraNavbar" aria-expanded="false" aria-label="Buka navigasi">
@@ -165,9 +164,9 @@
                 <div class="col-lg-5">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="mentora-brand-mark" aria-hidden="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 18h5v-5h5V8h5"></path>
+                                <circle cx="19.5" cy="8" r="2" fill="#E3A857" stroke="none"></circle>
                             </svg>
                         </span>
                         <span class="fw-bold text-white fs-5">Mentora-LMS</span>

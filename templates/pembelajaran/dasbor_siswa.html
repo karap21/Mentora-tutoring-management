@@ -5,18 +5,23 @@
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="siswaHeaderTitle">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+            <div>
+                <h1 id="siswaHeaderTitle" class="h2 mb-1">Selamat belajar, {{ user.nama }}</h1>
+                <p class="text-secondary small mb-0">
+                    Pantau prioritas mata pelajaran, progres materi, status langganan, dan notifikasi penilaian terbaru.
+                </p>
+            </div>
             {% if user.profil_siswa %}
-                <span class="badge-21st">Kelas {{ user.profil_siswa.kelas }} SMA</span>
-                <a href="{% url 'profil_siswa' %}" class="badge-21st text-decoration-none">Kelola Email Orang Tua</a>
+                <div class="mentora-workspace-meta">
+                    <span class="fw-semibold text-dark">Kelas {{ user.profil_siswa.kelas }} SMA</span>
+                    <span class="mentora-workspace-meta-sep" aria-hidden="true"></span>
+                    <a href="{% url 'profil_siswa' %}" class="mentora-step-link py-0">Kelola Email Orang Tua</a>
+                </div>
             {% endif %}
         </div>
-        <h1 id="siswaHeaderTitle" class="h3 fw-bold mb-1">Ringkasan Belajar &mdash; {{ user.nama }}</h1>
-        <p class="text-secondary small mb-0">
-            Pantau rekomendasi mata pelajaran prioritasmu, progres penyelesaian materi, status langganan, dan notifikasi penilaian terbaru.
-        </p>
 
-        <!-- Alur Belajar Minimalis 4 Langkah -->
+        <!-- Jalur Belajar Adaptif 4 Langkah -->
         <nav class="mentora-flow-strip mt-3" aria-label="Alur belajar Mentora">
             <a href="{% url 'kuesioner_minat' %}?ulang=1" class="mentora-flow-step {% if rekomendasi or kode_diag_berikutnya %}is-done{% else %}is-current{% endif %}" {% if not rekomendasi and not kode_diag_berikutnya %}aria-current="step"{% endif %}>
                 <span class="mentora-flow-dot" aria-hidden="true">1</span>
@@ -82,13 +87,13 @@
                                 </div>
                             </div>
 
-                            <h3 class="h6 fw-bold text-dark mb-2">Progres Belajar per Mata Pelajaran Aktif</h3>
+                            <h3 class="h6 fw-semibold text-dark mb-2 mt-4">Progres Belajar per Mata Pelajaran Aktif</h3>
                             {% if progres_per_mapel %}
-                                <div class="d-flex flex-column gap-2">
+                                <div class="mentora-clean-list">
                                     {% for item in progres_per_mapel %}
-                                        <div class="mentora-panel-subtle" data-mapel="{{ item.mapel.kode }}">
+                                        <div class="mentora-clean-row" data-mapel="{{ item.mapel.kode }}">
                                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                                                <a href="{% url 'detail_mapel' item.mapel.kode %}" class="fw-bold text-dark text-decoration-none">
+                                                <a href="{% url 'detail_mapel' item.mapel.kode %}" class="fw-semibold text-dark text-decoration-none">
                                                     {{ item.mapel.nama }}
                                                 </a>
                                                 <div class="d-flex align-items-center gap-2">
@@ -98,7 +103,7 @@
                                                         <span class="mentora-status-text">Modul Dasar</span>
                                                     {% endif %}
                                                     <span class="small text-secondary" aria-hidden="true">&middot;</span>
-                                                    <span class="small fw-bold font-tabular text-nowrap">{{ item.persen }}% ({{ item.selesai }}/{{ item.total }})</span>
+                                                    <span class="small fw-semibold font-tabular text-nowrap">{{ item.persen }}% ({{ item.selesai }}/{{ item.total }})</span>
                                                 </div>
                                             </div>
                                             <div class="mentora-progress-bar-track" role="progressbar" aria-label="Progres {{ item.mapel.nama }}" aria-valuenow="{{ item.persen }}" aria-valuemin="0" aria-valuemax="100">
@@ -142,17 +147,17 @@
 
                 <div class="mentora-workbench-body d-flex flex-column gap-3">
                     {% if langganan_list %}
-                        <div class="d-flex flex-column gap-2">
+                        <div class="mentora-clean-list">
                             {% for item in langganan_list %}
-                                <div class="mentora-panel-subtle">
+                                <div class="mentora-clean-row">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                         <div>
-                                            <span class="font-mono-code fw-bold text-primary small">{{ item.paket.kode }}</span>
-                                            <h3 class="h6 fw-bold text-dark mb-0">{{ item.paket.nama }}</h3>
+                                            <h3 class="h6 fw-semibold text-dark mb-0">{{ item.paket.nama }}</h3>
+                                            <span class="font-mono-code text-secondary" style="font-size: 0.72rem;">{{ item.paket.kode }}</span>
                                         </div>
-                                        <span class="badge-21st badge-21st-emerald">Aktif</span>
+                                        <span class="mentora-status-dot is-active">Aktif</span>
                                     </div>
-                                    <div class="small text-secondary font-tabular">
+                                    <div class="small text-secondary font-tabular mt-1">
                                         Periode: <strong>{{ item.mulai|date:"d M Y" }}</strong> &ndash; <strong>{{ item.berakhir|date:"d M Y" }}</strong>
                                     </div>
                                 </div>
@@ -185,28 +190,30 @@
                 <h2 id="notifikasiHeading" class="mentora-workbench-title">Notifikasi Terbaru</h2>
                 <p class="mentora-workbench-subtitle mb-0">Pemberitahuan otomatis saat nilai kuis esai keluar atau tugas mandiri dinilai guru</p>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge-21st badge-21st-primary font-tabular">{{ jumlah_notif_baru }} Belum Dibaca</span>
+            <div class="d-flex align-items-center gap-3">
                 {% if jumlah_notif_baru > 0 %}
+                    <span class="mentora-status-dot is-unread font-tabular">{{ jumlah_notif_baru }} Belum Dibaca</span>
                     <form method="post" action="{% url 'baca_semua_notifikasi' %}" class="m-0">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-mentora-outline py-1 px-2 small">Tandai Semua Dibaca</button>
+                        <button type="submit" class="btn btn-mentora-outline py-1 px-3 small">Tandai Semua Dibaca</button>
                     </form>
+                {% else %}
+                    <span class="small text-secondary font-tabular">Semua terbaca</span>
                 {% endif %}
             </div>
         </div>
 
         <div class="mentora-workbench-body">
             {% if notifikasi_list %}
-                <div class="d-flex flex-column gap-2">
+                <div class="d-flex flex-column">
                     {% for notif in notifikasi_list %}
                         <div class="mentora-notif-item {% if not notif.dibaca %}is-unread{% endif %}">
                             <div>
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     {% if not notif.dibaca %}
-                                        <span class="badge-21st badge-21st-primary">Baru</span>
+                                        <span class="mentora-status-dot is-unread">Baru</span>
                                     {% endif %}
-                                    <h3 class="h6 fw-bold text-dark mb-0">{{ notif.judul }}</h3>
+                                    <h3 class="h6 fw-semibold text-dark mb-0">{{ notif.judul }}</h3>
                                 </div>
                                 <p class="small text-secondary mb-0">{{ notif.pesan }}</p>
                             </div>

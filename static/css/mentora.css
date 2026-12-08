@@ -1,51 +1,53 @@
 /* ==========================================================================
-   Mentora-LMS — Stylesheet Utama (Editorial Minimalist System)
-   Palet Inti: Midnight (#013D5A), Lionsmane (#FCF3E3), Celeste (#BDD3CE),
-               Herb (#708C69), Marigold (#F4A258)
+   Mentora-LMS — Stylesheet Utama (Architectural Academic System)
+   Palet Inti: Abyssal (#0A2533), Alabaster (#F7F6F2), Porcelain (#FFFFFF),
+               Forest (#1B5E42), Burnished Brass (#B87333 / #E3A857)
    ========================================================================== */
 @view-transition {
     navigation: auto;
 }
 
 :root {
-    /* 1. Palet Inti Rekomendasi Pengguna */
-    --palette-midnight:       #013D5A;
-    --palette-midnight-deep:  #012C42;
-    --palette-midnight-soft:  #0B5070;
-    --palette-lionsmane:      #FCF3E3;
-    --palette-lionsmane-soft: #FDF9F1;
-    --palette-celeste:        #BDD3CE;
-    --palette-celeste-soft:   #EDF5F3;
-    --palette-herb:           #708C69;
-    --palette-herb-deep:      #374F32;
-    --palette-herb-soft:      #EEF4EC;
-    --palette-marigold:       #F4A258;
-    --palette-marigold-hover: #E59044;
-    --palette-marigold-deep:  #8A450A;
-    --palette-marigold-soft:  #FEF4E7;
+    /* 1. Palet Inti */
+    --palette-midnight:       #0A2533;
+    --palette-midnight-deep:  #051822;
+    --palette-midnight-soft:  #143A4E;
+    --palette-lionsmane:      #F2EFE9;
+    --palette-lionsmane-soft: #F7F6F2;
+    --palette-celeste:        #C5D9D5;
+    --palette-celeste-soft:   #EEF5F3;
+    --palette-herb:           #2D6A4F;
+    --palette-herb-deep:      #1B5E42;
+    --palette-herb-soft:      #EBF5F0;
+    --palette-marigold:       #E3A857;
+    --palette-marigold-hover: #D49642;
+    --palette-marigold-deep:  #8F5319;
+    --palette-marigold-soft:  #FDF5EA;
+    --palette-brass:          #B87333;
+    --palette-brass-deep:     #8F5319;
 
-    /* 2. Skala Netral Hangat (Harmonis dengan Lionsmane & Midnight) */
+    /* 2. Skala Netral Arsitektural (Alabaster & Slate Ink) */
     --primitive-white:        #FFFFFF;
-    --primitive-linen-50:     #FAF6EE;
-    --primitive-linen-100:    #FCF3E3;
-    --primitive-linen-200:    #EAE0CE;
-    --primitive-linen-300:    #D8CBB5;
-    --primitive-slate-400:    #7D9099;
-    --primitive-slate-500:    #586E7A;
-    --primitive-slate-600:    #445C68;
-    --primitive-slate-700:    #26404F;
-    --primitive-slate-800:    #0B364D;
-    --primitive-slate-900:    #0D2230;
+    --primitive-linen-50:     #F7F6F2;
+    --primitive-linen-100:    #EFECE5;
+    --primitive-linen-200:    #E3DED4;
+    --primitive-linen-300:    #D2CCC0;
+    --primitive-slate-400:    #7C8C95;
+    --primitive-slate-500:    #5B6C76;
+    --primitive-slate-600:    #445560;
+    --primitive-slate-700:    #2A3C47;
+    --primitive-slate-800:    #122733;
+    --primitive-slate-900:    #0D1920;
 
-    /* Status Bahaya (Terracotta Hangat) */
-    --primitive-rose-50:      #FDF0ED;
-    --primitive-rose-200:     #EBC1B8;
-    --primitive-rose-700:     #AD3725;
+    /* Status Bahaya */
+    --primitive-rose-50:      #FDF2F0;
+    --primitive-rose-200:     #EBC5BE;
+    --primitive-rose-700:     #A63222;
 
-    /* 3. Tipografi */
-    --primitive-font-sans:    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --primitive-font-heading: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --primitive-font-mono:    'JetBrains Mono', monospace;
+    /* 3. Tipografi — Editorial Contrast (Source Serif 4 + Figtree + JetBrains Mono) */
+    --primitive-font-sans:    'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --primitive-font-heading: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --primitive-font-mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     --font-display:           var(--primitive-font-heading);
     --font-sans:              var(--primitive-font-sans);
     --font-mono:              var(--primitive-font-mono);
@@ -63,15 +65,15 @@
 
     --primitive-radius-xs:    0.375rem;
     --primitive-radius-sm:    0.5rem;
-    --primitive-radius-md:    0.75rem;
-    --primitive-radius-lg:    1rem;
-    --primitive-radius-xl:    1.25rem;
+    --primitive-radius-md:    0.625rem;
+    --primitive-radius-lg:    0.875rem;
+    --primitive-radius-xl:    1.125rem;
     --primitive-radius-pill:  9999px;
 
-    --primitive-shadow-xs:    0 1px 2px rgba(1, 61, 90, 0.05);
-    --primitive-shadow-sm:    0 2px 10px -2px rgba(1, 61, 90, 0.06), 0 1px 2px rgba(1, 61, 90, 0.04);
-    --primitive-shadow-md:    0 14px 32px -10px rgba(1, 61, 90, 0.10), 0 2px 6px rgba(1, 61, 90, 0.04);
-    --primitive-shadow-lg:    0 20px 42px -14px rgba(1, 61, 90, 0.18), 0 4px 10px -2px rgba(1, 61, 90, 0.08);
+    --primitive-shadow-xs:    0 1px 2px rgba(10, 37, 51, 0.04);
+    --primitive-shadow-sm:    0 2px 8px -2px rgba(10, 37, 51, 0.05), 0 1px 2px rgba(10, 37, 51, 0.03);
+    --primitive-shadow-md:    0 12px 32px -12px rgba(10, 37, 51, 0.09), 0 2px 6px rgba(10, 37, 51, 0.03);
+    --primitive-shadow-lg:    0 24px 48px -16px rgba(10, 37, 51, 0.14), 0 4px 12px -2px rgba(10, 37, 51, 0.05);
 
     --primitive-ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
     --primitive-ease-glide:   cubic-bezier(0.32, 0.72, 0, 1);
@@ -90,80 +92,80 @@
     --color-bg-elevated:          var(--palette-midnight);
     --color-bg-elevated-deep:     var(--palette-midnight-deep);
 
-    --color-text-primary:         var(--primitive-slate-900);   /* >14:1 di atas canvas/white */
-    --color-text-secondary:       var(--primitive-slate-700);   /* >8.5:1 */
-    --color-text-muted:           var(--primitive-slate-600);   /* >5.5:1 */
+    --color-text-primary:         var(--primitive-slate-900);
+    --color-text-secondary:       var(--primitive-slate-600);
+    --color-text-muted:           var(--primitive-slate-500);
     --color-text-on-primary:      #FFFFFF;
-    --color-text-on-dark:         #FCF3E3;                      /* >10.8:1 di atas Midnight */
-    --color-text-on-dark-muted:   #CDE0DC;                      /* >9.1:1 di atas Midnight */
+    --color-text-on-dark:         #F7F6F2;
+    --color-text-on-dark-muted:   #B8CDD2;
 
     --color-brand-primary:        var(--palette-midnight);
     --color-brand-primary-hover:  var(--palette-midnight-deep);
     --color-brand-soft-bg:        var(--palette-celeste-soft);
     --color-brand-soft-border:    var(--palette-celeste);
-    --color-brand-hover-border:   #93B6AF;
+    --color-brand-hover-border:   #9ABBB5;
 
     --color-status-success-fg:     var(--palette-herb-deep);
-    --color-status-success-strong: #2A3D26;
+    --color-status-success-strong: #134631;
     --color-status-success-bg:     var(--palette-herb-soft);
-    --color-status-success-border: #C3D5BE;
+    --color-status-success-border: #BBDAC9;
 
     --color-status-warning-fg:      var(--palette-marigold-deep);
-    --color-status-warning-strong:  #6E3506;
+    --color-status-warning-strong:  #6E3D0F;
     --color-status-warning-bg:      var(--palette-marigold-soft);
-    --color-status-warning-border:  #F2CB9F;
+    --color-status-warning-border:  #EED0A5;
     --color-status-warning-on-dark: var(--palette-marigold);
 
     --color-status-danger-fg:      var(--primitive-rose-700);
     --color-status-danger-bg:      var(--primitive-rose-50);
     --color-status-danger-border:  var(--primitive-rose-200);
 
-    --color-border-subtle:         var(--primitive-linen-200);
-    --color-border-strong:         var(--primitive-linen-300);
+    --color-border-subtle:         rgba(10, 37, 51, 0.08);
+    --color-border-strong:         rgba(10, 37, 51, 0.14);
     --color-focus-ring:            var(--palette-midnight);
 
     /* 6. Ukuran Komponen & Target Sentuh Minimalis */
-    --space-section-y:        clamp(3rem, 5.5vw, 4.5rem);
-    --space-card-pad:         var(--primitive-space-5);
+    --space-section-y:        clamp(3.75rem, 6.5vw, 5.5rem);
+    --space-card-pad:         var(--primitive-space-6);
     --touch-target-min:       2.75rem; /* 44px */
 
     --btn-min-height:         var(--touch-target-min);
     --btn-radius:             var(--primitive-radius-md);
-    --btn-padding-x:          1.15rem;
+    --btn-padding-x:          1.25rem;
     --btn-primary-fg:         var(--color-text-on-primary);
 
-    --segmented-bg:           var(--palette-lionsmane);
-    --segmented-border:       var(--color-border-strong);
+    --segmented-bg:           var(--primitive-linen-100);
+    --segmented-border:       var(--color-border-subtle);
     --segmented-radius:       var(--primitive-radius-md);
     --segmented-item-height:  var(--touch-target-min);
     --segmented-pill-bg:      var(--color-bg-surface);
     --segmented-pill-shadow:  var(--primitive-shadow-xs);
 
     --workbench-bg:           var(--color-bg-surface);
-    --workbench-border:       var(--color-border-strong);
+    --workbench-border:       var(--color-border-subtle);
     --workbench-radius:       var(--primitive-radius-lg);
     --workbench-shadow:       var(--primitive-shadow-md);
 
     --card-bg:                var(--color-bg-surface);
     --card-border:            var(--color-border-subtle);
-    --card-border-hover:      var(--palette-celeste);
+    --card-border-hover:      rgba(10, 37, 51, 0.22);
     --card-radius:            var(--primitive-radius-lg);
-    --card-padding:           var(--primitive-space-5);
-    --card-shadow:            var(--primitive-shadow-sm);
+    --card-padding:           var(--primitive-space-6);
+    --card-shadow:            var(--primitive-shadow-xs);
 
     /* 7. Sinkronisasi Bootstrap 5.3 */
-    --bs-primary:             #013D5A;
-    --bs-primary-rgb:         1, 61, 90;
-    --bs-success:             #374F32;
-    --bs-success-rgb:         55, 79, 50;
-    --bs-warning:             #8A450A;
-    --bs-danger:              #AD3725;
-    --bs-danger-rgb:          173, 55, 37;
+    --bs-primary:             #0A2533;
+    --bs-primary-rgb:         10, 37, 51;
+    --bs-success:             #1B5E42;
+    --bs-success-rgb:         27, 94, 66;
+    --bs-warning:             #8F5319;
+    --bs-danger:              #A63222;
+    --bs-danger-rgb:          166, 50, 34;
     --bs-body-color:          var(--color-text-primary);
     --bs-body-bg:             var(--color-bg-canvas);
     --bs-border-color:        var(--color-border-subtle);
-    --bs-link-color:          #013D5A;
-    --bs-link-hover-color:    #012C42;
+    --bs-link-color:          #0A2533;
+    --bs-link-hover-color:    #051822;
 
     /* 8. Default Tema Mata Pelajaran (Di-override per kode mapel) */
     --mapel-accent:           var(--palette-midnight);
@@ -315,13 +317,23 @@ body {
     overflow-x: clip;
 }
 
-h1, h2, h3, h4, h5, h6,
-.display-5, .display-6,
-.mentora-brand {
+h1, h2,
+.display-5, .display-6 {
     font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 600;
     color: var(--palette-midnight);
-    letter-spacing: -0.024em;
-    line-height: 1.18;
+    letter-spacing: -0.025em;
+    line-height: 1.14;
+    text-wrap: balance;
+}
+
+h3, h4, h5, h6,
+.mentora-brand {
+    font-family: var(--font-sans);
+    color: var(--palette-midnight);
+    letter-spacing: -0.02em;
+    line-height: 1.24;
     text-wrap: balance;
 }
 
@@ -434,66 +446,75 @@ a {
 }
 
 /* ==========================================================================
-   Navbar & Header (1 Baris Rapi di >= 1200px, Collapse Bersih di <= 1199px)
+   Navbar & Header (Architectural Edge-to-Edge Frosted Bar)
    ========================================================================== */
 .mentora-nav-shell {
-    padding-top: 0.7rem;
-    padding-bottom: 0.45rem;
+    padding-top: 0;
+    padding-bottom: 0;
     z-index: 1030;
+    background-color: rgba(247, 246, 242, 0.86);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out),
+                box-shadow var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
 .mentora-floating-pill {
-    background-color: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--primitive-radius-lg);
-    padding: 0.42rem 0.9rem;
-    box-shadow:
-        0 1px 2px rgba(1, 61, 90, 0.04),
-        0 10px 26px -8px rgba(1, 61, 90, 0.08);
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    border-radius: 0;
+    padding: 0.6rem 0;
+    box-shadow: none;
+}
+
+.mentora-floating-pill.is-scrolled {
+    box-shadow: none;
 }
 
 .mentora-brand {
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     color: var(--palette-midnight) !important;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     text-decoration: none;
     min-height: var(--touch-target-min);
     white-space: nowrap;
     flex-shrink: 0;
-    transition: transform var(--primitive-duration-fast) var(--primitive-ease-out);
+    transition: opacity var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
 .mentora-brand:hover .mentora-brand-mark {
-    transform: translate3d(0, -1px, 0) scale(1.03);
+    transform: translate3d(0, -1px, 0);
 }
 
 .mentora-brand:active {
-    transform: scale(0.98);
+    transform: scale(0.985);
 }
 
 .mentora-brand-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--primitive-radius-sm);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     background-color: var(--palette-midnight);
-    color: var(--palette-lionsmane);
+    color: #F7F6F2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--palette-midnight-deep);
-    box-shadow: 0 2px 6px rgba(1, 61, 90, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 6px rgba(10, 37, 51, 0.16);
     flex-shrink: 0;
     transition: transform var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
 .mentora-brand-accent {
-    color: var(--palette-herb-deep);
+    color: var(--palette-brass-deep);
+    font-weight: 600;
 }
 
 .mentora-brand-badge {
@@ -530,12 +551,12 @@ a {
 
 .mentora-nav-link {
     color: var(--color-text-secondary) !important;
-    font-weight: 600;
-    font-size: 0.86rem;
+    font-weight: 500;
+    font-size: 0.875rem;
     min-height: var(--touch-target-min);
     display: inline-flex;
     align-items: center;
-    padding: 0.4rem 0.72rem !important;
+    padding: 0.4rem 0.78rem !important;
     border-radius: var(--primitive-radius-sm);
     white-space: nowrap;
     flex-shrink: 0;
@@ -546,14 +567,15 @@ a {
 
 .mentora-nav-link:hover {
     color: var(--palette-midnight) !important;
-    background-color: var(--palette-lionsmane);
+    background-color: rgba(10, 37, 51, 0.045);
 }
 
 .mentora-nav-link.active,
 .mentora-nav-link[aria-current="page"] {
     color: var(--palette-midnight) !important;
-    background-color: var(--palette-celeste-soft);
-    box-shadow: inset 0 0 0 1px var(--palette-celeste);
+    font-weight: 600;
+    background-color: rgba(10, 37, 51, 0.065);
+    box-shadow: none;
 }
 
 .mentora-nav-actions {
@@ -567,13 +589,13 @@ a {
     display: inline-flex;
     align-items: center;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.14rem 0.5rem;
-    border-radius: var(--primitive-radius-xs);
-    background-color: var(--palette-celeste-soft);
-    color: var(--palette-midnight);
-    border: 1px solid var(--palette-celeste);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--primitive-radius-pill);
+    background-color: rgba(10, 37, 51, 0.06);
+    color: var(--color-text-secondary);
+    border: none;
     white-space: nowrap;
 }
 
@@ -582,22 +604,23 @@ a {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.35rem 0.75rem;
-    background-color: var(--palette-lionsmane-soft);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--primitive-radius-md);
+    padding: 0.3rem 0.7rem 0.3rem 0.4rem;
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--primitive-radius-pill);
     color: var(--palette-midnight);
     font-size: 0.84rem;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out);
+    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out),
+                border-color var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
 .mentora-account-trigger:hover,
 .mentora-account-trigger[aria-expanded="true"] {
-    background-color: var(--palette-lionsmane);
-    border-color: var(--palette-midnight);
+    background-color: var(--color-bg-surface);
+    border-color: var(--color-border-strong);
     color: var(--palette-midnight);
 }
 
@@ -661,10 +684,11 @@ a {
     color: #FFFFFF;
     font-weight: 600;
     font-size: 0.9rem;
-    border: 1px solid var(--palette-midnight-deep);
+    letter-spacing: -0.005em;
+    border: 1px solid var(--palette-midnight);
     border-radius: var(--btn-radius);
     padding: 0.54rem var(--btn-padding-x);
-    box-shadow: 0 2px 8px rgba(1, 61, 90, 0.18);
+    box-shadow: 0 1px 2px rgba(10, 37, 51, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
@@ -677,9 +701,10 @@ a {
 .btn-mentora-primary:hover,
 .btn-mentora-primary:focus {
     background-color: var(--palette-midnight-deep);
+    border-color: var(--palette-midnight-deep);
     color: #FFFFFF;
     transform: translate3d(0, -1px, 0);
-    box-shadow: 0 6px 16px -4px rgba(1, 61, 90, 0.28);
+    box-shadow: 0 8px 20px -6px rgba(10, 37, 51, 0.3);
 }
 
 .btn-mentora-primary:active {
@@ -692,14 +717,14 @@ a {
     align-items: center;
     justify-content: center;
     gap: var(--primitive-space-2);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     color: var(--palette-midnight);
     font-weight: 600;
     font-size: 0.9rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--btn-radius);
     padding: 0.54rem var(--btn-padding-x);
-    box-shadow: var(--primitive-shadow-xs);
+    box-shadow: none;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
@@ -711,9 +736,9 @@ a {
 
 .btn-mentora-outline:hover,
 .btn-mentora-outline:focus {
-    background-color: var(--palette-lionsmane);
+    background-color: rgba(10, 37, 51, 0.04);
     color: var(--palette-midnight);
-    border-color: var(--palette-midnight);
+    border-color: rgba(10, 37, 51, 0.28);
     transform: translate3d(0, -1px, 0);
 }
 
@@ -858,11 +883,11 @@ a {
 }
 
 /* ==========================================================================
-   Section 1: Hero Beranda (Warm Minimalist Editorial)
+   Section 1: Hero Beranda (Architectural Editorial)
    ========================================================================== */
 .mentora-hero {
     position: relative;
-    padding: clamp(2.5rem, 5vw, 4.25rem) 0;
+    padding: clamp(3rem, 6vw, 5.25rem) 0 clamp(3.5rem, 6.5vw, 5.5rem);
     overflow: hidden;
     background-color: var(--color-bg-canvas);
     border-bottom: 1px solid var(--color-border-subtle);
@@ -870,58 +895,65 @@ a {
 
 .mentora-hero-title {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 3.5vw, 3rem);
-    font-weight: 700;
+    font-optical-sizing: auto;
+    font-size: clamp(2.35rem, 4.1vw, 3.5rem);
+    font-weight: 600;
     color: var(--palette-midnight);
     letter-spacing: -0.028em;
-    line-height: 1.13;
-    margin-bottom: var(--primitive-space-4);
+    line-height: 1.09;
+    margin-bottom: 1.25rem;
 }
 
 .mentora-hero-highlight {
-    color: var(--palette-herb-deep);
-    text-decoration: underline;
-    text-decoration-color: var(--palette-marigold);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 6px;
+    color: var(--palette-brass-deep);
+    font-style: italic;
+    font-weight: 500;
+    text-decoration: none;
 }
 
 .mentora-ledger-strip {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--primitive-space-4);
-    margin-top: var(--primitive-space-6);
-    padding-top: var(--primitive-space-5);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--color-border-strong);
 }
 
 .mentora-ledger-item {
-    border-left: 2px solid var(--palette-celeste);
-    padding-left: 0.85rem;
+    border-left: none;
+    padding-left: 0;
+    position: relative;
+}
+
+.mentora-ledger-item + .mentora-ledger-item {
+    border-left: 1px solid var(--color-border-subtle);
+    padding-left: 1.25rem;
 }
 
 .mentora-ledger-value {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.02rem;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: 1.22rem;
     color: var(--palette-midnight);
-    line-height: 1.25;
-    margin-bottom: 0.2rem;
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
 }
 
 .mentora-ledger-label {
-    font-size: 0.8rem;
+    font-size: 0.81rem;
     color: var(--color-text-muted);
-    line-height: 1.45;
+    line-height: 1.5;
     margin-bottom: 0;
 }
 
 /* ==========================================================================
-   Section 2: Panel Workbench (Tanpa overflow:hidden agar focus ring aman)
+   Section 2: Panel Workbench (Crisp Single-Layer Porcelain Instrument)
    ========================================================================== */
 .mentora-workbench {
     background-color: var(--workbench-bg);
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--workbench-radius);
     box-shadow: var(--workbench-shadow);
 }
@@ -936,11 +968,11 @@ a {
 }
 
 .mentora-workbench-header {
-    background-color: var(--palette-lionsmane-soft);
+    background-color: var(--color-bg-surface);
     border-bottom: 1px solid var(--color-border-subtle);
     border-top-left-radius: calc(var(--workbench-radius) - 1px);
     border-top-right-radius: calc(var(--workbench-radius) - 1px);
-    padding: 0.95rem 1.25rem;
+    padding: 1.1rem 1.4rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -948,57 +980,76 @@ a {
 }
 
 .mentora-workbench-title {
-    font-family: var(--font-display);
-    font-size: 0.96rem;
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     color: var(--palette-midnight);
     margin: 0;
 }
 
 .mentora-workbench-subtitle {
-    font-size: 0.78rem;
+    font-size: 0.81rem;
     color: var(--color-text-muted);
-    margin: 0.12rem 0 0;
+    margin: 0.16rem 0 0;
 }
 
 .mentora-workbench-body {
-    padding: 1.25rem;
+    padding: 1.4rem;
     border-bottom-left-radius: calc(var(--workbench-radius) - 1px);
     border-bottom-right-radius: calc(var(--workbench-radius) - 1px);
 }
 
-/* Alur Minimalis Step Strip (Digunakan di Dasbor & Beranda) */
+/* Signature Adaptive Path Rail (Continuous Horizontal Track, Zero Nested Boxes) */
 .mentora-flow-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.65rem;
-    background-color: var(--palette-lionsmane-soft);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--primitive-radius-md);
-    padding: 0.75rem;
+    gap: 0;
+    background-color: transparent;
+    border: none;
+    border-top: 1px solid var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+    border-radius: 0;
+    padding: 0;
 }
 
 .mentora-flow-step {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.45rem 0.65rem;
-    border-radius: var(--primitive-radius-sm);
-    background-color: var(--color-bg-surface);
-    border: 1px solid var(--color-border-subtle);
-    font-size: 0.8rem;
-    color: var(--color-text-secondary);
+    gap: 0.65rem;
+    padding: 0.85rem 0.9rem;
+    border-radius: 0;
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    transition: color var(--primitive-duration-fast) var(--primitive-ease-out),
+                border-color var(--primitive-duration-fast) var(--primitive-ease-out),
+                background-color var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+.mentora-flow-step + .mentora-flow-step::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 28%;
+    bottom: 28%;
+    width: 1px;
+    background-color: var(--color-border-subtle);
 }
 
 .mentora-flow-step.is-done {
-    background-color: var(--palette-herb-soft);
-    border-color: var(--color-status-success-border);
+    background-color: transparent;
+    border-bottom-color: transparent;
     color: var(--palette-herb-deep);
 }
 
 .mentora-flow-step.is-current {
-    background-color: var(--palette-celeste-soft);
-    border-color: var(--palette-midnight);
+    background-color: rgba(10, 37, 51, 0.03);
+    border-bottom-color: var(--palette-brass);
     color: var(--palette-midnight);
     font-weight: 600;
 }
@@ -1007,11 +1058,12 @@ a {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background-color: var(--palette-lionsmane);
-    border: 1px solid var(--color-border-strong);
-    color: var(--palette-midnight);
-    font-size: 0.75rem;
+    background-color: transparent;
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-text-muted);
+    font-size: 0.72rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1027,12 +1079,10 @@ a {
 a.mentora-flow-step {
     text-decoration: none;
     min-height: var(--touch-target-min);
-    transition: border-color var(--primitive-duration-fast) var(--primitive-ease-out),
-                background-color var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
 a.mentora-flow-step:hover {
-    border-color: var(--palette-midnight);
+    background-color: rgba(10, 37, 51, 0.025);
     color: var(--palette-midnight);
 }
 
@@ -1163,38 +1213,73 @@ html:not(.js-sliding-ready) .mentora-sim-goal-btn.active {
 
 .mentora-rec-box {
     background-color: var(--palette-celeste-soft);
-    border: none;
-    border-radius: var(--primitive-radius-sm);
-    padding: 0.95rem 1rem;
+    border: 1px solid rgba(10, 37, 51, 0.06);
+    border-radius: var(--primitive-radius-md);
+    padding: 1.15rem 1.25rem;
 }
 
 .mentora-rec-box[data-mapel] {
     background-color: var(--mapel-bg);
+    border-color: rgba(10, 37, 51, 0.06);
 }
 
 .mentora-module-track {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    padding-left: 1.35rem;
+}
+
+.mentora-module-track::before {
+    content: "";
+    position: absolute;
+    left: 0.42rem;
+    top: 1.25rem;
+    bottom: 1.25rem;
+    width: 1.5px;
+    background-color: var(--color-border-strong);
 }
 
 .mentora-module-node {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--primitive-space-3);
-    padding: 0.72rem 0.95rem;
+    padding: 0.78rem 1rem;
     border-radius: var(--primitive-radius-sm);
-    border: none;
-    background-color: var(--palette-lionsmane-soft);
+    border: 1px solid var(--color-border-subtle);
+    background-color: var(--color-bg-surface);
+}
+
+.mentora-module-node::before {
+    content: "";
+    position: absolute;
+    left: -1.17rem;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background-color: var(--primitive-linen-300);
+    border: 2px solid var(--color-bg-surface);
+    box-shadow: 0 0 0 1px var(--color-border-strong);
 }
 
 .mentora-module-node.is-unlocked {
     background-color: var(--color-status-success-bg);
+    border-color: rgba(27, 94, 66, 0.16);
+}
+
+.mentora-module-node.is-unlocked::before {
+    background-color: var(--palette-herb-deep);
+    box-shadow: 0 0 0 1px var(--palette-herb-deep);
 }
 
 .mentora-module-node.is-locked {
-    background-color: var(--palette-lionsmane-soft);
+    background-color: var(--primitive-linen-50);
+    border-color: var(--color-border-subtle);
 }
 
 .mentora-module-desc {
@@ -1976,12 +2061,12 @@ html:not(.js-sliding-ready) .mentora-calc-mode-btn.active {
 
 /* Panel Nota Estimasi Tagihan (Midnight #013D5A) */
 .mentora-calc-panel {
-    background-color: var(--palette-midnight);
+    background: linear-gradient(165deg, #0D2D3D 0%, var(--palette-midnight) 55%, #061A24 100%);
     color: var(--palette-lionsmane);
     border-radius: var(--card-radius);
-    padding: var(--primitive-space-6);
+    padding: 1.75rem;
     box-shadow: var(--primitive-shadow-lg);
-    border: 1px solid var(--palette-midnight-deep);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .mentora-calc-title-box {
@@ -2311,26 +2396,44 @@ select.form-select::picker-icon,
     background-color: var(--primitive-linen-200);
 }
 
-/* LMS Workspace Surfaces */
+/* LMS Workspace Surfaces — Open Architectural Header & Flattened Rows */
 .mentora-workspace-header {
-    background-color: var(--color-bg-surface);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--card-radius);
-    padding: 1.3rem 1.5rem;
-    margin-bottom: var(--primitive-space-5);
-    box-shadow: var(--card-shadow);
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0.75rem 0 0;
+    margin-bottom: 1.75rem;
+    box-shadow: none;
 }
 
 .mentora-workspace-header[data-mapel] {
-    border-color: var(--mapel-border);
+    border: 1px solid var(--mapel-border);
+    border-radius: var(--card-radius);
     background-color: var(--mapel-bg);
+    padding: 1.35rem 1.5rem;
+}
+
+.mentora-workspace-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+}
+
+.mentora-workspace-meta-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background-color: var(--color-border-strong);
 }
 
 .mentora-panel-card {
     background-color: var(--color-bg-surface);
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--card-radius);
-    padding: 1.3rem 1.45rem;
+    padding: 1.4rem 1.5rem;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -2344,7 +2447,7 @@ select.form-select::picker-icon,
 }
 
 .mentora-panel-subtle {
-    background-color: var(--palette-lionsmane-soft);
+    background-color: var(--primitive-linen-50);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--primitive-radius-md);
     padding: 0.95rem 1.1rem;
@@ -2355,8 +2458,63 @@ select.form-select::picker-icon,
     border-color: var(--mapel-border);
 }
 
+/* Flattened hairline list for Dashboard progress, subscriptions & notifications */
+.mentora-clean-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.mentora-clean-row {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.mentora-clean-row:first-child {
+    padding-top: 0.25rem;
+}
+
+.mentora-clean-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0.15rem;
+}
+
+.mentora-status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.mentora-status-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+.mentora-status-dot.is-active {
+    color: var(--color-status-success-fg);
+}
+
+.mentora-status-dot.is-active::before {
+    background-color: var(--color-status-success-fg);
+}
+
+.mentora-status-dot.is-unread {
+    color: var(--palette-brass-deep);
+}
+
+.mentora-status-dot.is-unread::before {
+    background-color: var(--palette-brass);
+}
+
 .mentora-empty-state {
-    background-color: var(--palette-lionsmane-soft);
+    background-color: var(--primitive-linen-50);
     border: 1px dashed var(--color-border-strong);
     border-radius: var(--primitive-radius-md);
     padding: 1.5rem 1.25rem;
@@ -2367,16 +2525,26 @@ select.form-select::picker-icon,
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.85rem;
-    padding: 0.85rem 1rem;
-    border-radius: var(--primitive-radius-md);
-    border: 1px solid var(--color-border-subtle);
-    background-color: var(--color-bg-surface);
+    gap: 1rem;
+    padding: 0.95rem 0.25rem;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    background-color: transparent;
+}
+
+.mentora-notif-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0.25rem;
 }
 
 .mentora-notif-item.is-unread {
-    background-color: var(--palette-celeste-soft);
-    border-color: var(--palette-celeste);
+    background-color: rgba(184, 115, 51, 0.045);
+    border-radius: var(--primitive-radius-sm);
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+    border-bottom-color: transparent;
+    margin-bottom: 0.35rem;
 }
 
 .mentora-table-scroll-hint {
@@ -2417,8 +2585,8 @@ select.form-select::picker-icon,
 
 .mentora-progress-bar-track {
     width: 100%;
-    height: 0.5rem;
-    background-color: var(--primitive-linen-200);
+    height: 0.375rem;
+    background-color: var(--primitive-linen-100);
     border-radius: var(--primitive-radius-pill);
     overflow: hidden;
 }
@@ -2609,10 +2777,22 @@ select.form-select::picker-icon,
 @media (max-width: 991.98px) {
     .mentora-ledger-strip {
         grid-template-columns: 1fr;
-        gap: var(--primitive-space-3);
+        gap: 0.95rem;
+    }
+    .mentora-ledger-item + .mentora-ledger-item {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--color-border-subtle);
+        padding-top: 0.95rem;
     }
     .mentora-flow-strip {
         grid-template-columns: repeat(2, 1fr);
+    }
+    .mentora-flow-step:nth-child(odd)::before {
+        display: none;
+    }
+    .mentora-flow-step:nth-child(n+3) {
+        border-top: 1px solid var(--color-border-subtle);
     }
     .mentora-role-tab-group,
     .mentora-filter-pill-group {
@@ -2631,18 +2811,26 @@ select.form-select::picker-icon,
 
 @media (max-width: 575.98px) {
     .mentora-hero-title {
-        font-size: 1.82rem;
+        font-size: 2rem;
     }
     .mentora-flow-strip {
         grid-template-columns: 1fr;
+    }
+    .mentora-flow-step + .mentora-flow-step::before {
+        display: none;
+    }
+    .mentora-flow-step + .mentora-flow-step {
+        border-top: 1px solid var(--color-border-subtle);
     }
     .mentora-workbench-body,
     .mentora-calc-panel,
     .mentora-single-paket-card,
     .mentora-role-highlight,
-    .mentora-workspace-header,
     .mentora-panel-card {
         padding: 1rem 1.05rem;
+    }
+    .mentora-workspace-header {
+        padding: 0.5rem 0 0;
     }
     .mentora-panel-card.has-banner {
         padding: 0;
