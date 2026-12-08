@@ -73,33 +73,69 @@
                         <form method="post" novalidate id="keranjangForm">
                             {% csrf_token %}
                             <div class="mb-3">
-                                <label for="{{ form.kode_paket.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
-                                    {{ form.kode_paket.label }}
+                                <label for="jsPilihPaketSelect" class="form-label small fw-bold text-dark mb-1">
+                                    Pilih Paket Belajar
+                                </label>
+                                <select id="jsPilihPaketSelect" class="form-select mentora-form-control mb-2">
+                                    <option value="">-- Pilih paket bundel atau satuan --</option>
+                                    <optgroup label="Paket Bundel Hemat">
+                                        {% for p in daftar_paket %}
+                                            {% if p.jenis == 'bundel' %}
+                                                <option value="{{ p.kode }}">{{ p.nama }} ({{ p.kode }}) &mdash; {{ p.harga_per_bulan|rupiah }}/bln</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </optgroup>
+                                    <optgroup label="Mata Pelajaran Satuan">
+                                        {% for p in daftar_paket %}
+                                            {% if p.jenis != 'bundel' %}
+                                                <option value="{{ p.kode }}">{{ p.nama }} ({{ p.kode }}) &mdash; {{ p.harga_per_bulan|rupiah }}/bln</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </optgroup>
+                                </select>
+                                <label for="{{ form.kode_paket.id_for_label }}" class="form-label small text-secondary mb-1">
+                                    Atau ketik kode paket langsung ({{ form.kode_paket.label }})
                                 </label>
                                 {{ form.kode_paket }}
                                 {% if form.kode_paket.errors %}
                                     <div class="mentora-field-error" role="alert">{% for err in form.kode_paket.errors %}<span>{{ err }}</span>{% endfor %}</div>
                                 {% endif %}
                                 <div class="form-text small text-secondary">
-                                    Belum memilih kode? <a href="{% url 'katalog_paket' %}" class="fw-semibold text-primary">Pilih dari Katalog Paket</a>.
+                                    Ingin membandingkan cakupan mapel? <a href="{% url 'katalog_paket' %}" class="fw-semibold text-primary">Lihat Katalog Paket</a>.
                                 </div>
                             </div>
 
-                            <div class="mb-4">
+                            <div class="mb-3">
                                 <label for="{{ form.durasi_bulan.id_for_label }}" class="form-label small fw-bold text-dark mb-1">
                                     {{ form.durasi_bulan.label }}
                                 </label>
+                                <div class="d-flex flex-wrap gap-2 mb-2" role="group" aria-label="Pilihan cepat durasi langganan">
+                                    <button type="button" class="mentora-quick-chip js-durasi-chip" data-durasi="1">1 Bulan</button>
+                                    <button type="button" class="mentora-quick-chip js-durasi-chip" data-durasi="3">3 Bulan</button>
+                                    <button type="button" class="mentora-quick-chip js-durasi-chip" data-durasi="6">6 Bulan</button>
+                                    <button type="button" class="mentora-quick-chip js-durasi-chip" data-durasi="12">12 Bulan (Hemat 20%)</button>
+                                </div>
                                 {{ form.durasi_bulan }}
                                 {% if form.durasi_bulan.errors %}
                                     <div class="mentora-field-error" role="alert">{% for err in form.durasi_bulan.errors %}<span>{{ err }}</span>{% endfor %}</div>
                                 {% endif %}
                             </div>
 
+                            <div class="mentora-panel-subtle mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                                <div>
+                                    <span class="text-secondary">Tagihan akan dikirim ke email orang tua:</span>
+                                    <strong class="font-mono-code text-dark d-block d-sm-inline ms-sm-1">{{ user.profil_siswa.email_orang_tua|default:user.email }}</strong>
+                                </div>
+                                <a href="{% url 'profil_siswa' %}" class="fw-semibold text-primary text-decoration-none">Ubah di Profil</a>
+                            </div>
+
                             <div class="d-flex flex-wrap gap-2">
-                                <button type="submit" name="aksi" value="hitung" class="btn btn-mentora-outline">
-                                    Hitung Rincian
-                                </button>
-                                <button type="submit" name="aksi" value="buat_tagihan" class="btn btn-mentora-primary flex-grow-1">
+                                <noscript>
+                                    <button type="submit" name="aksi" value="hitung" class="btn btn-mentora-outline">
+                                        Hitung Rincian
+                                    </button>
+                                </noscript>
+                                <button type="submit" name="aksi" value="buat_tagihan" data-loading-text="Membuat Tagihan..." class="btn btn-mentora-primary flex-grow-1">
                                     Buat Tagihan &amp; Kirim ke Email Orang Tua
                                 </button>
                             </div>
@@ -156,6 +192,7 @@
                                         {{ rincian.total|default:0|rupiah }}
                                     </span>
                                 </div>
+                                <span id="jsKeranjangLiveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
                             </div>
                         </div>
 
@@ -183,24 +220,47 @@
         {% endfor %}
     };
     var inputKode = document.getElementById("{{ form.kode_paket.id_for_label }}");
+    var selectPaket = document.getElementById("jsPilihPaketSelect");
     var inputDurasi = document.getElementById("{{ form.durasi_bulan.id_for_label }}");
+    var durasiChips = Array.prototype.slice.call(document.querySelectorAll(".js-durasi-chip"));
     var elNama = document.getElementById("jsNamaPaket");
     var elHarga = document.getElementById("jsHargaBulan");
     var elSub = document.getElementById("jsSubtotal");
     var elDisk = document.getElementById("jsDiskon");
     var elTot = document.getElementById("jsTotal");
     var elBadge = document.getElementById("jsBadgeDiskon");
+    var elLive = document.getElementById("jsKeranjangLiveStatus");
 
     function formatRp(n) {
         return "Rp " + Number(n || 0).toLocaleString("id-ID");
     }
 
-    function hitungPratinjau() {
+    function hitungPratinjau(announce) {
         if (!inputKode || !inputDurasi) return;
         var kode = (inputKode.value || "").trim().toUpperCase();
+        if (selectPaket) {
+            selectPaket.value = petaPaket[kode] ? kode : "";
+        }
         var durasi = parseInt(inputDurasi.value, 10);
+        durasiChips.forEach(function (chip) {
+            var active = parseInt(chip.getAttribute("data-durasi"), 10) === durasi;
+            chip.setAttribute("aria-pressed", active ? "true" : "false");
+            chip.style.borderColor = active ? "var(--palette-midnight)" : "";
+            chip.style.backgroundColor = active ? "var(--palette-celeste)" : "";
+        });
         var info = petaPaket[kode];
-        if (!info || isNaN(durasi) || durasi < 1 || durasi > 12) return;
+        var durasiValid = !isNaN(durasi) && durasi >= 1 && durasi <= 12;
+        if (!info || !durasiValid) {
+            if (elNama) {
+                elNama.textContent = !kode ? "-" : (!info ? "Kode paket belum valid" : kode + " \u2014 " + info.nama);
+            }
+            if (elHarga) elHarga.textContent = info ? formatRp(info.harga) : formatRp(0);
+            if (elSub) elSub.textContent = formatRp(0);
+            if (elDisk) elDisk.textContent = "- " + formatRp(0);
+            if (elTot) elTot.textContent = formatRp(0);
+            if (elBadge) elBadge.textContent = kode ? "Periksa Input" : "Tarif Resmi";
+            return;
+        }
         var subtotal = info.harga * durasi;
         var persen = durasi === 12 ? 20 : 0;
         var diskon = Math.floor((subtotal * persen) / 100);
@@ -211,11 +271,26 @@
         if (elDisk) elDisk.textContent = "- " + formatRp(diskon);
         if (elTot) elTot.textContent = formatRp(total);
         if (elBadge) elBadge.textContent = persen > 0 ? "Diskon 20%" : "Tarif Resmi";
+        if (announce && elLive) {
+            elLive.textContent = info.nama + ", " + durasi + " bulan, total tagihan " + formatRp(total) + ".";
+        }
     }
 
-    if (inputKode) inputKode.addEventListener("input", hitungPratinjau);
-    if (inputDurasi) inputDurasi.addEventListener("input", hitungPratinjau);
-    hitungPratinjau();
+    if (selectPaket) {
+        selectPaket.addEventListener("change", function () {
+            if (inputKode) inputKode.value = selectPaket.value;
+            hitungPratinjau(true);
+        });
+    }
+    durasiChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            if (inputDurasi) inputDurasi.value = chip.getAttribute("data-durasi") || "12";
+            hitungPratinjau(true);
+        });
+    });
+    if (inputKode) inputKode.addEventListener("input", function () { hitungPratinjau(true); });
+    if (inputDurasi) inputDurasi.addEventListener("input", function () { hitungPratinjau(true); });
+    hitungPratinjau(false);
 })();
 </script>
 {% endblock %}

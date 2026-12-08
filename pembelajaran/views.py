@@ -189,13 +189,38 @@ def detail_mapel_view(request, kode_mapel: str):
     for mod in Modul.objects.filter(mapel=mapel_obj).prefetch_related("materi", "kuis", "tugas").order_by("urutan", "id"):
         terkunci = mod.apakah_terkunci(siswa)
         materi_items = [{"obj": mat, "selesai": mat.id in id_selesai} for mat in mod.materi.all()]
+        selesai_count = sum(1 for mi in materi_items if mi["selesai"])
+        kuis_list_raw = list(mod.kuis.filter(jenis=JenisKuis.LATIHAN))
+        kuis_items = []
+        for k_obj in kuis_list_raw:
+            p_qs = PercobaanKuis.objects.filter(siswa=siswa, kuis=k_obj)
+            terbaik_oto = p_qs.aggregate(m=Max("skor_otomatis"))["m"]
+            terbaru = p_qs.order_by("-dikumpulkan_pada", "-id").first()
+            kuis_items.append(
+                {
+                    "obj": k_obj,
+                    "skor_terbaik": terbaik_oto,
+                    "lulus_unlock": (terbaik_oto is not None and terbaik_oto >= 75),
+                    "menunggu_guru": bool(terbaru and terbaru.status == "menunggu_guru"),
+                    "percobaan_terakhir_id": terbaru.id if terbaru else None,
+                }
+            )
+        tugas_list_raw = list(mod.tugas.all())
+        tugas_items = []
+        for t_obj in tugas_list_raw:
+            kiriman = PengumpulanTugas.objects.filter(siswa=siswa, tugas=t_obj).order_by("-dikumpulkan_pada", "-id").first()
+            tugas_items.append({"obj": t_obj, "kiriman": kiriman})
         modul_data.append(
             {
                 "modul": mod,
                 "terkunci": terkunci,
                 "materi_items": materi_items,
-                "kuis_list": list(mod.kuis.filter(jenis=JenisKuis.LATIHAN)),
-                "tugas_list": list(mod.tugas.all()),
+                "selesai_count": selesai_count,
+                "total_materi": len(materi_items),
+                "kuis_list": kuis_list_raw,
+                "kuis_items": kuis_items,
+                "tugas_list": tugas_list_raw,
+                "tugas_items": tugas_items,
             }
         )
 
@@ -232,6 +257,11 @@ def detail_materi_view(request, materi_id: int):
         return redirect("detail_mapel", kode_mapel=mapel_obj.kode)
 
     sudah_selesai = ProgresMateri.objects.filter(siswa=siswa, materi=materi_obj).exists()
+    materi_semodul = list(Materi.objects.filter(modul=materi_obj.modul).order_by("urutan", "id"))
+    idx_skrg = next((i for i, m in enumerate(materi_semodul) if m.id == materi_obj.id), 0)
+    materi_sebelumnya = materi_semodul[idx_skrg - 1] if idx_skrg > 0 else None
+    materi_berikutnya = materi_semodul[idx_skrg + 1] if idx_skrg + 1 < len(materi_semodul) else None
+    kuis_modul = Kuis.objects.filter(modul=materi_obj.modul, jenis=JenisKuis.LATIHAN).order_by("id").first()
     return render(
         request,
         "pembelajaran/materi.html",
@@ -239,6 +269,9 @@ def detail_materi_view(request, materi_id: int):
             "materi": materi_obj,
             "mapel": mapel_obj,
             "sudah_selesai": sudah_selesai,
+            "materi_sebelumnya": materi_sebelumnya,
+            "materi_berikutnya": materi_berikutnya,
+            "kuis_modul": kuis_modul,
         },
     )
 
@@ -644,15 +677,39 @@ def form_penilaian_view(request, item_id: int, jenis_item: str = None):
                         request,
                         f"Nilai esai untuk {jawaban_obj.percobaan.siswa.nama} berhasil disimpan dan siswa telah diberi notifikasi.",
                     )
+                    if request.POST.get("aksi") == "simpan_lanjut":
+                        id_mapel_guru = list(GuruMapel.objects.filter(guru=request.user).values_list("mapel_id", flat=True))
+                        next_esai = (
+                            JawabanSiswa.objects.filter(
+                                soal__tipe="esai",
+                                poin__isnull=True,
+                                percobaan__kuis__mapel_id__in=id_mapel_guru,
+                            )
+                            .order_by("percobaan__dikumpulkan_pada")
+                            .first()
+                        )
+                        if next_esai:
+                            return redirect("form_penilaian_jenis", jenis_item="esai", item_id=next_esai.id)
                     return redirect("antrean_penilaian")
                 except ValidationError as exc:
                     pesan_galat = "; ".join(exc.messages)
             else:
                 pesan_galat = f"Masukkan skor valid antara 0 sampai {jawaban_obj.soal.bobot}."
+        id_mapel_guru = list(GuruMapel.objects.filter(guru=request.user).values_list("mapel_id", flat=True))
+        sisa_antrean = JawabanSiswa.objects.filter(
+            soal__tipe="esai", poin__isnull=True, percobaan__kuis__mapel_id__in=id_mapel_guru
+        ).count()
         return render(
             request,
             "guru/form_penilaian.html",
-            {"tipe_item": "esai", "jawaban": jawaban_obj, "form": form, "pesan_galat": pesan_galat},
+            {
+                "tipe_item": "esai",
+                "jawaban": jawaban_obj,
+                "mapel_item": jawaban_obj.percobaan.kuis.mapel,
+                "sisa_antrean": sisa_antrean,
+                "form": form,
+                "pesan_galat": pesan_galat,
+            },
         )
 
     tugas_kiriman = get_object_or_404(
@@ -677,16 +734,39 @@ def form_penilaian_view(request, item_id: int, jenis_item: str = None):
                     request,
                     f"Nilai tugas untuk {tugas_kiriman.siswa.nama} berhasil disimpan dan notifikasi dikirim.",
                 )
+                if request.POST.get("aksi") == "simpan_lanjut":
+                    id_mapel_guru = list(GuruMapel.objects.filter(guru=request.user).values_list("mapel_id", flat=True))
+                    next_tugas = (
+                        PengumpulanTugas.objects.filter(
+                            nilai__isnull=True,
+                            tugas__modul__mapel_id__in=id_mapel_guru,
+                        )
+                        .order_by("dikumpulkan_pada")
+                        .first()
+                    )
+                    if next_tugas:
+                        return redirect("form_penilaian_jenis", jenis_item="tugas", item_id=next_tugas.id)
                 return redirect("antrean_penilaian")
             except ValidationError as exc:
                 pesan_galat = "; ".join(exc.messages)
         else:
             pesan_galat = "Masukkan nilai tugas bulat antara 0 sampai 100."
 
+    id_mapel_guru = list(GuruMapel.objects.filter(guru=request.user).values_list("mapel_id", flat=True))
+    sisa_antrean = PengumpulanTugas.objects.filter(
+        nilai__isnull=True, tugas__modul__mapel_id__in=id_mapel_guru
+    ).count()
     return render(
         request,
         "guru/form_penilaian.html",
-        {"tipe_item": "tugas", "pengumpulan": tugas_kiriman, "form": form, "pesan_galat": pesan_galat},
+        {
+            "tipe_item": "tugas",
+            "pengumpulan": tugas_kiriman,
+            "mapel_item": tugas_kiriman.tugas.modul.mapel,
+            "sisa_antrean": sisa_antrean,
+            "form": form,
+            "pesan_galat": pesan_galat,
+        },
     )
 
 

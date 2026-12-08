@@ -31,14 +31,14 @@
                     <div class="col-sm-6">
                         <div class="mentora-stat-tile text-center">
                             <div class="mentora-stat-label mb-1">Skor Otomatis (PG &amp; Isian)</div>
-                            <div class="mentora-stat-value text-primary">{{ percobaan.skor_otomatis|default:"0" }}</div>
+                            <div class="mentora-stat-value text-primary">{{ percobaan.skor_otomatis|default:"0" }} <span class="fs-6 fw-normal text-secondary">/ 100</span></div>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="mentora-stat-tile text-center">
                             <div class="mentora-stat-label mb-1">Skor Akhir (Termasuk Esai)</div>
                             <div class="mentora-stat-value">
-                                {% if percobaan.skor_akhir != None %}{{ percobaan.skor_akhir }}{% else %}<span class="fs-6 text-secondary">Menunggu Guru</span>{% endif %}
+                                {% if percobaan.skor_akhir != None %}{{ percobaan.skor_akhir }} <span class="fs-6 fw-normal text-secondary">/ 100</span>{% else %}<span class="fs-6 text-secondary">Menunggu Guru</span>{% endif %}
                             </div>
                         </div>
                     </div>
@@ -58,12 +58,23 @@
                 <h2 class="h6 fw-bold mb-2">Rincian Jawaban per Butir Soal</h2>
                 <div class="d-flex flex-column gap-2 mb-4">
                     {% for jwb in rincian_jawaban %}
-                        <div class="mentora-panel-subtle">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="mentora-panel-subtle mentora-answer-card {% if jwb.poin == None %}is-pending{% elif jwb.poin >= jwb.soal.bobot %}is-correct{% elif jwb.poin == 0 %}is-wrong{% else %}is-pending{% endif %}">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                 <span class="small fw-bold text-primary">Soal #{{ jwb.soal.urutan }} ({{ jwb.soal.get_tipe_display }})</span>
-                                <span class="badge-21st font-tabular">
-                                    {% if jwb.poin != None %}{{ jwb.poin }} / {{ jwb.soal.bobot }} Poin{% else %}Menunggu Guru (Maks {{ jwb.soal.bobot }}){% endif %}
-                                </span>
+                                <div class="d-flex align-items-center gap-1">
+                                    {% if jwb.poin == None %}
+                                        <span class="badge-21st badge-21st-warning">Menunggu Guru</span>
+                                    {% elif jwb.poin >= jwb.soal.bobot %}
+                                        <span class="badge-21st badge-21st-emerald">Benar</span>
+                                    {% elif jwb.poin == 0 %}
+                                        <span class="badge-21st badge-21st-danger">Perlu Diperbaiki</span>
+                                    {% else %}
+                                        <span class="badge-21st badge-21st-warning">Sebagian Benar</span>
+                                    {% endif %}
+                                    <span class="badge-21st font-tabular">
+                                        {% if jwb.poin != None %}{{ jwb.poin }} / {{ jwb.soal.bobot }} Poin{% else %}Maks {{ jwb.soal.bobot }} Poin{% endif %}
+                                    </span>
+                                </div>
                             </div>
                             <div class="small fw-semibold text-dark mb-1">{{ jwb.soal.pertanyaan }}</div>
                             <div class="small text-secondary">
@@ -84,9 +95,15 @@
                 </div>
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                    <a href="{% url 'detail_mapel' percobaan.kuis.mapel.kode %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Modul</a>
+                    <a href="{% url 'detail_mapel' percobaan.kuis.mapel.kode %}" class="btn {% if info_unlock or lanjutan_terbuka %}btn-mentora-primary{% else %}btn-mentora-outline{% endif %}">
+                        {% if info_unlock or lanjutan_terbuka %}
+                            Lanjut ke Modul {{ percobaan.kuis.mapel.nama }} <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
+                        {% else %}
+                            <svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Modul
+                        {% endif %}
+                    </a>
                     {% if percobaan.kuis.jenis == 'latihan' %}
-                        <a href="{% url 'kerjakan_kuis' percobaan.kuis.id %}" class="btn btn-mentora-primary">Ulangi Kuis Latihan</a>
+                        <a href="{% url 'kerjakan_kuis' percobaan.kuis.id %}" class="btn {% if info_unlock or lanjutan_terbuka %}btn-mentora-outline{% else %}btn-mentora-primary{% endif %}">Ulangi Kuis Latihan</a>
                     {% endif %}
                 </div>
             </div>

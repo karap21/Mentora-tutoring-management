@@ -118,10 +118,10 @@
                         </div>
 
                         <div class="col-12">
-                            <div class="form-check mentora-panel-subtle ps-5">
+                            <div class="form-check mentora-panel-subtle mentora-tos-check">
                                 {{ form.setuju_tos }}
                                 <label class="form-check-label small text-secondary" for="{{ form.setuju_tos.id_for_label }}">
-                                    {{ form.setuju_tos.label }} (<a href="{% url 'syarat_ketentuan' %}" class="fw-semibold text-primary">Baca Ketentuan</a>)
+                                    {{ form.setuju_tos.label }} (<a href="{% url 'syarat_ketentuan' %}" target="_blank" rel="noopener" class="fw-semibold text-primary">Baca Ketentuan<span class="visually-hidden"> (buka di tab baru)</span></a>)
                                 </label>
                             </div>
                             {% if form.setuju_tos.errors %}

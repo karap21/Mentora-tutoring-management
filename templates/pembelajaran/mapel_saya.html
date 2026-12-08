@@ -5,16 +5,8 @@
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="mapelSayaHeading">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <h1 id="mapelSayaHeading" class="h3 fw-bold mb-1">Mata Pelajaran Saya</h1>
-                <p class="text-secondary small mb-0">Daftar mata pelajaran dari gabungan seluruh langganan aktif kamu saat ini.</p>
-            </div>
-            <div class="d-flex gap-2">
-                <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-plus" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-plus"/></svg> Tambah Paket</a>
-                <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Dasbor</a>
-            </div>
-        </div>
+        <h1 id="mapelSayaHeading" class="h3 fw-bold mb-1">Mata Pelajaran Saya</h1>
+        <p class="text-secondary small mb-0">Daftar mata pelajaran dari gabungan seluruh langganan aktif kamu saat ini.</p>
     </section>
 
     <div class="row g-3 mb-4">

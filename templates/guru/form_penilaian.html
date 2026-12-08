@@ -5,9 +5,15 @@
 {% block content %}
 <div class="row justify-content-center py-2">
     <div class="col-lg-8">
-        <section class="mentora-workbench" aria-labelledby="formNilaiHeading">
-            <div class="mentora-workbench-header flex-wrap gap-2">
+        <section class="mentora-workbench" {% if mapel_item %}data-mapel="{{ mapel_item.kode }}"{% endif %} aria-labelledby="formNilaiHeading">
+            <div class="mentora-workbench-header {% if mapel_item %}has-mapel-art{% endif %} flex-wrap gap-2">
                 <div>
+                    {% if mapel_item %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="mentora-mapel-code">{{ mapel_item.kode }}</span>
+                            <span class="badge-21st font-tabular">{{ sisa_antrean|default:1 }} Menunggu di Antrean</span>
+                        </div>
+                    {% endif %}
                     <h1 id="formNilaiHeading" class="h4 fw-bold mb-1">
                         {% if tipe_item == 'esai' %}Penilaian Jawaban Esai Kuis{% else %}Penilaian Berkas Tugas Mandiri{% endif %}
                     </h1>
@@ -47,12 +53,12 @@
                         <div class="small fw-bold text-primary mb-1">{{ pengumpulan.tugas.judul }} ({{ pengumpulan.tugas.modul.mapel.nama }})</div>
                         <p class="small text-secondary mb-2">{{ pengumpulan.tugas.deskripsi }}</p>
                         <a href="{{ MEDIA_URL }}{{ pengumpulan.file }}" target="_blank" rel="noopener" class="btn btn-mentora-outline py-1 px-3 small">
-                            Buka / Unduh Berkas Jawaban Siswa
+                            Buka / Unduh Berkas Jawaban Siswa<span class="visually-hidden"> (buka di tab baru)</span>
                         </a>
                     </div>
                 {% endif %}
 
-                <form method="post" novalidate>
+                <form method="post" id="formPenilaianGuru" novalidate>
                     {% csrf_token %}
                     {% for field in form %}
                         <div class="mb-3">
@@ -66,11 +72,35 @@
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
                         <a href="{% url 'antrean_penilaian' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Antrean</a>
-                        <button type="submit" class="btn btn-mentora-primary">Simpan Nilai &amp; Kirim Notifikasi</button>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" name="aksi" value="simpan" data-loading-text="Menyimpan..." class="btn {% if sisa_antrean and sisa_antrean > 1 %}btn-mentora-outline{% else %}btn-mentora-primary{% endif %}">Simpan Nilai</button>
+                            {% if sisa_antrean and sisa_antrean > 1 %}
+                                <button type="submit" name="aksi" value="simpan_lanjut" data-loading-text="Menyimpan..." class="btn btn-mentora-primary">Simpan &amp; Nilai Berikutnya <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></button>
+                            {% endif %}
+                        </div>
                     </div>
+                    <p class="small text-secondary text-end mt-2 mb-0">Pintasan: tekan <kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk menyimpan cepat.</p>
                 </form>
             </div>
         </section>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+    var form = document.getElementById("formPenilaianGuru");
+    if (!form) return;
+    form.addEventListener("keydown", function (ev) {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+            ev.preventDefault();
+            var primaryBtn = form.querySelector("button.btn-mentora-primary[type='submit']");
+            if (primaryBtn) primaryBtn.click();
+            else form.submit();
+        }
+    });
+})();
+</script>
 {% endblock %}

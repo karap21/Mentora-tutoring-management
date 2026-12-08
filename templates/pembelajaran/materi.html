@@ -22,7 +22,7 @@
                 {% endif %}
             </div>
 
-            <div class="mentora-workbench-body p-4">
+            <div class="mentora-workbench-body">
                 {% if materi.konten_teks %}
                     <div class="mentora-prose mb-4">
                         {{ materi.konten_teks|linebreaks }}
@@ -41,21 +41,42 @@
                             <div class="fw-bold small text-dark">Dokumen Materi PDF</div>
                             <div class="small text-secondary">Baca langsung di penampil bawah atau unduh ke perangkatmu</div>
                         </div>
-                        <a href="{{ MEDIA_URL }}{{ materi.file_pdf }}" class="btn btn-mentora-outline" download>
-                            Unduh PDF
-                        </a>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ MEDIA_URL }}{{ materi.file_pdf }}" target="_blank" rel="noopener" class="btn btn-mentora-outline">
+                                Buka di Tab Baru<span class="visually-hidden"> (tab baru)</span>
+                            </a>
+                            <a href="{{ MEDIA_URL }}{{ materi.file_pdf }}" class="btn btn-mentora-outline" download>
+                                Unduh PDF
+                            </a>
+                        </div>
                     </div>
                     <iframe src="{{ MEDIA_URL }}{{ materi.file_pdf }}" title="Penampil PDF {{ materi.judul }}" class="mentora-pdf-frame mb-4"></iframe>
                 {% endif %}
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                    <a href="{% url 'detail_mapel' mapel.kode %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke {{ mapel.nama }}</a>
-                    <form method="post" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-mentora-primary">
-                            {% if sudah_selesai %}Tercatat Selesai <svg class="mentora-ico mentora-ico-check" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check"/></svg>{% else %}Tandai Selesai <svg class="mentora-ico mentora-ico-check" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check"/></svg>{% endif %}
-                        </button>
-                    </form>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'detail_mapel' mapel.kode %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke {{ mapel.nama }}</a>
+                        {% if materi_sebelumnya %}
+                            <a href="{% url 'detail_materi' materi_sebelumnya.id %}" class="btn btn-mentora-outline">Materi Sebelumnya</a>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        {% if sudah_selesai %}
+                            <span class="badge-21st badge-21st-emerald py-2 px-3">Tercatat Selesai <svg class="mentora-ico mentora-ico-check" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check"/></svg></span>
+                            {% if materi_berikutnya %}
+                                <a href="{% url 'detail_materi' materi_berikutnya.id %}" class="btn btn-mentora-primary">Materi Berikutnya <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
+                            {% elif kuis_modul %}
+                                <a href="{% url 'kerjakan_kuis' kuis_modul.id %}" class="btn btn-mentora-primary">Lanjut ke Kuis <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
+                            {% endif %}
+                        {% else %}
+                            <form method="post" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" data-loading-text="Menyimpan..." class="btn btn-mentora-primary">
+                                    Tandai Selesai <svg class="mentora-ico mentora-ico-check" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-check"/></svg>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </article>

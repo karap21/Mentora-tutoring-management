@@ -212,14 +212,14 @@
                                             </div>
                                             <div class="d-flex align-items-center gap-3">
                                                 {% if mat.file_pdf %}
-                                                    <a href="{{ MEDIA_URL }}{{ mat.file_pdf }}" target="_blank" rel="noopener" class="mentora-inline-action text-primary">PDF</a>
+                                                    <a href="{{ MEDIA_URL }}{{ mat.file_pdf }}" target="_blank" rel="noopener" class="mentora-inline-action text-primary" aria-label="Buka berkas PDF materi {{ mat.judul }} (tab baru)">PDF</a>
                                                 {% endif %}
-                                                <form method="post" class="m-0" onsubmit="return confirm('Hapus materi &quot;{{ mat.judul|escapejs }}&quot;?');">
+                                                <form method="post" class="m-0" data-confirm-message="Hapus materi &quot;{{ mat.judul }}&quot; secara permanen?">
                                                     {% csrf_token %}
                                                     <input type="hidden" name="jenis_form" value="hapus_materi">
                                                     <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
                                                     <input type="hidden" name="materi_id" value="{{ mat.id }}">
-                                                    <button type="submit" class="btn btn-link mentora-inline-action text-danger border-0">Hapus</button>
+                                                    <button type="submit" class="btn btn-link mentora-inline-action text-danger border-0" aria-label="Hapus materi {{ mat.judul }}">Hapus</button>
                                                 </form>
                                             </div>
                                         </div>
@@ -233,12 +233,12 @@
                                     {% for tgs in mod.tugas.all %}
                                         <li class="d-flex justify-content-between align-items-center gap-3">
                                             <span><strong>{{ tgs.judul }}</strong> &mdash; Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</span>
-                                            <form method="post" class="m-0" onsubmit="return confirm('Hapus tugas &quot;{{ tgs.judul|escapejs }}&quot;?');">
+                                            <form method="post" class="m-0" data-confirm-message="Hapus tugas mandiri &quot;{{ tgs.judul }}&quot; secara permanen?">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="jenis_form" value="hapus_tugas">
                                                 <input type="hidden" name="kode_mapel" value="{{ mapel_aktif.kode }}">
                                                 <input type="hidden" name="tugas_id" value="{{ tgs.id }}">
-                                                <button type="submit" class="btn btn-link mentora-inline-action text-danger border-0">Hapus</button>
+                                                <button type="submit" class="btn btn-link mentora-inline-action text-danger border-0" aria-label="Hapus tugas {{ tgs.judul }}">Hapus</button>
                                             </form>
                                         </li>
                                     {% empty %}
@@ -263,6 +263,13 @@
 <script>
 (function () {
     "use strict";
+    var pdfInput = document.getElementById("{{ form_materi.file_pdf.id_for_label }}");
+    if (pdfInput) {
+        var pdfDesc = (pdfInput.getAttribute("aria-describedby") || "").trim();
+        if (pdfDesc.indexOf("pdfLimitHint") === -1) {
+            pdfInput.setAttribute("aria-describedby", pdfDesc ? pdfDesc + " pdfLimitHint" : "pdfLimitHint");
+        }
+    }
     /* Navigasi panah keyboard WAI-ARIA + roving tabindex untuk #adminKontenTabs (F10) */
     var tabList = document.getElementById("adminKontenTabs");
     if (tabList) {

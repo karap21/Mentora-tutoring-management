@@ -28,19 +28,42 @@
                             <div class="font-mono-code small fw-semibold text-dark">{{ user.email }}</div>
                         </div>
                     </div>
-                    <div class="col-sm-6">
-                        <div class="mentora-panel-subtle h-100">
-                            <div class="small text-secondary mb-1">Jenjang Kelas SMA</div>
-                            <div class="fw-bold text-primary">Kelas {{ user.profil_siswa.kelas|default:"XII" }} SMA</div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="mentora-panel-subtle h-100">
-                            <div class="small text-secondary mb-1">Email Orang Tua / Wali</div>
-                            <div class="font-mono-code small fw-semibold text-dark">{{ user.profil_siswa.email_orang_tua|default:"-" }}</div>
-                        </div>
-                    </div>
                 </div>
+
+                {% if user.profil_siswa %}
+                <section class="mentora-panel-subtle mb-4" aria-labelledby="editProfilHeading">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 id="editProfilHeading" class="h6 fw-bold text-dark mb-0">Pengaturan Kelas &amp; Email Orang Tua / Wali</h2>
+                            <p class="small text-secondary mb-0">Email orang tua digunakan untuk tautan pembayaran &amp; rapor progres tiap 14 hari.</p>
+                        </div>
+                        <span class="badge-21st badge-21st-primary">Kelas {{ user.profil_siswa.kelas }} SMA</span>
+                    </div>
+
+                    {% if galat_profil %}
+                        <div class="mentora-alert-danger mb-3" role="alert">{{ galat_profil }}</div>
+                    {% endif %}
+
+                    <form method="post" novalidate class="row g-3 align-items-end">
+                        {% csrf_token %}
+                        <div class="col-sm-4">
+                            <label for="id_profil_kelas" class="form-label small fw-bold text-dark mb-1">Jenjang Kelas SMA</label>
+                            <select id="id_profil_kelas" name="kelas" class="form-select mentora-form-control" aria-required="true">
+                                {% for val, label in pilihan_kelas %}
+                                    <option value="{{ val }}" {% if user.profil_siswa.kelas == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-5">
+                            <label for="id_profil_email_ortu" class="form-label small fw-bold text-dark mb-1">Email Orang Tua / Wali</label>
+                            <input type="email" id="id_profil_email_ortu" name="email_orang_tua" value="{{ user.profil_siswa.email_orang_tua }}" class="form-control mentora-form-control font-mono-code" autocomplete="email" aria-required="true">
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" data-loading-text="Menyimpan..." class="btn btn-mentora-primary w-100">Simpan Profil</button>
+                        </div>
+                    </form>
+                </section>
+                {% endif %}
 
                 <div class="mentora-rec-box mb-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">

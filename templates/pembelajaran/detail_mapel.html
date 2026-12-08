@@ -63,7 +63,12 @@
                             {% endif %}
                             <div>
                                 <h2 class="mentora-workbench-title mb-0">{{ item.modul.judul }}</h2>
-                                <p class="mentora-workbench-subtitle mb-0">Level: {{ item.modul.get_level_display }} &middot; Urutan #{{ item.modul.urutan }}</p>
+                                <p class="mentora-workbench-subtitle mb-0">
+                                    Level: {{ item.modul.get_level_display }} &middot; Urutan #{{ item.modul.urutan }}
+                                    {% if not item.terkunci and item.total_materi %}
+                                        &middot; <span class="font-tabular">{{ item.selesai_count }}/{{ item.total_materi }} materi selesai</span>
+                                    {% endif %}
+                                </p>
                             </div>
                         </div>
                         {% if item.terkunci %}
@@ -100,7 +105,7 @@
                                                     {% endif %}
                                                 </div>
                                                 <a href="{% url 'detail_materi' mat.obj.id %}" class="btn btn-mentora-outline py-1 px-3 small">
-                                                    Pelajari
+                                                    {% if mat.selesai %}Baca Ulang{% else %}Pelajari{% endif %}
                                                 </a>
                                             </div>
                                         {% empty %}
@@ -112,26 +117,60 @@
                                 <div class="col-lg-6">
                                     <h3 class="h6 fw-bold text-dark mb-2">Kuis Latihan &amp; Tugas Mandiri</h3>
                                     <div class="d-flex flex-column gap-2">
-                                        {% for kuis in item.kuis_list %}
-                                            <div class="mentora-panel-subtle d-flex justify-content-between align-items-center gap-2">
+                                        {% for k in item.kuis_items %}
+                                            <div class="mentora-panel-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
                                                 <div>
-                                                    <div class="fw-semibold small text-dark">{{ kuis.judul }}</div>
-                                                    <span class="small text-secondary">Boleh diulang; nilai tertinggi disimpan</span>
+                                                    <div class="fw-semibold small text-dark">{{ k.obj.judul }}</div>
+                                                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                                        {% if k.skor_terbaik != None %}
+                                                            <span class="badge-21st {% if k.lulus_unlock %}badge-21st-emerald{% else %}badge-21st-warning{% endif %} font-tabular">
+                                                                Terbaik: {{ k.skor_terbaik|floatformat:0 }} / 100
+                                                            </span>
+                                                            {% if item.modul.level == 'dasar' %}
+                                                                {% if k.lulus_unlock %}
+                                                                    <span class="badge-21st badge-21st-emerald">Lulus &ge; 75</span>
+                                                                {% else %}
+                                                                    <span class="badge-21st badge-21st-warning">Perlu &ge; 75</span>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="small text-secondary">Belum dikerjakan &middot; nilai tertinggi disimpan</span>
+                                                        {% endif %}
+                                                        {% if k.menunggu_guru %}
+                                                            <span class="badge-21st badge-21st-primary">Menunggu Nilai Esai</span>
+                                                        {% endif %}
+                                                    </div>
                                                 </div>
-                                                <a href="{% url 'kerjakan_kuis' kuis.id %}" class="btn btn-mentora-primary py-1 px-3 small">
-                                                    Kerjakan Kuis
-                                                </a>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    {% if k.percobaan_terakhir_id %}
+                                                        <a href="{% url 'hasil_kuis' k.percobaan_terakhir_id %}" class="btn btn-mentora-outline py-1 px-3 small">Hasil</a>
+                                                    {% endif %}
+                                                    <a href="{% url 'kerjakan_kuis' k.obj.id %}" class="btn btn-mentora-primary py-1 px-3 small">
+                                                        {% if k.skor_terbaik != None %}Ulangi Kuis{% else %}Kerjakan Kuis{% endif %}
+                                                    </a>
+                                                </div>
                                             </div>
                                         {% endfor %}
 
-                                        {% for tgs in item.tugas_list %}
-                                            <div class="mentora-panel-subtle d-flex justify-content-between align-items-center gap-2">
+                                        {% for t in item.tugas_items %}
+                                            <div class="mentora-panel-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
                                                 <div>
-                                                    <div class="fw-semibold small text-dark">{{ tgs.judul }}</div>
-                                                    <span class="small text-secondary font-tabular">Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</span>
+                                                    <div class="fw-semibold small text-dark">{{ t.obj.judul }}</div>
+                                                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                                        <span class="small text-secondary font-tabular">Tenggat: {{ t.obj.tenggat|date:"d M Y, H:i" }}</span>
+                                                        {% if t.kiriman %}
+                                                            {% if t.kiriman.nilai != None %}
+                                                                <span class="badge-21st badge-21st-emerald font-tabular">Nilai: {{ t.kiriman.nilai }}/100</span>
+                                                            {% else %}
+                                                                <span class="badge-21st badge-21st-primary">Menunggu Guru</span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="badge-21st">Belum Dikumpulkan</span>
+                                                        {% endif %}
+                                                    </div>
                                                 </div>
-                                                <a href="{% url 'detail_tugas' tgs.id %}" class="btn btn-mentora-outline py-1 px-3 small">
-                                                    Unggah Tugas
+                                                <a href="{% url 'detail_tugas' t.obj.id %}" class="btn btn-mentora-outline py-1 px-3 small">
+                                                    {% if t.kiriman %}Lihat / Unggah Ulang{% else %}Unggah Tugas{% endif %}
                                                 </a>
                                             </div>
                                         {% endfor %}

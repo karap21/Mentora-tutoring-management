@@ -24,6 +24,20 @@
         </div>
     </section>
 
+    {% if pantauan_per_mapel %}
+    <div class="mentora-panel-subtle mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="flex-grow-1" style="min-width: 220px;">
+            <label for="jsGuruCariSiswa" class="visually-hidden">Cari nama atau email siswa</label>
+            <input type="search" id="jsGuruCariSiswa" class="form-control mentora-form-control" placeholder="Cari nama atau email siswa...">
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Filter status siswa">
+            <button type="button" class="mentora-quick-chip js-guru-filter" data-filter="all" aria-pressed="true">Semua</button>
+            <button type="button" class="mentora-quick-chip js-guru-filter" data-filter="locked" aria-pressed="false">Lanjutan Terkunci</button>
+            <button type="button" class="mentora-quick-chip js-guru-filter" data-filter="low" aria-pressed="false">Progres &lt; 50%</button>
+        </div>
+    </div>
+    {% endif %}
+
     <div class="d-flex flex-column gap-4">
         {% for blok in pantauan_per_mapel %}
             <section class="mentora-workbench" data-mapel="{{ blok.mapel.kode }}">
@@ -54,7 +68,7 @@
                                 </thead>
                                 <tbody>
                                     {% for item in blok.daftar_siswa %}
-                                        <tr>
+                                        <tr class="js-guru-siswa-row" data-search="{{ item.siswa.nama|lower }} {{ item.siswa.email|lower }}" data-locked="{% if not item.lanjutan_terbuka %}1{% else %}0{% endif %}" data-persen="{{ item.persen_materi }}">
                                             <td class="ps-4">
                                                 <div class="fw-bold text-dark">{{ item.siswa.nama }}</div>
                                                 <div class="font-mono-code small text-secondary">{{ item.siswa.email }}</div>
@@ -72,7 +86,7 @@
                                                 {% if item.lanjutan_terbuka %}
                                                     <span class="badge-21st badge-21st-emerald">Terbuka</span>
                                                 {% else %}
-                                                    <span class="badge-21st">Terkunci</span>
+                                                    <span class="badge-21st badge-21st-warning">Terkunci</span>
                                                 {% endif %}
                                             </td>
                                             <td class="pe-4 text-end">
@@ -100,4 +114,46 @@
         {% endfor %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+    var searchEl = document.getElementById("jsGuruCariSiswa");
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".js-guru-filter"));
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".js-guru-siswa-row"));
+    if (!rows.length) return;
+    var activeFilter = "all";
+
+    function applyFilter() {
+        var q = searchEl ? (searchEl.value || "").trim().toLowerCase() : "";
+        rows.forEach(function (row) {
+            var hay = row.getAttribute("data-search") || "";
+            var locked = row.getAttribute("data-locked") === "1";
+            var persen = parseInt(row.getAttribute("data-persen") || "0", 10);
+            var matchText = !q || hay.indexOf(q) !== -1;
+            var matchStatus =
+                activeFilter === "all" ||
+                (activeFilter === "locked" && locked) ||
+                (activeFilter === "low" && persen < 50);
+            row.hidden = !(matchText && matchStatus);
+        });
+    }
+
+    filterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            activeFilter = btn.getAttribute("data-filter") || "all";
+            filterBtns.forEach(function (b) {
+                var on = b === btn;
+                b.setAttribute("aria-pressed", on ? "true" : "false");
+                b.style.borderColor = on ? "var(--palette-midnight)" : "";
+                b.style.backgroundColor = on ? "var(--palette-celeste)" : "";
+            });
+            applyFilter();
+        });
+    });
+    if (searchEl) searchEl.addEventListener("input", applyFilter);
+})();
+</script>
 {% endblock %}

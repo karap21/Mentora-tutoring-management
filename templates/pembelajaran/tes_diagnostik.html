@@ -33,31 +33,37 @@
                         <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Dasbor</a>
                     </div>
                 {% else %}
-                <div class="mentora-quiz-progress-bar mb-4" aria-live="polite">
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1 small">
+                <div class="mentora-quiz-progress-bar mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1 small">
                         <span class="fw-bold text-dark">Progres Soal {{ mapel.nama }}</span>
-                        <span class="font-tabular fw-semibold text-primary" id="jsDiagProgressText">0 / {{ soal_list|length }} terjawab</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-secondary" id="jsDiagDraftStatus" hidden>Draf tersimpan</span>
+                            <span class="font-tabular fw-semibold text-primary" id="jsDiagProgressText">0 / {{ soal_list|length }} terjawab</span>
+                        </div>
                     </div>
-                    <div class="mentora-progress-bar-track">
+                    <div class="mentora-progress-bar-track" id="jsDiagProgressTrack" role="progressbar" aria-label="Progres soal diagnostik terjawab" aria-valuemin="0" aria-valuemax="{{ soal_list|length }}" aria-valuenow="0">
                         <div class="mentora-progress-bar-fill" id="jsQuizProgressFill" style="width: 0%;"></div>
                     </div>
+                    <span id="jsDiagLiveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
                 </div>
 
-                <form method="post" id="formTesDiagnostik">
+                <form method="post" id="formTesDiagnostik" data-mapel-kode="{{ mapel.kode }}" data-user-id="{{ user.id|default:'0' }}" novalidate>
                     {% csrf_token %}
                     <div class="d-flex flex-column gap-3 mb-4">
                         {% for soal in soal_list %}
-                            <fieldset class="mentora-panel-subtle mentora-quiz-fieldset js-diag-soal" data-id="{{ soal.id }}">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold small text-primary font-tabular">Soal {{ soal.urutan }} dari {{ soal_list|length }}</span>
-                                    <span class="badge-21st font-tabular">{{ soal.bobot }} Poin</span>
-                                </div>
-                                <legend class="fw-semibold text-dark mb-3 mentora-quiz-prompt">{{ soal.pertanyaan }}</legend>
+                            <fieldset class="mentora-panel-subtle mentora-quiz-fieldset js-diag-soal" data-id="{{ soal.id }}" data-urutan="{{ soal.urutan }}">
+                                <legend class="mentora-quiz-legend mb-3">
+                                    <span class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                        <span class="fw-bold small text-primary font-tabular">Soal {{ soal.urutan }} dari {{ soal_list|length }}</span>
+                                        <span class="badge-21st font-tabular">{{ soal.bobot }} Poin</span>
+                                    </span>
+                                    <span class="d-block fw-semibold text-dark mentora-quiz-prompt">{{ soal.pertanyaan }}</span>
+                                </legend>
                                 <div class="d-flex flex-column gap-1">
                                     {% for pil in soal.pilihan.all %}
                                         <label class="form-check d-flex align-items-center gap-2 m-0">
                                             <input class="form-check-input" type="radio" name="soal_{{ soal.id }}" value="{{ pil.id }}"
-                                                   {% if soal.nilai_sebelumnya == pil.id|stringformat:"s" %}checked{% endif %} required>
+                                                   {% if soal.nilai_sebelumnya == pil.id|stringformat:"s" %}checked{% endif %}>
                                             <span class="small text-dark">{{ pil.teks }}</span>
                                         </label>
                                     {% endfor %}
@@ -66,12 +72,29 @@
                         {% endfor %}
                     </div>
 
+                    <div id="jsDiagBlankBanner" class="mentora-alert-info mb-3" role="alert" hidden>
+                        <div class="fw-bold mb-1">Lengkapi Semua Soal Diagnostik Terlebih Dahulu</div>
+                        <p class="small mb-2" id="jsDiagBlankDesc"></p>
+                        <button type="button" id="jsDiagScrollBlank" class="btn btn-mentora-outline py-1 px-3 small">Lompat ke Soal Kosong</button>
+                    </div>
+
+                    <div id="jsDiagConfirmBanner" class="mentora-alert-info mb-3" role="alert" hidden>
+                        <div class="fw-bold mb-1">Kirim Jawaban Diagnostik Permanen?</div>
+                        <p class="small mb-2">
+                            Tes diagnostik {{ mapel.nama }} hanya dikerjakan satu kali dan langsung menentukan rekomendasi jalur modulmu.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" id="jsDiagCancelConfirm" class="btn btn-mentora-outline py-1 px-3 small">Periksa Kembali</button>
+                            <button type="button" id="jsDiagFinalSubmit" class="btn btn-mentora-primary py-1 px-3 small">Ya, Simpan Permanen</button>
+                        </div>
+                    </div>
+
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
                         <div class="d-flex flex-wrap align-items-center gap-3">
                             <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Dasbor</a>
                             <span class="small text-secondary font-tabular">Progres pemetaan: Mata pelajaran {{ nomor_mapel }} / {{ total_mapel }}</span>
                         </div>
-                        <button type="submit" class="btn btn-mentora-primary">Simpan &amp; Lanjutkan Pemetaan <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></button>
+                        <button type="submit" id="jsBtnSubmitDiag" class="btn btn-mentora-primary">Simpan &amp; Lanjutkan Pemetaan <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></button>
                     </div>
                 </form>
                 {% endif %}
@@ -88,21 +111,165 @@
     "use strict";
     var form = document.getElementById("formTesDiagnostik");
     if (!form) return;
+    var mapelKode = form.getAttribute("data-mapel-kode") || "MAP";
+    var userId = form.getAttribute("data-user-id") || "0";
+    var draftKey = "mentora_diag_draft_" + userId + "_" + mapelKode;
     var items = Array.prototype.slice.call(form.querySelectorAll(".js-diag-soal"));
     var textEl = document.getElementById("jsDiagProgressText");
+    var trackEl = document.getElementById("jsDiagProgressTrack");
     var fillEl = document.getElementById("jsQuizProgressFill");
-    function syncDiagProgress() {
+    var draftStatus = document.getElementById("jsDiagDraftStatus");
+    var liveStatus = document.getElementById("jsDiagLiveStatus");
+    var blankBanner = document.getElementById("jsDiagBlankBanner");
+    var blankDesc = document.getElementById("jsDiagBlankDesc");
+    var btnScrollBlank = document.getElementById("jsDiagScrollBlank");
+    var confirmBanner = document.getElementById("jsDiagConfirmBanner");
+    var btnCancelConfirm = document.getElementById("jsDiagCancelConfirm");
+    var btnFinalSubmit = document.getElementById("jsDiagFinalSubmit");
+    var btnSubmit = document.getElementById("jsBtnSubmitDiag");
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var scrollBehavior = reducedMotion ? "auto" : "smooth";
+    var lastAnnounced = -1;
+    var draftSavedOk = false;
+    var isDirty = false;
+    var isSubmitting = false;
+    var confirmedSubmit = false;
+    var firstBlankEl = null;
+
+    try {
+        var savedRaw = localStorage.getItem(draftKey);
+        if (savedRaw) {
+            var saved = JSON.parse(savedRaw);
+            var restored = false;
+            items.forEach(function (fs) {
+                var id = fs.getAttribute("data-id");
+                var val = saved["soal_" + id];
+                if (!val || form.querySelector('input[name="soal_' + id + '"]:checked')) return;
+                var radio = form.querySelector('input[name="soal_' + id + '"][value="' + val + '"]');
+                if (radio) { radio.checked = true; restored = true; }
+            });
+            if (restored && draftStatus) {
+                draftStatus.textContent = "Draf dipulihkan";
+                draftStatus.hidden = false;
+            }
+        }
+    } catch (e) {}
+
+    function saveDraft() {
+        var data = {};
+        var hasData = false;
+        items.forEach(function (fs) {
+            var id = fs.getAttribute("data-id");
+            var checked = form.querySelector('input[name="soal_' + id + '"]:checked');
+            if (checked) { data["soal_" + id] = checked.value; hasData = true; }
+        });
+        isDirty = hasData;
+        try {
+            if (hasData) {
+                localStorage.setItem(draftKey, JSON.stringify(data));
+                draftSavedOk = true;
+                if (draftStatus) { draftStatus.textContent = "Draf tersimpan"; draftStatus.hidden = false; }
+            } else {
+                localStorage.removeItem(draftKey);
+                draftSavedOk = false;
+                if (draftStatus) draftStatus.hidden = true;
+            }
+        } catch (e) { draftSavedOk = false; }
+    }
+
+    function syncDiagProgress(announce) {
         var count = 0;
         items.forEach(function (fs) {
             var id = fs.getAttribute("data-id");
-            if (form.querySelector('input[name="soal_' + id + '"]:checked')) count += 1;
+            if (form.querySelector('input[name="soal_' + id + '"]:checked')) {
+                count += 1;
+                fs.classList.remove("is-unanswered");
+            }
         });
         var pct = items.length > 0 ? Math.round((count / items.length) * 100) : 0;
         if (textEl) textEl.textContent = count + " / " + items.length + " terjawab";
+        if (trackEl) trackEl.setAttribute("aria-valuenow", String(count));
         if (fillEl) fillEl.style.width = pct + "%";
+        if (announce && count !== lastAnnounced && liveStatus) {
+            liveStatus.textContent = count + " dari " + items.length + " soal terjawab.";
+        }
+        lastAnnounced = count;
+        if (count === items.length && blankBanner) blankBanner.hidden = true;
     }
-    form.addEventListener("change", syncDiagProgress);
-    syncDiagProgress();
+
+    form.addEventListener("change", function () {
+        if (confirmBanner) confirmBanner.hidden = true;
+        syncDiagProgress(true);
+        saveDraft();
+    });
+    syncDiagProgress(false);
+
+    window.addEventListener("beforeunload", function (ev) {
+        if (isDirty && !draftSavedOk && !isSubmitting) {
+            ev.preventDefault();
+            ev.returnValue = "";
+        }
+    });
+
+    if (btnScrollBlank) {
+        btnScrollBlank.addEventListener("click", function () {
+            if (firstBlankEl) {
+                firstBlankEl.scrollIntoView({ behavior: scrollBehavior, block: "center" });
+                var radio = firstBlankEl.querySelector("input");
+                if (radio) radio.focus({ preventScroll: true });
+            }
+        });
+    }
+
+    if (btnCancelConfirm) {
+        btnCancelConfirm.addEventListener("click", function () {
+            if (confirmBanner) confirmBanner.hidden = true;
+        });
+    }
+
+    if (btnFinalSubmit) {
+        btnFinalSubmit.addEventListener("click", function () {
+            if (isSubmitting) return;
+            confirmedSubmit = true;
+            isSubmitting = true;
+            isDirty = false;
+            try { localStorage.removeItem(draftKey); } catch (e) {}
+            if (btnFinalSubmit) { btnFinalSubmit.disabled = true; btnFinalSubmit.textContent = "Menyimpan..."; }
+            if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.textContent = "Menyimpan Pemetaan..."; }
+            form.submit();
+        });
+    }
+
+    form.addEventListener("submit", function (ev) {
+        if (isSubmitting || confirmedSubmit) return;
+        var kosongNums = [];
+        firstBlankEl = null;
+        items.forEach(function (fs) {
+            var id = fs.getAttribute("data-id");
+            if (!form.querySelector('input[name="soal_' + id + '"]:checked')) {
+                fs.classList.add("is-unanswered");
+                kosongNums.push("#" + fs.getAttribute("data-urutan"));
+                if (!firstBlankEl) firstBlankEl = fs;
+            } else {
+                fs.classList.remove("is-unanswered");
+            }
+        });
+        if (kosongNums.length > 0 && blankBanner && blankDesc) {
+            ev.preventDefault();
+            if (confirmBanner) confirmBanner.hidden = true;
+            blankDesc.textContent = "Soal yang belum dijawab: " + kosongNums.join(", ") + ".";
+            blankBanner.hidden = false;
+            blankBanner.scrollIntoView({ behavior: scrollBehavior, block: "center" });
+            return;
+        }
+        if (confirmBanner) {
+            ev.preventDefault();
+            if (blankBanner) blankBanner.hidden = true;
+            confirmBanner.hidden = false;
+            confirmBanner.scrollIntoView({ behavior: scrollBehavior, block: "center" });
+            if (btnFinalSubmit) btnFinalSubmit.focus({ preventScroll: true });
+        }
+    });
 })();
 </script>
 {% endblock %}

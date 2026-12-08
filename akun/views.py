@@ -12,16 +12,17 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from akun.decorators import peran_wajib
 from akun.forms import KelolaGuruForm, LoginForm, RegistrasiSiswaForm
-from akun.models import Pengguna
+from akun.models import JenjangKelas, Pengguna
 from akun.services import AkunService
 from langganan.models import Langganan, Paket
-from pembelajaran.models import Achievement, Kuis, Mapel, Materi, Modul, ProgresMateri
+from pembelajaran.models import Achievement, AchievementSiswa, Kuis, Mapel, Materi, Modul, PengumpulanTugas, PercobaanKuis, ProgresMateri
 from pembelajaran.services.konten import KontenPembelajaranService
 from rekomendasi.models import KuesionerMinat
 from rekomendasi.services.rekomendasi import RekomendasiService
@@ -230,6 +231,15 @@ def dasbor_siswa_view(request):
     progres_per_mapel = _hitung_progres_mapel_siswa(siswa, id_mapel_aktif)
     notifikasi_list = list(siswa.notifikasi.order_by("-dibuat_pada", "-id")[:8])
     belum_diag = siswa.kode_mapel_diagnostik_belum_selesai()
+    rekomendasi_lanjutan_terbuka = False
+    if rekomendasi_terbaru is not None:
+        mod_rek_lanjut = Modul.objects.filter(mapel=rekomendasi_terbaru.mapel, level="lanjutan").first()
+        rekomendasi_lanjutan_terbuka = (not mod_rek_lanjut.apakah_terkunci(siswa)) if mod_rek_lanjut else False
+    punya_evaluasi = (
+        PercobaanKuis.objects.filter(siswa=siswa, kuis__jenis="latihan").exists()
+        or PengumpulanTugas.objects.filter(siswa=siswa).exists()
+        or AchievementSiswa.objects.filter(siswa=siswa).exists()
+    )
 
     return render(
         request,
@@ -237,6 +247,8 @@ def dasbor_siswa_view(request):
         {
             "rekomendasi": rekomendasi_terbaru,
             "alasan_rekomendasi": alasan_rekomendasi,
+            "rekomendasi_lanjutan_terbuka": rekomendasi_lanjutan_terbuka,
+            "punya_evaluasi": punya_evaluasi,
             "langganan_list": langganan_aktif,
             "progres_per_mapel": progres_per_mapel,
             "notifikasi_list": notifikasi_list,
@@ -269,10 +281,35 @@ def _hitung_progres_mapel_siswa(siswa: Pengguna, id_mapel_aktif: set[int]) -> li
 
 
 @peran_wajib("siswa")
-@require_GET
+@require_http_methods(["GET", "POST"])
 def profil_siswa_view(request):
-    """Menampilkan halaman Profil Siswa (`/siswa/profil/`) beserta ringkasan diagnostik & tombol kuesioner ulang."""
+    """Menampilkan dan memperbarui Profil Siswa (`/siswa/profil/`), kelas, & email orang tua."""
     siswa = request.user
+    profil = getattr(siswa, "profil_siswa", None)
+    galat_profil = None
+
+    if request.method == "POST" and profil is not None:
+        kelas_baru = (request.POST.get("kelas") or "").strip().upper()
+        email_ortu_baru = (request.POST.get("email_orang_tua") or "").strip().lower()
+        pilihan_kelas = {k for k, _ in JenjangKelas.choices}
+        if kelas_baru not in pilihan_kelas:
+            galat_profil = "Pilih jenjang kelas SMA yang valid (X, XI, atau XII)."
+        elif not email_ortu_baru:
+            galat_profil = "Alamat email orang tua/wali wajib diisi."
+        else:
+            try:
+                validate_email(email_ortu_baru)
+                if email_ortu_baru == (siswa.email or "").strip().lower():
+                    galat_profil = "Email orang tua/wali tidak boleh sama dengan email akun siswa."
+                else:
+                    profil.kelas = kelas_baru
+                    profil.email_orang_tua = email_ortu_baru
+                    profil.save(update_fields=["kelas", "email_orang_tua"])
+                    messages.success(request, "Jenjang kelas dan email orang tua/wali berhasil diperbarui.")
+                    return redirect("profil_siswa")
+            except ValidationError:
+                galat_profil = "Format alamat email orang tua/wali tidak valid."
+
     kuesioner = KuesionerMinat.objects.filter(siswa=siswa).select_related("mapel_diminati").first()
     skor_diag = RekomendasiService().ambil_skor_diagnostik_semua(siswa)
     rekomendasi = siswa.rekomendasi.select_related("mapel").first()
@@ -287,6 +324,8 @@ def profil_siswa_view(request):
             "kuesioner": kuesioner,
             "rekomendasi": rekomendasi,
             "daftar_skor": daftar_skor,
+            "pilihan_kelas": JenjangKelas.choices,
+            "galat_profil": galat_profil,
         },
     )
 

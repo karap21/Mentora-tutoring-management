@@ -198,7 +198,7 @@
     --mapel-bg:         #E5F3F2;
     --mapel-border:     #BDD3CE;
     --mapel-hero-start: #124E54;
-    --mapel-hero-end:   #23747A;
+    --mapel-hero-end:   #1B5D63;
     --mapel-art:        url("../img/mapel/fis.svg");
 }
 
@@ -222,7 +222,7 @@
     --mapel-bg:         #ECF3EA;
     --mapel-border:     #C1D3BC;
     --mapel-hero-start: #2E4A2A;
-    --mapel-hero-end:   #51724B;
+    --mapel-hero-end:   #3E5C39;
     --mapel-art:        url("../img/mapel/bio.svg");
 }
 
@@ -974,7 +974,7 @@ a {
     background-color: var(--palette-lionsmane);
     border: 1px solid var(--color-border-strong);
     color: var(--palette-midnight);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -983,9 +983,21 @@ a {
 }
 
 .mentora-flow-step.is-done .mentora-flow-dot {
-    background-color: var(--palette-herb);
+    background-color: var(--palette-herb-deep);
     border-color: var(--palette-herb-deep);
     color: #FFFFFF;
+}
+
+a.mentora-flow-step {
+    text-decoration: none;
+    min-height: var(--touch-target-min);
+    transition: border-color var(--primitive-duration-fast) var(--primitive-ease-out),
+                background-color var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+a.mentora-flow-step:hover {
+    border-color: var(--palette-midnight);
+    color: var(--palette-midnight);
 }
 
 .mentora-flow-step.is-current .mentora-flow-dot {
@@ -1041,7 +1053,7 @@ html:not(.js-sliding-ready) .mentora-sim-goal-btn.active {
 
 .mentora-range-input {
     --range-fill-pct: 80%;
-    --range-fill-color: var(--palette-herb);
+    --range-fill-color: var(--palette-herb-deep);
     min-height: var(--touch-target-min);
     margin: 0;
     cursor: pointer;
@@ -1486,9 +1498,9 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 }
 
 .mentora-mapel-card-banner .mentora-mapel-code {
-    background-color: rgba(252, 243, 227, 0.16);
+    background-color: rgba(1, 24, 38, 0.44);
     color: #FFFFFF;
-    border-color: rgba(252, 243, 227, 0.34);
+    border-color: rgba(255, 255, 255, 0.3);
     backdrop-filter: blur(4px);
 }
 
@@ -1611,13 +1623,13 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 
 .mentora-mapel-hero p,
 .mentora-mapel-hero .mentora-workbench-subtitle {
-    color: rgba(252, 243, 227, 0.9) !important;
+    color: #FCF3E3 !important;
 }
 
 .mentora-mapel-hero .mentora-mapel-code {
-    background-color: rgba(252, 243, 227, 0.16);
+    background-color: rgba(1, 24, 38, 0.44);
     color: #FFFFFF;
-    border-color: rgba(252, 243, 227, 0.36);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .mentora-mapel-hero .mentora-mapel-code::before {
@@ -1625,21 +1637,21 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 }
 
 .mentora-mapel-hero .badge-21st {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: #FCF3E3;
-    border-color: rgba(252, 243, 227, 0.3);
+    background-color: rgba(1, 24, 38, 0.44);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.28);
 }
 
 .mentora-mapel-hero .btn-mentora-outline {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(1, 24, 38, 0.42);
     color: #FFFFFF;
-    border-color: rgba(252, 243, 227, 0.38);
+    border-color: rgba(252, 243, 227, 0.42);
     box-shadow: none;
 }
 
 .mentora-mapel-hero .btn-mentora-outline:hover,
 .mentora-mapel-hero .btn-mentora-outline:focus {
-    background-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(1, 24, 38, 0.62);
     color: #FFFFFF;
     border-color: #FCF3E3;
 }
@@ -1679,13 +1691,13 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 }
 
 .mentora-workbench-header.has-mapel-art .mentora-workbench-subtitle {
-    color: rgba(252, 243, 227, 0.88);
+    color: #FCF3E3;
 }
 
 .mentora-workbench-header.has-mapel-art .mentora-mapel-code {
-    background-color: rgba(252, 243, 227, 0.18);
+    background-color: rgba(1, 24, 38, 0.44);
     color: #FFFFFF;
-    border-color: rgba(252, 243, 227, 0.36);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .mentora-workbench-header.has-mapel-art .mentora-mapel-code::before {
@@ -2401,8 +2413,9 @@ select.form-select::picker-icon,
 
 .mentora-progress-bar-fill {
     height: 100%;
-    background-color: var(--mapel-accent);
+    background-color: var(--mapel-fg);
     border-radius: var(--primitive-radius-pill);
+    transform-origin: left center;
 }
 
 /* Tab Form Admin Minimalis (Kelola Materi) */
@@ -2473,13 +2486,14 @@ select.form-select::picker-icon,
     background-color: var(--palette-lionsmane-soft);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--primitive-radius-sm);
-    padding: 0.5rem 0.75rem;
+    padding: 0 0.75rem;
 }
 
 .mentora-checkbox-grid label {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    min-height: var(--touch-target-min);
     font-size: 0.84rem;
     font-weight: 600;
     color: var(--color-text-primary);
@@ -2633,12 +2647,12 @@ select.form-select::picker-icon,
     }
     .mentora-sim-goal-btn,
     .mapel-filter-btn {
-        font-size: 0.74rem;
+        font-size: 0.75rem;
         padding-left: 0.25rem;
         padding-right: 0.25rem;
     }
     .mentora-calc-dur-btn {
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         padding: 0.35rem 0.2rem;
     }
     .mentora-calc-mode-btn {
@@ -2936,7 +2950,7 @@ select.form-select::picker-icon,
     width: 1em;
     height: 1em;
     vertical-align: -0.16em;
-    color: var(--palette-marigold);
+    color: var(--palette-marigold-deep);
 }
 
 .mentora-calc-benefit-item {
@@ -3033,6 +3047,101 @@ button:focus-visible > .mentora-ico-arrow-l {
     background-color: rgba(1, 61, 90, 0.05);
 }
 
+/* Focus ring kontras tinggi pada permukaan gelap (F1) & tema radio/checkbox Editorial (F11) */
+.mentora-calc-panel,
+.mentora-footer,
+.mentora-mapel-hero,
+.mentora-workbench-header.has-mapel-art {
+    --color-focus-ring: var(--palette-marigold);
+}
+
+.form-check-input {
+    border-color: var(--color-border-strong);
+}
+
+.form-check-input:checked {
+    background-color: var(--mapel-fg, var(--palette-midnight));
+    border-color: var(--mapel-fg, var(--palette-midnight));
+}
+
+.form-check-input:focus {
+    border-color: var(--mapel-fg, var(--palette-midnight));
+    box-shadow: 0 0 0 0.2rem rgba(1, 61, 90, 0.2);
+}
+
+.mentora-flash-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.85rem 0.75rem 1rem;
+}
+
+.mentora-flash-close {
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--primitive-radius-sm);
+    color: currentColor;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.78;
+}
+
+.mentora-flash-close:hover {
+    opacity: 1;
+    background-color: rgba(1, 61, 90, 0.08);
+}
+
+.mentora-answer-card.is-correct {
+    background-color: var(--color-status-success-bg);
+    border-color: var(--color-status-success-border) !important;
+}
+
+.mentora-answer-card.is-wrong {
+    background-color: var(--color-status-danger-bg);
+    border-color: var(--color-status-danger-border) !important;
+}
+
+.mentora-answer-card.is-pending {
+    background-color: var(--color-status-warning-bg);
+    border-color: var(--color-status-warning-border) !important;
+}
+
+.mentora-workbench .form-check.d-flex:has(.form-check-input:checked) {
+    background-color: #FFFFFF;
+    box-shadow: inset 0 0 0 2px var(--mapel-fg, var(--palette-midnight));
+}
+
+.mentora-tos-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-height: var(--touch-target-min);
+    padding: 0.65rem 0.9rem !important;
+}
+
+.mentora-tos-check .form-check-input {
+    float: none;
+    margin-left: 0;
+    margin-top: 0.12rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.mentora-tos-check .form-check-label {
+    cursor: pointer;
+    line-height: 1.5;
+}
+
 .mentora-quiz-fieldset {
     border: 1px solid transparent;
     margin: 0;
@@ -3046,13 +3155,20 @@ button:focus-visible > .mentora-ico-arrow-l {
     background-color: var(--palette-marigold-soft);
 }
 
+.mentora-quiz-legend {
+    display: block;
+    float: none;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
 .mentora-quiz-prompt {
     font-size: 0.98rem;
     line-height: 1.55;
     max-width: 65ch;
-    float: none;
-    width: auto;
-    padding: 0;
 }
 
 .mentora-quiz-progress-bar {
@@ -3066,6 +3182,13 @@ button:focus-visible > .mentora-ico-arrow-l {
     border-radius: var(--primitive-radius-md);
     padding: 0.7rem 0.95rem;
     box-shadow: var(--primitive-shadow-xs);
+}
+
+@media (max-width: 575.98px) {
+    .mentora-quiz-progress-bar {
+        top: 4.95rem;
+        padding: 0.45rem 0.75rem;
+    }
 }
 
 .mentora-inline-action {
@@ -3090,12 +3213,12 @@ button:focus-visible > .mentora-ico-arrow-l {
 }
 
 .mentora-quick-chip {
-    min-height: 2.4rem;
+    min-height: var(--touch-target-min);
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.3rem 0.75rem;
-    font-size: 0.8rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     border-radius: var(--primitive-radius-sm);
     border: 1px solid var(--palette-celeste);

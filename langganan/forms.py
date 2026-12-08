@@ -102,19 +102,20 @@ class PembayaranOrangTuaForm(forms.Form):
     nominal_bayar = forms.CharField(
         label="Nominal Pembayaran (Rp)",
         required=False,
-        widget=forms.NumberInput(
+        widget=forms.TextInput(
             attrs={
                 "class": "form-control mentora-form-control font-tabular",
-                "min": "1",
-                "step": "1000",
-                "placeholder": "Masukkan nominal pembayaran (dalam Rupiah bulat)",
+                "inputmode": "numeric",
+                "autocomplete": "off",
+                "aria-required": "true",
+                "placeholder": "Contoh: 1.440.000",
             }
         ),
     )
     setuju = forms.BooleanField(
         label="Saya selaku Orang Tua / Wali menyetujui Syarat dan Ketentuan serta Kebijakan Privasi atas nama siswa",
         required=False,
-        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input", "aria-required": "true"}),
     )
 
     def clean_nominal_bayar(self) -> int:

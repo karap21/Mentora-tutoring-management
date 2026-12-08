@@ -5,45 +5,37 @@
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="siswaHeaderTitle">
-        <div class="row align-items-center gy-3">
-            <div class="col-lg-8">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge-21st badge-21st-primary">Dasbor Siswa</span>
-                    {% if user.profil_siswa %}
-                        <span class="badge-21st">Kelas {{ user.profil_siswa.kelas }} SMA</span>
-                        <span class="badge-21st">Ortu: {{ user.profil_siswa.email_orang_tua }}</span>
-                    {% endif %}
-                </div>
-                <h1 id="siswaHeaderTitle" class="h3 fw-bold mb-1">Selamat belajar, {{ user.nama }}</h1>
-                <p class="text-secondary small mb-0">
-                    Pantau rekomendasi mata pelajaran prioritasmu, progres penyelesaian materi, status langganan, dan notifikasi penilaian terbaru.
-                </p>
-            </div>
-            <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
-                <a href="{% url 'mapel_saya' %}" class="btn btn-mentora-primary">Mulai Belajar</a>
-                <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline">Katalog Paket</a>
-            </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="badge-21st badge-21st-primary">Dasbor Siswa</span>
+            {% if user.profil_siswa %}
+                <span class="badge-21st">Kelas {{ user.profil_siswa.kelas }} SMA</span>
+                <a href="{% url 'profil_siswa' %}" class="badge-21st text-decoration-none">Kelola Email Orang Tua</a>
+            {% endif %}
         </div>
+        <h1 id="siswaHeaderTitle" class="h3 fw-bold mb-1">Selamat belajar, {{ user.nama }}</h1>
+        <p class="text-secondary small mb-0">
+            Pantau rekomendasi mata pelajaran prioritasmu, progres penyelesaian materi, status langganan, dan notifikasi penilaian terbaru.
+        </p>
 
         <!-- Alur Belajar Minimalis 4 Langkah -->
-        <div class="mentora-flow-strip mt-3" aria-label="Alur belajar Mentora">
-            <div class="mentora-flow-step {% if rekomendasi or kode_diag_berikutnya %}is-done{% else %}is-current{% endif %}">
+        <nav class="mentora-flow-strip mt-3" aria-label="Alur belajar Mentora">
+            <a href="{% url 'kuesioner_minat' %}?ulang=1" class="mentora-flow-step {% if rekomendasi or kode_diag_berikutnya %}is-done{% else %}is-current{% endif %}" {% if not rekomendasi and not kode_diag_berikutnya %}aria-current="step"{% endif %}>
                 <span class="mentora-flow-dot" aria-hidden="true">1</span>
                 <span>Minat &amp; Tujuan</span>
-            </div>
-            <div class="mentora-flow-step {% if not kode_diag_berikutnya and rekomendasi %}is-done{% elif kode_diag_berikutnya %}is-current{% endif %}">
+            </a>
+            <a href="{% if kode_diag_berikutnya %}{% url 'tes_diagnostik' kode_diag_berikutnya %}{% else %}{% url 'profil_siswa' %}{% endif %}" class="mentora-flow-step {% if not kode_diag_berikutnya and rekomendasi %}is-done{% elif kode_diag_berikutnya %}is-current{% endif %}" {% if kode_diag_berikutnya %}aria-current="step"{% endif %}>
                 <span class="mentora-flow-dot" aria-hidden="true">2</span>
                 <span>Tes Diagnostik</span>
-            </div>
-            <div class="mentora-flow-step {% if progres_per_mapel %}is-current{% endif %}">
+            </a>
+            <a href="{% url 'mapel_saya' %}" class="mentora-flow-step {% if punya_evaluasi %}is-done{% elif not kode_diag_berikutnya and progres_per_mapel %}is-current{% endif %}" {% if not punya_evaluasi and not kode_diag_berikutnya and progres_per_mapel %}aria-current="step"{% endif %}>
                 <span class="mentora-flow-dot" aria-hidden="true">3</span>
                 <span>Modul Adaptif</span>
-            </div>
-            <div class="mentora-flow-step">
+            </a>
+            <a href="{% url 'gradebook_siswa' %}" class="mentora-flow-step {% if punya_evaluasi %}is-current{% endif %}" {% if punya_evaluasi %}aria-current="step"{% endif %}>
                 <span class="mentora-flow-dot" aria-hidden="true">4</span>
                 <span>Evaluasi &amp; Nilai</span>
-            </div>
-        </div>
+            </a>
+        </nav>
     </section>
 
     {% if kode_diag_berikutnya %}
@@ -85,7 +77,7 @@
                                 <p class="small text-secondary mb-3">{{ alasan_rekomendasi }}</p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="{% url 'detail_mapel' rekomendasi.mapel.kode %}" class="btn btn-mentora-primary">
-                                        Buka Modul Dasar {{ rekomendasi.mapel.nama }} <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
+                                        {% if rekomendasi_lanjutan_terbuka %}Lanjut ke Modul Lanjutan {{ rekomendasi.mapel.nama }}{% else %}Buka Modul Dasar {{ rekomendasi.mapel.nama }}{% endif %} <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                     </a>
                                     <a href="{% url 'kuesioner_minat' %}?ulang=1" class="btn btn-mentora-outline">
                                         Ubah Minat / Tujuan
@@ -138,9 +130,9 @@
             </section>
         </div>
 
-        <!-- Status Langganan Aktif & Pintasan Evaluasi -->
+        <!-- Status Langganan Aktif -->
         <div class="col-lg-5">
-            <section class="mentora-workbench h-100" aria-labelledby="langgananHeading">
+            <section class="mentora-workbench" aria-labelledby="langgananHeading">
                 <div class="mentora-workbench-header">
                     <div>
                         <h2 id="langgananHeading" class="mentora-workbench-title">Status Langganan Aktif</h2>
@@ -149,7 +141,7 @@
                     <span class="badge-21st badge-21st-emerald font-tabular">{{ langganan_list|length }} Aktif</span>
                 </div>
 
-                <div class="mentora-workbench-body d-flex flex-column justify-content-between gap-3">
+                <div class="mentora-workbench-body d-flex flex-column gap-3">
                     {% if langganan_list %}
                         <div class="d-flex flex-column gap-2">
                             {% for item in langganan_list %}
@@ -167,6 +159,12 @@
                                 </div>
                             {% endfor %}
                         </div>
+                        <div class="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <a href="{% url 'riwayat_transaksi' %}" class="mentora-step-link small">
+                                Riwayat Tagihan &amp; Invoice <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
+                            </a>
+                            <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-outline py-1 px-3 small">Tambah Paket</a>
+                        </div>
                     {% else %}
                         <div class="mentora-empty-state">
                             <h3 class="h6 fw-bold text-dark mb-1">Belum ada langganan aktif</h3>
@@ -176,12 +174,6 @@
                             <a href="{% url 'katalog_paket' %}" class="btn btn-mentora-primary">Buka Katalog Paket</a>
                         </div>
                     {% endif %}
-
-                    <div class="pt-3 border-top d-flex flex-wrap gap-2 justify-content-between">
-                        <a href="{% url 'gradebook_siswa' %}" class="btn btn-mentora-outline flex-grow-1">Buku Nilai</a>
-                        <a href="{% url 'achievement_siswa' %}" class="btn btn-mentora-outline flex-grow-1">Achievement</a>
-                        <a href="{% url 'riwayat_transaksi' %}" class="btn btn-mentora-outline flex-grow-1">Invoice</a>
-                    </div>
                 </div>
             </section>
         </div>

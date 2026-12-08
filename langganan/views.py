@@ -24,7 +24,7 @@ from langganan.forms import (
     KeranjangTagihanForm,
     PembayaranOrangTuaForm,
 )
-from langganan.models import Paket, StatusTagihan, Tagihan
+from langganan.models import Langganan, Paket, StatusTagihan, Tagihan
 from langganan.services.invoice import InvoiceGenerator
 from langganan.services.katalog_admin import ManajemenPaketService
 from langganan.services.pembayaran import LinkTidakBerlaku, PembayaranService
@@ -70,6 +70,16 @@ def katalog_paket_view(request):
         .prefetch_related("paket_mapel__mapel")
         .order_by("jenis", "harga_per_bulan", "kode")
     )
+    hari_ini = timezone.localdate()
+    kode_paket_aktif = set(
+        Langganan.objects.filter(
+            siswa=request.user,
+            mulai__lte=hari_ini,
+            berakhir__gte=hari_ini,
+        ).values_list("paket__kode", flat=True)
+    )
+    rekomendasi_terbaru = request.user.rekomendasi.select_related("mapel").order_by("-dibuat_pada", "-id").first()
+    rekomendasi_mapel_kode = rekomendasi_terbaru.mapel.kode if rekomendasi_terbaru else ""
     return render(
         request,
         "langganan/katalog.html",
@@ -78,6 +88,8 @@ def katalog_paket_view(request):
             "daftar_paket": daftar_paket,
             "paket_ditemukan": paket_ditemukan,
             "pesan_galat": pesan_galat,
+            "kode_paket_aktif": kode_paket_aktif,
+            "rekomendasi_mapel_kode": rekomendasi_mapel_kode,
         },
     )
 
@@ -230,12 +242,15 @@ def bayar_bertoken_view(request, token: str):
         else:
             pesan_galat = "Pembayaran belum dapat diproses. Periksa persetujuan dan nominal pembayaran."
 
+    detail_item = tagihan.detail_utama
+    daftar_mapel_paket = list(detail_item.paket.daftar_mapel()) if detail_item and detail_item.paket else []
     return render(
         request,
         "langganan/bayar.html",
         {
             "tagihan": tagihan,
-            "detail_item": tagihan.detail_utama,
+            "detail_item": detail_item,
+            "daftar_mapel_paket": daftar_mapel_paket,
             "form": form,
             "pesan_galat": pesan_galat,
         },
@@ -248,10 +263,22 @@ def bayar_selesai_view(request, token: str):
     tagihan = get_object_or_404(Tagihan.objects.select_related("siswa"), token=token)
     if tagihan.status != StatusTagihan.LUNAS:
         return redirect("bayar_tagihan", token=token)
+    detail_item = tagihan.detail_utama
+    langganan_aktif = None
+    if detail_item and detail_item.paket:
+        langganan_aktif = (
+            Langganan.objects.filter(siswa=tagihan.siswa, paket=detail_item.paket)
+            .order_by("-berakhir", "-id")
+            .first()
+        )
     return render(
         request,
         "langganan/bayar_selesai.html",
-        {"tagihan": tagihan, "detail_item": tagihan.detail_utama},
+        {
+            "tagihan": tagihan,
+            "detail_item": detail_item,
+            "langganan_aktif": langganan_aktif,
+        },
     )
 
 
