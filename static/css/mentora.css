@@ -2511,6 +2511,14 @@ select.form-select::picker-icon,
     background-color: var(--palette-brass);
 }
 
+.mentora-status-dot.is-danger {
+    color: var(--color-status-danger-fg);
+}
+
+.mentora-status-dot.is-danger::before {
+    background-color: var(--color-status-danger-fg);
+}
+
 .mentora-empty-state {
     background-color: var(--primitive-linen-50);
     border: 1px dashed var(--color-border-strong);
@@ -2557,28 +2565,79 @@ select.form-select::picker-icon,
 
 .mentora-table {
     margin-bottom: 0;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
 }
 
 .mentora-table thead th {
-    background-color: var(--palette-lionsmane);
-    color: var(--palette-midnight);
-    font-weight: 700;
-    font-size: 0.78rem;
-    letter-spacing: 0.01em;
-    border-bottom: 1px solid var(--color-border-strong);
-    padding: 0.85rem 1rem;
+    background-color: var(--primitive-linen-50);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.015em;
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding: 0.75rem 1rem;
     white-space: nowrap;
 }
 
 .mentora-table tbody td {
-    padding: 0.85rem 1rem;
+    padding: 0.9rem 1rem;
     border-bottom: 1px solid var(--color-border-subtle);
     vertical-align: middle;
+    transition: background-color var(--primitive-duration-micro) var(--primitive-ease-out);
+}
+
+.mentora-table tbody tr:hover td {
+    background-color: rgba(10, 37, 51, 0.018);
 }
 
 .mentora-table tbody tr:last-child td {
     border-bottom: none;
+}
+
+/* Aksi Baris Tabel Ringkas (Pengganti Tombol Form Besar di Dalam Tabel) */
+.mentora-row-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+}
+
+.mentora-row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 2rem;
+    padding: 0.32rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: var(--primitive-radius-sm);
+    background-color: transparent;
+    color: var(--palette-midnight);
+    font-family: var(--font-sans);
+    font-size: 0.81rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out),
+                color var(--primitive-duration-fast) var(--primitive-ease-out),
+                border-color var(--primitive-duration-fast) var(--primitive-ease-out);
+}
+
+.mentora-row-action:hover,
+.mentora-row-action:focus-visible {
+    background-color: rgba(10, 37, 51, 0.06);
+    color: var(--palette-midnight-deep);
+}
+
+.mentora-row-action.is-danger {
+    color: var(--color-text-muted);
+}
+
+.mentora-row-action.is-danger:hover,
+.mentora-row-action.is-danger:focus-visible {
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger-fg);
 }
 
 .mentora-progress-bar-track {

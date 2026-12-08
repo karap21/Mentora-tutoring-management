@@ -80,7 +80,7 @@
             <section class="mentora-workbench">
                 <div class="mentora-workbench-header">
                     <h2 class="mentora-workbench-title mb-0">Katalog Paket Terdaftar</h2>
-                    <span class="badge-21st font-tabular">{{ daftar_paket|length }} Paket</span>
+                    <span class="small text-secondary font-tabular">{{ daftar_paket|length }} paket</span>
                 </div>
                 <div class="mentora-workbench-body p-0">
                     <div class="mentora-table-scroll-hint">
@@ -115,19 +115,19 @@
                                     <td class="font-tabular fw-bold text-primary text-nowrap">{{ p.harga_per_bulan|rupiah }}</td>
                                     <td>
                                         {% if p.aktif %}
-                                            <span class="badge-21st badge-21st-emerald">Aktif</span>
+                                            <span class="mentora-status-dot is-active">Aktif</span>
                                         {% else %}
-                                            <span class="badge-21st badge-21st-danger">Nonaktif</span>
+                                            <span class="mentora-status-dot is-danger">Nonaktif</span>
                                         {% endif %}
                                     </td>
                                     <td class="pe-4 text-end">
-                                        <div class="d-inline-flex gap-1">
-                                            <a href="?edit={{ p.id }}" class="btn btn-mentora-outline py-1 px-2 small">Ubah</a>
+                                        <div class="mentora-row-actions">
+                                            <a href="?edit={{ p.id }}" class="mentora-row-action">Ubah</a>
                                             <form method="post" class="m-0">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="aksi" value="toggle_status">
                                                 <input type="hidden" name="paket_id" value="{{ p.id }}">
-                                                <button type="submit" class="btn btn-mentora-outline py-1 px-2 small">
+                                                <button type="submit" class="mentora-row-action {% if p.aktif %}is-danger{% endif %}">
                                                     {% if p.aktif %}Nonaktifkan{% else %}Aktifkan{% endif %}
                                                 </button>
                                             </form>

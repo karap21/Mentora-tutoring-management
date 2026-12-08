@@ -5,20 +5,16 @@
 {% block content %}
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="adminHeaderTitle">
-        <div class="row align-items-center gy-3">
+        <div class="row align-items-end gy-3">
             <div class="col-lg-7">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge-21st badge-21st-primary">Panel Administrator</span>
-                    <span class="badge-21st font-tabular">{{ daftar_guru|length }} Akun Guru</span>
-                </div>
                 <h1 id="adminHeaderTitle" class="h3 fw-bold mb-1">Kelola Akun Guru &amp; Mapel Diampu</h1>
                 <p class="text-secondary small mb-0">
-                    Tambah guru baru, perbarui penugasan mata pelajaran, atau nonaktifkan akun tanpa menghapus riwayat penilaian lama.
+                    <span class="font-tabular fw-semibold text-dark">{{ daftar_guru|length }} akun guru</span> &middot; Tambah guru baru, perbarui penugasan mapel, atau nonaktifkan akun tanpa menghapus riwayat nilai.
                 </p>
             </div>
             <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
                 <a href="{% url 'kelola_paket' %}" class="btn btn-mentora-outline">Kelola Paket</a>
-                <a href="{% url 'kelola_materi' %}" class="btn btn-mentora-primary">Kelola Materi &amp; Kuis</a>
+                <a href="{% url 'kelola_materi' %}" class="btn btn-mentora-outline">Kelola Materi &amp; Kuis</a>
             </div>
         </div>
     </section>
@@ -106,8 +102,8 @@
                                 {% for g in daftar_guru %}
                                 <tr class="js-guru-row">
                                     <td class="ps-4">
-                                        <div class="fw-bold text-dark">{{ g.nama }}</div>
-                                        <div class="font-mono-code small text-secondary">{{ g.email }}</div>
+                                        <div class="fw-semibold text-dark">{{ g.nama }}</div>
+                                        <div class="small text-secondary">{{ g.email }}</div>
                                     </td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
@@ -120,19 +116,19 @@
                                     </td>
                                     <td>
                                         {% if g.is_active %}
-                                            <span class="badge-21st badge-21st-emerald">Aktif</span>
+                                            <span class="mentora-status-dot is-active">Aktif</span>
                                         {% else %}
-                                            <span class="badge-21st badge-21st-danger">Nonaktif</span>
+                                            <span class="mentora-status-dot is-danger">Nonaktif</span>
                                         {% endif %}
                                     </td>
                                     <td class="pe-4 text-end">
-                                        <div class="d-inline-flex gap-1">
-                                            <a href="?edit={{ g.id }}" class="btn btn-mentora-outline py-1 px-2 small">Ubah</a>
+                                        <div class="mentora-row-actions">
+                                            <a href="?edit={{ g.id }}" class="mentora-row-action">Ubah</a>
                                             <form method="post" class="m-0">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="aksi" value="toggle_status">
                                                 <input type="hidden" name="guru_id" value="{{ g.id }}">
-                                                <button type="submit" class="btn btn-mentora-outline py-1 px-2 small">
+                                                <button type="submit" class="mentora-row-action {% if g.is_active %}is-danger{% endif %}">
                                                     {% if g.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
                                                 </button>
                                             </form>
