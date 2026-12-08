@@ -6,13 +6,12 @@
 <div class="py-2">
     <section class="mentora-workspace-header" aria-labelledby="siswaHeaderTitle">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="badge-21st badge-21st-primary">Dasbor Siswa</span>
             {% if user.profil_siswa %}
                 <span class="badge-21st">Kelas {{ user.profil_siswa.kelas }} SMA</span>
                 <a href="{% url 'profil_siswa' %}" class="badge-21st text-decoration-none">Kelola Email Orang Tua</a>
             {% endif %}
         </div>
-        <h1 id="siswaHeaderTitle" class="h3 fw-bold mb-1">Selamat belajar, {{ user.nama }}</h1>
+        <h1 id="siswaHeaderTitle" class="h3 fw-bold mb-1">Ringkasan Belajar &mdash; {{ user.nama }}</h1>
         <p class="text-secondary small mb-0">
             Pantau rekomendasi mata pelajaran prioritasmu, progres penyelesaian materi, status langganan, dan notifikasi penilaian terbaru.
         </p>
@@ -56,9 +55,7 @@
                         <h2 id="rekomendasiHeading" class="mentora-workbench-title">Rekomendasi Mapel Prioritas</h2>
                         <p class="mentora-workbench-subtitle mb-0">Dihitung dari kuesioner minat &amp; hasil 7 tes diagnostik</p>
                     </div>
-                    {% if rekomendasi %}
-                        <span class="mentora-mapel-code" data-mapel="{{ rekomendasi.mapel.kode }}">{{ rekomendasi.mapel.kode }}</span>
-                    {% else %}
+                    {% if not rekomendasi %}
                         <span class="badge-21st">Belum Dipetakan</span>
                     {% endif %}
                 </div>
@@ -72,7 +69,7 @@
                                     <span class="badge-21st badge-21st-emerald">Sumber: {{ rekomendasi.get_sumber_display }}</span>
                                 </div>
                                 <h3 class="h5 fw-bold text-dark mb-1">
-                                    {{ rekomendasi.mapel.nama }} (<span class="font-mono-code">{{ rekomendasi.mapel.kode }}</span>)
+                                    {{ rekomendasi.mapel.nama }}
                                 </h3>
                                 <p class="small text-secondary mb-3">{{ alasan_rekomendasi }}</p>
                                 <div class="d-flex flex-wrap gap-2">
@@ -91,9 +88,8 @@
                                     {% for item in progres_per_mapel %}
                                         <div class="mentora-panel-subtle" data-mapel="{{ item.mapel.kode }}">
                                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                                                <a href="{% url 'detail_mapel' item.mapel.kode %}" class="fw-bold text-dark text-decoration-none d-inline-flex align-items-center gap-2">
-                                                    <span class="mentora-mapel-code">{{ item.mapel.kode }}</span>
-                                                    <span>{{ item.mapel.nama }}</span>
+                                                <a href="{% url 'detail_mapel' item.mapel.kode %}" class="fw-bold text-dark text-decoration-none">
+                                                    {{ item.mapel.nama }}
                                                 </a>
                                                 <div class="d-flex align-items-center gap-2">
                                                     {% if item.lanjutan_terbuka %}

@@ -42,17 +42,14 @@
         {% for blok in pantauan_per_mapel %}
             <section class="mentora-workbench" data-mapel="{{ blok.mapel.kode }}">
                 <div class="mentora-workbench-header has-mapel-art flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="mentora-mapel-code">{{ blok.mapel.kode }}</span>
-                        <h2 class="mentora-workbench-title mb-0">{{ blok.mapel.nama }}</h2>
-                    </div>
+                    <h2 class="mentora-workbench-title mb-0">{{ blok.mapel.nama }}</h2>
                     <span class="badge-21st badge-21st-emerald font-tabular">{{ blok.daftar_siswa|length }} Siswa Berlangganan</span>
                 </div>
 
                 <div class="mentora-workbench-body p-0">
                     {% if blok.daftar_siswa %}
                         <div class="mentora-table-scroll-hint">
-                            <span>Daftar siswa {{ blok.mapel.kode }}</span>
+                            <span>Daftar siswa {{ blok.mapel.nama }}</span>
                             <span>Geser tabel <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></span>
                         </div>
                         <div class="table-responsive">

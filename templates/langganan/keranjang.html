@@ -15,7 +15,6 @@
                             <h1 id="keranjangHeading" class="h4 fw-bold mb-1">Keranjang &amp; Buat Tagihan</h1>
                             <p class="mentora-workbench-subtitle mb-0">Pilih durasi 1–12 bulan; potongan 20% otomatis untuk durasi tepat 12 bulan</p>
                         </div>
-                        <span class="badge-21st badge-21st-primary">Konfirmasi Orang Tua</span>
                     </div>
 
                     <div class="mentora-workbench-body">
@@ -25,7 +24,7 @@
 
                         {% if tagihan_baru %}
                             <div class="mentora-alert-success mb-4" role="alert">
-                                <div class="fw-bold mb-1">Tagihan {{ tagihan_baru.nomor_invoice }} Berhasil Dibuat!</div>
+                                <div class="fw-bold mb-1">Tagihan {{ tagihan_baru.nomor_invoice }} Berhasil Dibuat</div>
                                 <p class="small mb-2">
                                     Rincian tagihan beserta tautan pembayaran sekali pakai telah dikirim ke email orang tua
                                     (<strong>{{ user.profil_siswa.email_orang_tua|default:user.email }}</strong>) dan berlaku 72 jam.

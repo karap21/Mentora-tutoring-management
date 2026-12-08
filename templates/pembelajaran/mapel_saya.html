@@ -14,7 +14,6 @@
             <div class="col-md-6 col-lg-4">
                 <article class="mentora-panel-card has-banner" data-mapel="{{ item.mapel.kode }}">
                     <div class="mentora-mapel-card-banner">
-                        <span class="mentora-mapel-code">{{ item.mapel.kode }}</span>
                         <span class="badge-21st">Langganan Aktif</span>
                     </div>
                     <div class="mentora-panel-card-body">
@@ -58,10 +57,7 @@
                     {% for m in daftar_belum_langganan %}
                         <div class="col-sm-6 col-lg-4">
                             <div class="mentora-panel-subtle d-flex justify-content-between align-items-center gap-2" data-mapel="{{ m.kode }}">
-                                <div>
-                                    <span class="mentora-mapel-code mb-1">{{ m.kode }}</span>
-                                    <div class="fw-semibold small text-dark">{{ m.nama }}</div>
-                                </div>
+                                <div class="fw-semibold small text-dark">{{ m.nama }}</div>
                                 <a href="{% url 'keranjang' %}?paket=MAP-{{ m.kode }}&amp;durasi=12" class="btn btn-mentora-outline py-1 px-2 small">
                                     Langganan
                                 </a>

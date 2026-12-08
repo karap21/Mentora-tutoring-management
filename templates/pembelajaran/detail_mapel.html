@@ -7,12 +7,11 @@
     <section class="mentora-mapel-hero" data-mapel="{{ mapel.kode }}" aria-labelledby="detailMapelHeading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="mentora-mapel-code">{{ mapel.kode }}</span>
-                    {% if skor_pretest != None %}
+                {% if skor_pretest != None %}
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <span class="badge-21st font-tabular">Skor Pretest: {{ skor_pretest|floatformat:0 }} / 100</span>
-                    {% endif %}
-                </div>
+                    </div>
+                {% endif %}
                 <h1 id="detailMapelHeading" class="h3 fw-bold mb-1">{{ mapel.nama }}</h1>
                 <p class="small mb-0">
                     Pelajari Modul Dasar terlebih dahulu, atau buka Modul Lanjutan otomatis saat Pretest &ge; 85 maupun seluruh Kuis Dasar &ge; 75.

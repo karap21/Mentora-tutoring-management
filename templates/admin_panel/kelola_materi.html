@@ -41,10 +41,7 @@
             <div class="col-lg-5">
                 <section class="mentora-workbench" data-mapel="{{ mapel_aktif.kode }}" aria-labelledby="adminFormHeading">
                     <div class="mentora-workbench-header flex-column align-items-stretch gap-2">
-                        <div class="d-flex justify-content-between align-items-center gap-2">
-                            <h2 id="adminFormHeading" class="mentora-workbench-title mb-0">Tambah Konten ({{ mapel_aktif.nama }})</h2>
-                            <span class="mentora-mapel-code" data-mapel="{{ mapel_aktif.kode }}">{{ mapel_aktif.kode }}</span>
-                        </div>
+                        <h2 id="adminFormHeading" class="mentora-workbench-title mb-0">Tambah Konten ({{ mapel_aktif.nama }})</h2>
                         <ul class="nav mentora-admin-tabs" id="adminKontenTabs" role="tablist">
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link {% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}active{% endif %} w-100" id="tab-modul-btn" data-bs-toggle="tab" data-bs-target="#pane-modul" type="button" role="tab" aria-controls="pane-modul" aria-selected="{% if tab_aktif != 'materi' and tab_aktif != 'tugas' %}true{% else %}false{% endif %}">

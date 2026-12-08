@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" fill="none">
+  <!-- Lingkaran Kompas Akademik (7 Mapel Lengkap) -->
+  <g stroke="#FCF3E3" stroke-opacity="0.34" stroke-width="1.5">
+    <circle cx="352" cy="90" r="56"/>
+    <circle cx="352" cy="90" r="42" stroke-dasharray="4 4" stroke-opacity="0.24"/>
+    <polygon points="352,44 362,80 398,90 362,100 352,136 342,100 306,90 342,80" stroke-opacity="0.4"/>
+    <circle cx="352" cy="90" r="4.5" fill="#FCF3E3" fill-opacity="0.42"/>
+  </g>
+  <!-- Buku Terbuka -->
+  <g stroke="#FCF3E3" stroke-opacity="0.34" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M188 134 C202 126 220 126 234 134 V78 C220 70 202 70 188 78 Z"/>
+    <path d="M234 134 C248 126 266 126 280 134 V78 C266 70 248 70 234 78 Z"/>
+  </g>
+  <!-- Jangka & Orbit Mini -->
+  <g stroke="#FCF3E3" stroke-opacity="0.28" stroke-width="1.4" stroke-linecap="round">
+    <circle cx="146" cy="54" r="5"/>
+    <line x1="143" y1="59" x2="124" y2="128"/>
+    <line x1="149" y1="59" x2="168" y2="128"/>
+    <ellipse cx="234" cy="44" rx="28" ry="10" transform="rotate(-18 234 44)"/>
+  </g>
+  <!-- Label Halus -->
+  <g fill="#FCF3E3" fill-opacity="0.3" font-family="Georgia, 'Times New Roman', serif" font-style="italic">
+    <text x="182" y="158" font-size="13" fill-opacity="0.26">7 Mapel · Kurikulum Merdeka</text>
+  </g>
+</svg>

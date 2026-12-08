@@ -87,7 +87,7 @@
     <div class="row g-3" id="jsKatalogGrid">
         {% for pkt in daftar_paket %}
             <div class="col-md-6 col-lg-4 js-katalog-card" data-jenis="{{ pkt.jenis }}">
-                <article class="mentora-panel-card has-banner" {% if pkt.jenis == 'mapel' %}data-mapel="{{ pkt.kode }}"{% endif %}>
+                <article class="mentora-panel-card has-banner" data-mapel="{{ pkt.kode }}">
                     <div class="mentora-mapel-card-banner">
                         <span class="mentora-mapel-code {% if pkt.jenis == 'bundel' %}is-bundle{% endif %}">{{ pkt.kode }}</span>
                         <span class="badge-21st">{{ pkt.get_jenis_display }}</span>
@@ -104,11 +104,15 @@
                             </div>
                             <h2 class="h5 fw-bold text-dark mb-1">{{ pkt.nama }}</h2>
                             <div class="h6 fw-bold text-primary font-tabular mb-2">{{ pkt.harga_per_bulan|rupiah }} <span class="small fw-normal text-secondary">/ bulan</span></div>
-                            <div class="d-flex flex-wrap gap-1 mb-2">
-                                {% for pm in pkt.paket_mapel.all %}
-                                    <span class="badge-21st" data-mapel="{{ pm.mapel.kode }}">{{ pm.mapel.nama }}</span>
-                                {% endfor %}
-                            </div>
+                            {% if pkt.jenis == 'bundel' %}
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    {% for pm in pkt.paket_mapel.all %}
+                                        <span class="badge-21st" data-mapel="{{ pm.mapel.kode }}">{{ pm.mapel.nama }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="small text-secondary mb-2">Akses penuh Modul Dasar &amp; Lanjutan, kuis latihan, dan tugas mandiri.</p>
+                            {% endif %}
                         </div>
                         <form method="post" class="m-0 pt-2 border-top">
                             {% csrf_token %}
@@ -138,23 +142,49 @@
     "use strict";
     var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".js-katalog-filter"));
     var cards = Array.prototype.slice.call(document.querySelectorAll(".js-katalog-card"));
+    var gridEl = document.getElementById("jsKatalogGrid");
     var countEl = document.getElementById("jsKatalogCount");
     if (!filterBtns.length || !cards.length) return;
-    filterBtns.forEach(function (btn) {
+
+    var lastIdx = Math.max(0, filterBtns.findIndex(function (b) { return b.classList.contains("active"); }));
+
+    filterBtns.forEach(function (btn, idx) {
         btn.addEventListener("click", function () {
+            if (idx === lastIdx && btn.classList.contains("active")) return;
+            var dir = idx >= lastIdx ? 1 : -1;
+            lastIdx = idx;
+
             var jenis = btn.getAttribute("data-jenis") || "all";
             filterBtns.forEach(function (b) {
                 var active = b === btn;
                 b.classList.toggle("active", active);
                 b.setAttribute("aria-pressed", active ? "true" : "false");
             });
-            var visible = 0;
-            cards.forEach(function (card) {
-                var show = jenis === "all" || card.getAttribute("data-jenis") === jenis;
-                card.hidden = !show;
-                if (show) visible += 1;
-            });
-            if (countEl) countEl.textContent = String(visible);
+
+            if (typeof window.mentoraSyncSlidingPill === "function") {
+                window.mentoraSyncSlidingPill(btn.closest("[data-sliding-group]"), false);
+            }
+
+            var applyFilter = function () {
+                var visible = 0;
+                cards.forEach(function (card) {
+                    var show = jenis === "all" || card.getAttribute("data-jenis") === jenis;
+                    card.hidden = !show;
+                    if (show) visible += 1;
+                });
+                if (countEl) {
+                    countEl.textContent = String(visible);
+                    if (typeof window.mentoraGlide === "function") {
+                        window.mentoraGlide(countEl, { y: 4, duration: 180 });
+                    }
+                }
+            };
+
+            if (typeof window.mentoraSlideSwap === "function" && gridEl) {
+                window.mentoraSlideSwap(gridEl, dir, applyFilter, { distance: 16, outDuration: 120, inDuration: 220 });
+            } else {
+                applyFilter();
+            }
         });
     });
 })();

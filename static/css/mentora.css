@@ -262,6 +262,37 @@
     --mapel-art:        url("../img/mapel/ppk.svg");
 }
 
+/* Paket Bundel (BDL-BHS, BDL-SAINS, BDL-FULL) */
+[data-mapel="BDL-BHS"] {
+    --mapel-accent:     #9B4B2A;
+    --mapel-fg:         #6E3122;
+    --mapel-bg:         #FBF0EA;
+    --mapel-border:     #E7C5B5;
+    --mapel-hero-start: #5C2C2E;
+    --mapel-hero-end:   #8C4727;
+    --mapel-art:        url("../img/mapel/bdl_bhs.svg");
+}
+
+[data-mapel="BDL-SAINS"] {
+    --mapel-accent:     #196166;
+    --mapel-fg:         #0D4B59;
+    --mapel-bg:         #E6F2F4;
+    --mapel-border:     #B6D2D6;
+    --mapel-hero-start: #0B3F56;
+    --mapel-hero-end:   #196166;
+    --mapel-art:        url("../img/mapel/bdl_sains.svg");
+}
+
+[data-mapel="BDL-FULL"] {
+    --mapel-accent:     #013D5A;
+    --mapel-fg:         #013D5A;
+    --mapel-bg:         #E6F0F4;
+    --mapel-border:     #B3CBD6;
+    --mapel-hero-start: #012E45;
+    --mapel-hero-end:   #0B4D6E;
+    --mapel-art:        url("../img/mapel/bdl_full.svg");
+}
+
 /* ==========================================================================
    Aturan Dasar, Tipografi, Skip Link, dan Fokus Keyboard
    ========================================================================== */
@@ -824,11 +855,7 @@ a {
     position: relative;
     padding: clamp(2.5rem, 5vw, 4.25rem) 0;
     overflow: hidden;
-    background-color: var(--palette-lionsmane);
-    background-image:
-        radial-gradient(circle at 86% 14%, rgba(189, 211, 206, 0.42) 0%, transparent 46%),
-        radial-gradient(circle at 8% 90%, rgba(244, 162, 88, 0.14) 0%, transparent 40%),
-        linear-gradient(180deg, #FCF3E3 0%, #FAF6EE 100%);
+    background-color: var(--color-bg-canvas);
     border-bottom: 1px solid var(--color-border-subtle);
 }
 
@@ -1045,10 +1072,11 @@ html:not(.js-sliding-ready) .mentora-sim-goal-btn.active {
 }
 
 .mentora-diag-box {
-    background-color: var(--palette-lionsmane-soft);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--primitive-radius-md);
-    padding: 0.9rem 1rem;
+    background-color: transparent;
+    border: none;
+    border-top: 1px solid var(--color-border-subtle);
+    border-radius: 0;
+    padding: 0.9rem 0 0.25rem;
 }
 
 .mentora-range-input {
@@ -1119,27 +1147,26 @@ html:not(.js-sliding-ready) .mentora-sim-goal-btn.active {
     justify-content: space-between;
     align-items: center;
     gap: var(--primitive-space-2);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--color-text-muted);
     margin-top: 0.15rem;
 }
 
 .mentora-rec-box {
     background-color: var(--palette-celeste-soft);
-    border: 1px solid var(--palette-celeste);
-    border-radius: var(--primitive-radius-md);
+    border: none;
+    border-radius: var(--primitive-radius-sm);
     padding: 0.95rem 1rem;
 }
 
 .mentora-rec-box[data-mapel] {
     background-color: var(--mapel-bg);
-    border-color: var(--mapel-border);
 }
 
 .mentora-module-track {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.5rem;
 }
 
 .mentora-module-node {
@@ -1147,19 +1174,17 @@ html:not(.js-sliding-ready) .mentora-sim-goal-btn.active {
     align-items: center;
     justify-content: space-between;
     gap: var(--primitive-space-3);
-    padding: 0.75rem 0.95rem;
-    border-radius: var(--primitive-radius-md);
-    border: 1px solid var(--color-border-subtle);
-    background-color: var(--color-bg-surface);
+    padding: 0.72rem 0.95rem;
+    border-radius: var(--primitive-radius-sm);
+    border: none;
+    background-color: var(--palette-lionsmane-soft);
 }
 
 .mentora-module-node.is-unlocked {
-    border-color: var(--color-status-success-border);
     background-color: var(--color-status-success-bg);
 }
 
 .mentora-module-node.is-locked {
-    border-color: var(--color-border-strong);
     background-color: var(--palette-lionsmane-soft);
 }
 
@@ -1170,7 +1195,7 @@ html:not(.js-sliding-ready) .mentora-sim-goal-btn.active {
 
 .mentora-status-badge {
     font-family: var(--font-sans);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 0.26rem 0.62rem;
     border-radius: var(--primitive-radius-xs);
@@ -1297,17 +1322,18 @@ html:not(.js-sliding-ready) .mentora-role-tab.active {
     box-shadow: var(--card-shadow);
 }
 
-.mentora-icon-box {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--primitive-radius-sm);
-    background-color: var(--palette-celeste-soft);
+.mentora-feature-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.55rem;
+}
+
+.mentora-feature-icon {
     color: var(--palette-midnight);
-    border: 1px solid var(--palette-celeste);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: var(--primitive-space-3);
     flex-shrink: 0;
 }
 
@@ -1324,19 +1350,20 @@ html:not(.js-sliding-ready) .mentora-role-tab.active {
 }
 
 /* ==========================================================================
-   Section 4: Alur Belajar 4 Langkah
+   Section 4: Alur Belajar 4 Langkah (Editorial Columns)
    ========================================================================== */
 .mentora-step-card {
     position: relative;
-    background-color: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: var(--card-radius);
-    padding: var(--card-padding);
+    background-color: transparent;
+    border: none;
+    border-top: 2px solid var(--color-border-strong);
+    border-radius: 0;
+    padding: 1rem 0 0;
     height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: var(--card-shadow);
+    box-shadow: none;
 }
 
 .mentora-step-link,
@@ -1370,34 +1397,11 @@ html:not(.js-sliding-ready) .mentora-role-tab.active {
 }
 
 .mentora-step-num {
-    font-family: var(--font-sans);
-    font-size: 0.74rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--palette-midnight);
-    background-color: var(--palette-lionsmane);
-    border: 1px solid var(--color-border-strong);
-    padding: 0.22rem 0.62rem;
-    border-radius: var(--primitive-radius-xs);
     display: inline-block;
-}
-
-@media (min-width: 992px) {
-    .mentora-timeline {
-        position: relative;
-    }
-    .mentora-timeline::before {
-        content: "";
-        position: absolute;
-        top: 2.25rem;
-        left: 3rem;
-        right: 3rem;
-        height: 1px;
-        background-color: var(--palette-celeste);
-        z-index: 0;
-    }
-    .mentora-step-card {
-        z-index: 1;
-    }
 }
 
 /* ==========================================================================
@@ -1498,14 +1502,16 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 }
 
 .mentora-mapel-card-banner .mentora-mapel-code {
-    background-color: rgba(1, 24, 38, 0.44);
-    color: #FFFFFF;
-    border-color: rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(4px);
+    background-color: transparent;
+    color: #FCF3E3;
+    border: none;
+    padding: 0;
+    backdrop-filter: none;
+    letter-spacing: 0.04em;
 }
 
 .mentora-mapel-card-banner .mentora-mapel-code::before {
-    background-color: var(--palette-lionsmane);
+    display: none;
 }
 
 .mentora-mapel-card-banner .mentora-mapel-price,
@@ -1627,13 +1633,15 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 }
 
 .mentora-mapel-hero .mentora-mapel-code {
-    background-color: rgba(1, 24, 38, 0.44);
-    color: #FFFFFF;
-    border-color: rgba(255, 255, 255, 0.3);
+    background-color: transparent;
+    color: #FCF3E3;
+    border: none;
+    padding: 0;
+    letter-spacing: 0.04em;
 }
 
 .mentora-mapel-hero .mentora-mapel-code::before {
-    background-color: var(--palette-lionsmane);
+    display: none;
 }
 
 .mentora-mapel-hero .badge-21st {
@@ -1695,13 +1703,15 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 }
 
 .mentora-workbench-header.has-mapel-art .mentora-mapel-code {
-    background-color: rgba(1, 24, 38, 0.44);
-    color: #FFFFFF;
-    border-color: rgba(255, 255, 255, 0.3);
+    background-color: transparent;
+    color: #FCF3E3;
+    border: none;
+    padding: 0;
+    letter-spacing: 0.04em;
 }
 
 .mentora-workbench-header.has-mapel-art .mentora-mapel-code::before {
-    background-color: var(--palette-lionsmane);
+    display: none;
 }
 
 .mentora-workbench-header.has-mapel-art .badge-21st {
@@ -1753,25 +1763,16 @@ html:not(.js-sliding-ready) .mapel-filter-btn.active {
 .mentora-mapel-code {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    padding: 0.2rem 0.58rem;
+    letter-spacing: 0.03em;
+    padding: 0.16rem 0.5rem;
     border-radius: var(--primitive-radius-xs);
     background-color: var(--mapel-bg);
     color: var(--mapel-fg);
     border: 1px solid var(--mapel-border);
     white-space: nowrap;
-}
-
-.mentora-mapel-code::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--mapel-accent);
-    flex-shrink: 0;
 }
 
 /* Override khusus untuk kode paket bundel (non-mapel tunggal) */
@@ -1902,16 +1903,16 @@ html:not(.js-sliding-ready) .mentora-calc-mode-btn.active {
 }
 
 .mentora-single-paket-card {
-    background-color: var(--card-bg);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--card-radius);
-    padding: var(--primitive-space-6);
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
     height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: var(--primitive-space-4);
-    box-shadow: var(--card-shadow);
+    box-shadow: none;
 }
 
 .mentora-paket-option {
@@ -2048,10 +2049,12 @@ html:not(.js-sliding-ready) .mentora-calc-dur-btn.active {
 }
 
 .mentora-calc-receipt {
-    background-color: rgba(1, 44, 66, 0.52);
-    border: 1px solid rgba(189, 211, 206, 0.2);
-    border-radius: var(--primitive-radius-md);
-    padding: 1.15rem;
+    background-color: transparent;
+    border: none;
+    border-top: 1px solid rgba(189, 211, 206, 0.24);
+    border-bottom: 1px solid rgba(189, 211, 206, 0.24);
+    border-radius: 0;
+    padding: 1rem 0;
 }
 
 .mentora-calc-row {

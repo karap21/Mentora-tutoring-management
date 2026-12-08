@@ -82,7 +82,7 @@
                     {% endif %}
                     {% if rekomendasi %}
                         <p class="small text-secondary mb-0">
-                            Mata pelajaran prioritas saat ini: <strong class="text-dark">{{ rekomendasi.mapel.nama }} ({{ rekomendasi.mapel.kode }})</strong>.
+                            Mata pelajaran prioritas saat ini: <strong class="text-dark">{{ rekomendasi.mapel.nama }}</strong>.
                             Mengisi ulang kuesioner akan memperbarui rekomendasi tanpa mengulang tes diagnostik.
                         </p>
                     {% endif %}
@@ -92,9 +92,8 @@
                 <div class="row g-2 mb-4">
                     {% for item in daftar_skor %}
                         <div class="col-6 col-md-3">
-                            <div class="mentora-panel-subtle text-center py-2">
-                                <div class="font-mono-code small fw-bold text-primary">{{ item.mapel.kode }}</div>
-                                <div class="small text-secondary text-truncate">{{ item.mapel.nama }}</div>
+                            <div class="mentora-panel-subtle text-center py-2" data-mapel="{{ item.mapel.kode }}">
+                                <div class="small fw-semibold text-dark text-truncate" title="{{ item.mapel.nama }}">{{ item.mapel.nama }}</div>
                                 <div class="fw-bold font-tabular mt-1">
                                     {% if item.skor != None %}{{ item.skor|floatformat:0 }} / 100{% else %}<span class="text-secondary">Belum</span>{% endif %}
                                 </div>
