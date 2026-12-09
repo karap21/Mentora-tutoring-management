@@ -2719,13 +2719,16 @@ select.form-select::picker-icon,
     transition: color var(--primitive-duration-fast) var(--primitive-ease-out);
 }
 
-.mentora-admin-tabs .nav-link:hover:not([disabled]) {
+.mentora-admin-tabs .nav-link:hover:not([disabled]):not(.active) {
     color: var(--palette-midnight);
 }
 
-.mentora-admin-tabs .nav-link.active {
+.mentora-admin-tabs .nav-link.active,
+.mentora-admin-tabs .nav-link.active:hover,
+.mentora-admin-tabs .nav-link.active:focus,
+.mentora-admin-tabs .nav-link.active:focus-visible {
     background-color: transparent;
-    color: #FFFFFF;
+    color: #FFFFFF !important;
 }
 
 html:not(.js-sliding-ready) .mentora-admin-tabs .nav-link.active {

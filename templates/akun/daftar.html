@@ -217,7 +217,7 @@
             return Promise.resolve(false);
         }
         if (checkController && typeof checkController.abort === "function") {
-            checkController.abort();
+            try { checkController.abort(); } catch (e) {}
         }
         checkController = typeof AbortController !== "undefined" ? new AbortController() : null;
         return fetch(cekEmailUrl + "?email=" + encodeURIComponent(emailVal), {
@@ -270,31 +270,14 @@
     }
 
     if (daftarForm) {
-        daftarForm.addEventListener("submit", function (ev) {
-            if (cekSamaOrtu()) {
-                ev.preventDefault();
-                if (ortuInput) ortuInput.focus();
-                return;
+        daftarForm.addEventListener("submit", function () {
+            if (checkTimer) {
+                clearTimeout(checkTimer);
+                checkTimer = null;
             }
-            var val = emailInput ? (emailInput.value || "").trim().toLowerCase() : "";
-            if (!val || val.indexOf("@") === -1) return;
-            if (val === lastCheckedEmail && lastCheckedTaken) {
-                ev.preventDefault();
-                toggleInlineWarn(emailDupWarn, emailInput, true, "emailDuplicateWarning");
-                if (emailInput) emailInput.focus();
-                return;
-            }
-            if (val !== lastCheckedEmail && typeof window.fetch === "function") {
-                ev.preventDefault();
-                periksaEmailServer(val).then(function (taken) {
-                    if (taken) {
-                        if (emailInput) emailInput.focus();
-                    } else if (typeof daftarForm.requestSubmit === "function") {
-                        daftarForm.requestSubmit();
-                    } else {
-                        daftarForm.submit();
-                    }
-                });
+            if (checkController && typeof checkController.abort === "function") {
+                try { checkController.abort(); } catch (e) {}
+                checkController = null;
             }
         });
     }
