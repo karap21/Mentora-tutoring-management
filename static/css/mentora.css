@@ -623,6 +623,18 @@ a {
     color: var(--palette-midnight);
 }
 
+.mentora-account-trigger:active {
+    transform: scale(0.975);
+}
+
+.mentora-account-trigger.dropdown-toggle::after {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mentora-account-trigger.dropdown-toggle[aria-expanded="true"]::after {
+    transform: rotate(180deg);
+}
+
 .mentora-account-avatar {
     width: 26px;
     height: 26px;
@@ -645,12 +657,38 @@ a {
 }
 
 .mentora-dropdown-menu {
+    display: block;
+    position: absolute;
+    right: 0;
+    left: auto;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--primitive-radius-md);
-    box-shadow: var(--primitive-shadow-md);
+    box-shadow: 0 18px 38px -18px rgba(10, 37, 51, 0.24),
+                0 4px 12px -6px rgba(10, 37, 51, 0.08);
     padding: 0.4rem;
-    min-width: 215px;
+    min-width: 220px;
     background-color: var(--color-bg-surface);
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 -8px;
+    clip-path: inset(0 0 100% 0 round var(--primitive-radius-md));
+    transition: opacity 170ms cubic-bezier(0.22, 1, 0.36, 1),
+                translate 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                clip-path 210ms cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 210ms;
+}
+
+.mentora-dropdown-menu.show {
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(0 0 0 0 round var(--primitive-radius-md));
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                clip-path 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 0s;
 }
 
 .mentora-dropdown-menu .dropdown-item {
@@ -662,12 +700,20 @@ a {
     font-weight: 500;
     padding: 0.55rem 0.75rem;
     color: var(--color-text-primary);
+    transition: background-color 150ms var(--primitive-ease-out),
+                color 150ms var(--primitive-ease-out),
+                transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mentora-dropdown-menu .dropdown-item:hover,
 .mentora-dropdown-menu .dropdown-item:focus {
     background-color: var(--palette-lionsmane);
     color: var(--palette-midnight);
+    transform: translate3d(2px, 0, 0);
+}
+
+.mentora-dropdown-menu .dropdown-item:active {
+    transform: scale(0.985);
 }
 
 /* ==========================================================================
@@ -890,6 +936,171 @@ a {
     overflow: hidden;
     background-color: var(--color-bg-canvas);
     border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.mentora-hero-editorial {
+    padding: clamp(3.5rem, 6.5vw, 5.25rem) 0 clamp(3.25rem, 5.5vw, 4.5rem);
+}
+
+.mentora-hero-editorial-wrap {
+    text-align: left;
+}
+
+.mentora-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.9rem;
+    margin-bottom: 1.5rem;
+    border-radius: 999px;
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-strong);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--palette-midnight);
+    letter-spacing: 0.01em;
+}
+
+.mentora-hero-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--palette-brass);
+    flex-shrink: 0;
+}
+
+.mentora-hero-title-wide {
+    font-size: clamp(2.3rem, 3.9vw, 3.45rem);
+    max-width: 21ch;
+    margin: 0 0 1.25rem;
+    line-height: 1.09;
+    letter-spacing: -0.032em;
+}
+
+.mentora-hero-motif {
+    width: 100%;
+    max-width: 460px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.mentora-hero-motif-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mentora-motif-path {
+    stroke-dasharray: 560;
+    stroke-dashoffset: 560;
+    animation: mentoraMotifDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.mentora-motif-runner {
+    stroke-dasharray: 52 520;
+    stroke-dashoffset: 572;
+    opacity: 0;
+    animation: mentoraMotifRunner 4.4s cubic-bezier(0.4, 0, 0.2, 1) 1.3s infinite;
+}
+
+.mentora-motif-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    transform: scale(0.4);
+    animation: mentoraMotifPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mentora-motif-node-1 { animation-delay: 0.12s; }
+.mentora-motif-node-2 { animation-delay: 0.26s; }
+.mentora-motif-node-3 { animation-delay: 0.42s; }
+.mentora-motif-node-4 { animation-delay: 0.62s; }
+.mentora-motif-node-5 { animation-delay: 0.84s; }
+
+.mentora-motif-beacon-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: mentoraMotifBeacon 3.4s cubic-bezier(0.22, 1, 0.36, 1) 1.15s infinite;
+}
+
+@keyframes mentoraMotifDraw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes mentoraMotifRunner {
+    0% {
+        stroke-dashoffset: 572;
+        opacity: 0;
+    }
+    8% {
+        opacity: 0.95;
+    }
+    52% {
+        stroke-dashoffset: -52;
+        opacity: 0.95;
+    }
+    62%, 100% {
+        stroke-dashoffset: -52;
+        opacity: 0;
+    }
+}
+
+@keyframes mentoraMotifPop {
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes mentoraMotifBeacon {
+    0% {
+        transform: scale(0.75);
+        opacity: 0.55;
+    }
+    70%, 100% {
+        transform: scale(2.15);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mentora-motif-path {
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+    .mentora-motif-runner,
+    .mentora-motif-beacon-ring {
+        animation: none;
+        opacity: 0;
+    }
+    .mentora-motif-node {
+        opacity: 1;
+        transform: none;
+        animation: none;
+    }
+}
+
+.mentora-hero-subrow {
+    margin-top: 0;
+}
+
+.mentora-hero-lead {
+    max-width: 56ch;
+    font-size: 1.06rem;
+    line-height: 1.66;
+}
+
+.mentora-ledger-wide {
+    margin-top: 3rem;
+    padding-top: 1.75rem;
+    gap: 2.25rem;
+}
+
+.mentora-ledger-wide .mentora-ledger-label {
+    max-width: 30ch;
 }
 
 .mentora-hero-title {

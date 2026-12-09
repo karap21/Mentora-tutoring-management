@@ -8,19 +8,23 @@
 
 {% block content %}
 <!-- ======================================================================
-     1. HERO & 2. SIMULASI JALUR BELAJAR ADAPTIF
+     1. HERO EDITORIAL + MOTIF ARSITEKTURAL MENTORA
      ====================================================================== -->
-<section class="mentora-hero" id="simulasi-adaptif" aria-labelledby="heroHeading">
+<section class="mentora-hero mentora-hero-editorial" id="beranda-utama" aria-labelledby="heroHeading">
     <div class="container">
-        <div class="row align-items-center gy-5">
-            <!-- Kolom Kiri: Proposisi Nilai & Ringkasan Aturan Belajar -->
-            <div class="col-lg-6" data-motion-reveal>
-                <h1 id="heroHeading" class="mentora-hero-title">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7" data-motion-reveal>
+                <div class="mentora-hero-eyebrow">
+                    <span class="mentora-hero-eyebrow-dot" aria-hidden="true"></span>
+                    <span>Kurikulum Merdeka &middot; SMA Kelas X–XII</span>
+                </div>
+
+                <h1 id="heroHeading" class="mentora-hero-title mentora-hero-title-wide">
                     Belajar Mandiri Lebih Terarah, Mulai dari Materi yang <span class="mentora-hero-highlight">Paling Kamu Butuhkan</span>
                 </h1>
 
-                <p class="mentora-prose mb-4">
-                    Khusus siswa <strong>SMA Kelas X–XII Kurikulum Merdeka</strong>. Tes diagnostik singkat di awal memetakan prioritas mapelmu, membuka modul lanjutan saat kamu siap, dan mengirim laporan progres ke orang tua tiap dua minggu.
+                <p class="mentora-prose mentora-hero-lead mb-4">
+                    Tes diagnostik singkat di awal memetakan prioritas mapelmu, membuka modul lanjutan saat kamu siap, dan mengirim laporan progres ke orang tua tiap dua minggu.
                 </p>
 
                 <!-- Tombol Aksi Utama (Maksimal 2 Tombol Sejajar) -->
@@ -51,105 +55,90 @@
                         </a>
                     {% endif %}
                 </div>
-
-                <!-- Ledger Strip Ringkasan Fakta Produk -->
-                <div class="mentora-ledger-strip" data-motion-stagger>
-                    <div class="mentora-ledger-item" data-motion-item>
-                        <div class="mentora-ledger-value font-tabular">Diagnostik &ge; {{ ambang_pretest|default:85 }}</div>
-                        <p class="mentora-ledger-label">
-                            Langsung membuka Modul Lanjutan tanpa mengulang materi dasar.
-                        </p>
-                    </div>
-
-                    <div class="mentora-ledger-item" data-motion-item>
-                        <div class="mentora-ledger-value font-tabular">Kuis Dasar &ge; {{ ambang_kuis_dasar|default:75 }}</div>
-                        <p class="mentora-ledger-label">
-                            Jalur bertahap bagi siswa yang membutuhkan penguatan fondasi.
-                        </p>
-                    </div>
-
-                    <div class="mentora-ledger-item" data-motion-item>
-                        <div class="mentora-ledger-value font-tabular">Tiap {{ interval_laporan_hari|default:14 }} Hari</div>
-                        <p class="mentora-ledger-label">
-                            Ringkasan nilai dan capaian materi dikirim ke email orang tua.
-                        </p>
-                    </div>
-                </div>
             </div>
 
-            <!-- Kolom Kanan: Pratinjau Alur Belajar Adaptif (Sesuai SKPL/DPPL) -->
-            <div class="col-lg-6" data-motion-reveal>
-                <div class="mentora-workbench" role="region" aria-labelledby="adaptiveOverviewTitle">
-                    <div class="mentora-workbench-header">
-                        <div>
-                            <h2 id="adaptiveOverviewTitle" class="mentora-workbench-title">Alur Belajar Adaptif</h2>
-                            <p class="mentora-workbench-subtitle">Dipetakan otomatis setelah kamu mendaftar dan menyelesaikan tes awal</p>
-                        </div>
-                        <span class="badge-21st badge-21st-primary">SMA X–XII</span>
-                    </div>
+            <!-- Motif Geometris Arsitektural Beranimasi (Logo Tangga Adaptif Mentora) -->
+            <div class="col-lg-5 d-none d-lg-flex justify-content-end" aria-hidden="true" data-motion-reveal>
+                <div class="mentora-hero-motif">
+                    <svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="mentora-hero-motif-svg">
+                        <defs>
+                            <pattern id="mentoraDotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+                                <circle cx="2" cy="2" r="1.2" fill="#0A2533" fill-opacity="0.16"/>
+                            </pattern>
+                            <radialGradient id="mentoraGridMaskGrad" cx="54%" cy="50%" r="50%">
+                                <stop offset="45%" stop-color="#FFFFFF" stop-opacity="1"/>
+                                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                            </radialGradient>
+                            <mask id="mentoraGridFadeMask">
+                                <rect x="0" y="0" width="420" height="300" fill="url(#mentoraGridMaskGrad)"/>
+                            </mask>
+                            <linearGradient id="mentoraPathGrad" x1="36" y1="244" x2="364" y2="62" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#0A2533" stop-opacity="0.32"/>
+                                <stop offset="70%" stop-color="#0A2533" stop-opacity="0.92"/>
+                                <stop offset="100%" stop-color="#B87333" stop-opacity="1"/>
+                            </linearGradient>
+                            <linearGradient id="mentoraPulseGrad" x1="36" y1="244" x2="364" y2="62" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#E3A857" stop-opacity="0.25"/>
+                                <stop offset="50%" stop-color="#E3A857" stop-opacity="1"/>
+                                <stop offset="100%" stop-color="#B87333" stop-opacity="1"/>
+                            </linearGradient>
+                        </defs>
 
-                    <div class="mentora-workbench-body d-flex flex-column gap-3">
-                        <!-- Tahap 1: Pemetaan Minat & 7 Tes Diagnostik -->
-                        <div class="mentora-panel-subtle">
-                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                                <span class="small fw-bold text-primary">1. Pemetaan Awal (Setelah Daftar)</span>
-                                <span class="badge-21st">Sekali di Awal</span>
-                            </div>
-                            <div class="fw-bold text-dark mb-1">Kuesioner Minat &amp; 7 Tes Diagnostik</div>
-                            <p class="small text-secondary mb-0">
-                                Pilih target belajarmu, lalu kerjakan tes diagnostik pilihan ganda untuk menentukan mata pelajaran prioritas dan level awalmu.
-                            </p>
-                        </div>
+                        <!-- Grid Koordinat Melarut Halus ke Kanvas Alabaster (Tanpa Kotak/Bingkai) -->
+                        <rect x="0" y="0" width="420" height="300" fill="url(#mentoraDotGrid)" mask="url(#mentoraGridFadeMask)"/>
 
-                        <!-- Tahap 2: Jalur Modul Adaptif -->
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-dark">2. Pembukaan Modul Otomatis</span>
-                                <span class="small text-secondary font-tabular">Ambang &ge; {{ ambang_pretest|default:85 }}</span>
-                            </div>
-                            <div class="mentora-module-track">
-                                <div class="mentora-module-node">
-                                    <div>
-                                        <div class="fw-bold small text-dark">Modul 1 &middot; Tingkat Dasar</div>
-                                        <div class="mentora-module-desc">Materi bacaan, modul PDF, kuis latihan, &amp; tugas esai</div>
-                                    </div>
-                                    <span class="badge-21st badge-21st-primary">Tahap Awal</span>
-                                </div>
+                        <!-- Garis Referensi Sumbu & Ambang Adaptif -->
+                        <line x1="36" y1="244" x2="380" y2="244" stroke="#0A2533" stroke-opacity="0.12" stroke-width="1"/>
+                        <line x1="36" y1="122" x2="380" y2="122" stroke="#B87333" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="4 6"/>
+                        <line x1="120" y1="40" x2="120" y2="244" stroke="#0A2533" stroke-opacity="0.06" stroke-width="1"/>
+                        <line x1="204" y1="40" x2="204" y2="244" stroke="#0A2533" stroke-opacity="0.06" stroke-width="1"/>
+                        <line x1="288" y1="40" x2="288" y2="244" stroke="#0A2533" stroke-opacity="0.06" stroke-width="1"/>
 
-                                <div class="mentora-module-node is-locked">
-                                    <div>
-                                        <div class="fw-bold small text-dark">Modul 2 &middot; Tingkat Lanjutan</div>
-                                        <div class="mentora-module-desc">
-                                            Terbuka setelah skor diagnostik &ge; {{ ambang_pretest|default:85 }}, atau lulus Kuis Dasar &ge; {{ ambang_kuis_dasar|default:75 }}
-                                        </div>
-                                    </div>
-                                    <span class="mentora-status-badge locked">Syarat &ge; {{ ambang_pretest|default:85 }}</span>
-                                </div>
-                            </div>
-                        </div>
+                        <!-- Bayangan Rel Tangga Halus -->
+                        <path d="M36 244 H120 V183 H204 V122 H288 V62 H364" stroke="#0A2533" stroke-opacity="0.065" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 
-                        <!-- Tahap 3: Transparansi Orang Tua / Akses Cepat -->
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                            {% if user.is_authenticated %}
-                                <span class="small text-secondary">
-                                    Masuk sebagai <strong class="text-dark">{{ user.nama }}</strong>
-                                </span>
-                                {% if user.peran == 'admin' %}
-                                    <a href="{% url 'kelola_guru' %}" class="mentora-step-link py-0">Buka Panel Admin <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
-                                {% elif user.peran == 'guru' %}
-                                    <a href="{% url 'dasbor_guru' %}" class="mentora-step-link py-0">Buka Dasbor Guru <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
-                                {% else %}
-                                    <a href="{% url 'dasbor_siswa' %}" class="mentora-step-link py-0">Lanjut di Ruang Belajar <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
-                                {% endif %}
-                            {% else %}
-                                <span class="small text-secondary">
-                                    Rapor nilai &amp; lencana dikirim ke orang tua tiap <strong class="text-dark font-tabular">{{ interval_laporan_hari|default:14 }} hari</strong>.
-                                </span>
-                                <a href="{% url 'daftar' %}" class="mentora-step-link py-0">Mulai Pemetaan <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
-                            {% endif %}
-                        </div>
-                    </div>
+                        <!-- Jalur Tangga Adaptif Utama (Draw-in Animation) -->
+                        <path class="mentora-motif-path" d="M36 244 H120 V183 H204 V122 H288 V62 H364" stroke="url(#mentoraPathGrad)" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/>
+
+                        <!-- Aliran Cahaya Kuningan Naik Sepanjang Tangga -->
+                        <path class="mentora-motif-runner" d="M36 244 H120 V183 H204 V122 H288 V62 H364" stroke="url(#mentoraPulseGrad)" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/>
+
+                        <!-- Simpul Tahapan (Tersinkron dengan Kurva Ease-Out Garis) -->
+                        <circle class="mentora-motif-node mentora-motif-node-1" cx="36" cy="244" r="5" fill="#F7F6F2" stroke="#0A2533" stroke-opacity="0.52" stroke-width="2.2"/>
+                        <circle class="mentora-motif-node mentora-motif-node-2" cx="120" cy="183" r="5.5" fill="#F7F6F2" stroke="#0A2533" stroke-opacity="0.7" stroke-width="2.2"/>
+                        <circle class="mentora-motif-node mentora-motif-node-3" cx="204" cy="122" r="6" fill="#F7F6F2" stroke="#0A2533" stroke-opacity="0.88" stroke-width="2.4"/>
+                        <circle class="mentora-motif-node mentora-motif-node-4" cx="288" cy="62" r="6.5" fill="#0A2533"/>
+
+                        <!-- Simpul Puncak Kuningan Bersih (Tanpa Blur Smudge) -->
+                        <circle class="mentora-motif-beacon-ring" cx="364" cy="62" r="13" stroke="#B87333" stroke-width="1.5"/>
+                        <circle class="mentora-motif-node mentora-motif-node-5" cx="364" cy="62" r="13" fill="#B87333" fill-opacity="0.14"/>
+                        <circle class="mentora-motif-node mentora-motif-node-5" cx="364" cy="62" r="7" fill="#B87333"/>
+                    </svg>
                 </div>
+            </div>
+        </div>
+
+        <!-- Ledger Strip Ringkasan Fakta Produk (Sejajar Penuh Container) -->
+        <div class="mentora-ledger-strip mentora-ledger-wide" data-motion-stagger>
+            <div class="mentora-ledger-item" data-motion-item>
+                <div class="mentora-ledger-value font-tabular">Diagnostik &ge; {{ ambang_pretest|default:85 }}</div>
+                <p class="mentora-ledger-label">
+                    Langsung membuka Modul Lanjutan tanpa mengulang materi dasar.
+                </p>
+            </div>
+
+            <div class="mentora-ledger-item" data-motion-item>
+                <div class="mentora-ledger-value font-tabular">Kuis Dasar &ge; {{ ambang_kuis_dasar|default:75 }}</div>
+                <p class="mentora-ledger-label">
+                    Jalur bertahap bagi siswa yang membutuhkan penguatan fondasi.
+                </p>
+            </div>
+
+            <div class="mentora-ledger-item" data-motion-item>
+                <div class="mentora-ledger-value font-tabular">Tiap {{ interval_laporan_hari|default:14 }} Hari</div>
+                <p class="mentora-ledger-label">
+                    Ringkasan nilai dan capaian materi dikirim ke email orang tua.
+                </p>
             </div>
         </div>
     </div>
