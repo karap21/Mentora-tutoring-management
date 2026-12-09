@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Buku Nilai (Gradebook) — Mentora-LMS{% endblock %}
+{% block title %}Buku Nilai — Mentora-LMS{% endblock %}
 
 {% block content %}
 <div class="py-2">
@@ -18,7 +18,7 @@
                 <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Dasbor Guru</a>
             {% else %}
                 <div class="d-flex gap-2">
-                    <a href="{% url 'achievement_siswa' %}" class="btn btn-mentora-primary">Lihat Achievement</a>
+                    <a href="{% url 'achievement_siswa' %}" class="btn btn-mentora-primary">Lihat Lencana</a>
                     <a href="{% url 'dasbor_siswa' %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Dasbor</a>
                 </div>
             {% endif %}

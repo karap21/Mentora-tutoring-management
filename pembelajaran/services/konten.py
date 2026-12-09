@@ -82,7 +82,12 @@ class KontenPembelajaranService:
             label_jenis="File tugas",
         )
         sekarang = timezone.now()
-        terlambat = sekarang > tugas.tenggat
+        tenggat = (
+            timezone.make_aware(tugas.tenggat)
+            if timezone.is_naive(tugas.tenggat)
+            else tugas.tenggat
+        )
+        terlambat = sekarang > tenggat
         return PengumpulanTugas.objects.create(
             tugas=tugas,
             siswa=siswa,
@@ -158,6 +163,8 @@ class KontenPembelajaranService:
         deskripsi_bersih = (deskripsi or "").strip()
         if not judul_bersih or not deskripsi_bersih:
             raise ValidationError("Judul dan deskripsi tugas wajib diisi.")
+        if tenggat is not None and timezone.is_naive(tenggat):
+            tenggat = timezone.make_aware(tenggat)
         return Tugas.objects.create(
             modul=modul,
             judul=judul_bersih,

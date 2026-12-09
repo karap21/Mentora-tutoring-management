@@ -118,7 +118,7 @@
                             {% csrf_token %}
                             <input type="hidden" name="aksi" value="tambah_keranjang">
                             <input type="hidden" name="kode_paket" value="{{ pkt.kode }}">
-                            <button type="submit" class="btn {% if pkt.kode not in kode_paket_aktif and pkt.kode == 'BDL-SAINS' or pkt.kode not in kode_paket_aktif and rekomendasi_mapel_kode and pkt.jenis == 'mapel' and rekomendasi_mapel_kode in pkt.kode %}btn-mentora-primary{% else %}btn-mentora-outline{% endif %} w-100">
+                            <button type="submit" class="btn {% if pkt.kode not in kode_paket_aktif and rekomendasi_mapel_kode and pkt.jenis == 'mapel' and rekomendasi_mapel_kode in pkt.kode %}btn-mentora-primary{% else %}btn-mentora-outline{% endif %} w-100">
                                 {% if pkt.kode in kode_paket_aktif %}Perpanjang / Pesan Lagi{% else %}Tambah ke Keranjang{% endif %}
                             </button>
                         </form>

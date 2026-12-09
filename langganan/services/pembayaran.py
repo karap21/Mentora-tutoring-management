@@ -56,7 +56,12 @@ class PembayaranService:
         )
         if kandidat is None:
             return None
-        if sekarang > kandidat.token_berlaku_sampai:
+        batas = (
+            timezone.make_aware(kandidat.token_berlaku_sampai)
+            if timezone.is_naive(kandidat.token_berlaku_sampai)
+            else kandidat.token_berlaku_sampai
+        )
+        if sekarang > batas:
             kandidat.status = StatusTagihan.KEDALUWARSA
             kandidat.save(update_fields=["status"])
             return None
@@ -107,7 +112,12 @@ class PembayaranService:
         tagihan = Tagihan.objects.filter(token=token_bersih).select_related("siswa").first()
         if tagihan is None:
             raise LinkTidakBerlaku("Link pembayaran tidak berlaku")
-        if tagihan.status == StatusTagihan.MENUNGGU and timezone.now() > tagihan.token_berlaku_sampai:
+        batas = (
+            timezone.make_aware(tagihan.token_berlaku_sampai)
+            if timezone.is_naive(tagihan.token_berlaku_sampai)
+            else tagihan.token_berlaku_sampai
+        )
+        if tagihan.status == StatusTagihan.MENUNGGU and timezone.now() > batas:
             tagihan.status = StatusTagihan.KEDALUWARSA
             tagihan.save(update_fields=["status"])
         return tagihan
@@ -198,11 +208,16 @@ class PembayaranService:
         tautan = f"{base_url}/bayar/{tagihan.token}/"
         total_rp = f"Rp{tagihan.total:,}".replace(",", ".")
 
+        batas = (
+            timezone.make_aware(tagihan.token_berlaku_sampai)
+            if timezone.is_naive(tagihan.token_berlaku_sampai)
+            else tagihan.token_berlaku_sampai
+        )
         isi = (
             f"Yth. Orang Tua / Wali dari {tagihan.siswa.nama},\n\n"
             f"Tagihan paket belajar Mentora-LMS dengan nomor {tagihan.nomor_invoice} telah dibuat.\n"
             f"Total Tagihan : {total_rp}\n"
-            f"Batas Waktu   : {timezone.localtime(tagihan.token_berlaku_sampai).strftime('%d-%m-%Y %H:%M WIB')} (72 jam)\n\n"
+            f"Batas Waktu   : {timezone.localtime(batas).strftime('%d-%m-%Y %H:%M WIB')} (72 jam)\n\n"
             f"Silakan buka tautan resmi sekali pakai berikut untuk menyetujui ketentuan dan melakukan pembayaran:\n"
             f"{tautan}\n\n"
             "Salam hangat,\nTim Mentora-LMS"

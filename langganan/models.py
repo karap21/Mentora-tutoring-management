@@ -135,10 +135,12 @@ class Tagihan(models.Model):
 
     def apakah_token_valid(self) -> bool:
         """Memeriksa apakah tagihan masih berstatus menunggu dan belum melewati batas 72 jam (BR-07)."""
-        return (
-            self.status == StatusTagihan.MENUNGGU
-            and timezone.now() <= self.token_berlaku_sampai
+        batas = (
+            timezone.make_aware(self.token_berlaku_sampai)
+            if timezone.is_naive(self.token_berlaku_sampai)
+            else self.token_berlaku_sampai
         )
+        return self.status == StatusTagihan.MENUNGGU and timezone.now() <= batas
 
     @property
     def detail_utama(self) -> Optional["TagihanDetail"]:

@@ -42,7 +42,7 @@ class LandingPageDanAutentikasiTest(TestCase):
         self.assertTemplateUsed(response, "beranda.html")
         self.assertTemplateUsed(response, "base.html")
         self.assertContains(response, "Mentora-LMS")
-        self.assertContains(response, "Coba Simulasi Penentuan Materi")
+        self.assertContains(response, "Alur Belajar Adaptif")
         self.assertContains(response, reverse("daftar"))
         self.assertContains(response, reverse("masuk"))
         for kode in (

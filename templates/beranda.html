@@ -55,7 +55,7 @@
                 <!-- Ledger Strip Ringkasan Fakta Produk -->
                 <div class="mentora-ledger-strip" data-motion-stagger>
                     <div class="mentora-ledger-item" data-motion-item>
-                        <div class="mentora-ledger-value font-tabular">Pretest &ge; {{ ambang_pretest|default:85 }}</div>
+                        <div class="mentora-ledger-value font-tabular">Diagnostik &ge; {{ ambang_pretest|default:85 }}</div>
                         <p class="mentora-ledger-label">
                             Langsung membuka Modul Lanjutan tanpa mengulang materi dasar.
                         </p>
@@ -77,101 +77,77 @@
                 </div>
             </div>
 
-            <!-- Kolom Kanan: Panel Workbench Simulasi Jalur Belajar Adaptif -->
+            <!-- Kolom Kanan: Pratinjau Alur Belajar Adaptif (Sesuai SKPL/DPPL) -->
             <div class="col-lg-6" data-motion-reveal>
-                <div class="mentora-workbench" role="region" aria-labelledby="simWorkbenchTitle">
+                <div class="mentora-workbench" role="region" aria-labelledby="adaptiveOverviewTitle">
                     <div class="mentora-workbench-header">
                         <div>
-                            <h2 id="simWorkbenchTitle" class="mentora-workbench-title">Coba Simulasi Penentuan Materi</h2>
-                            <p class="mentora-workbench-subtitle">Geser contoh nilai tes awalmu untuk melihat saran materi</p>
+                            <h2 id="adaptiveOverviewTitle" class="mentora-workbench-title">Alur Belajar Adaptif</h2>
+                            <p class="mentora-workbench-subtitle">Dipetakan otomatis setelah kamu mendaftar dan menyelesaikan tes awal</p>
                         </div>
+                        <span class="badge-21st badge-21st-primary">SMA X–XII</span>
                     </div>
 
-                    <div class="mentora-workbench-body">
-                        <!-- Langkah 1: Pilih Target & Kelas -->
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                                <span id="simGoalLabel" class="small fw-bold text-dark mb-0">1. Apa fokus belajarmu saat ini?</span>
-                                <select id="simKelasSelect" class="form-select form-select-sm w-auto mentora-control-select" aria-label="Pilih Kelas SMA">
-                                    <option value="X">Kelas X</option>
-                                    <option value="XI">Kelas XI</option>
-                                    <option value="XII" selected>Kelas XII</option>
-                                </select>
+                    <div class="mentora-workbench-body d-flex flex-column gap-3">
+                        <!-- Tahap 1: Pemetaan Minat & 7 Tes Diagnostik -->
+                        <div class="mentora-panel-subtle">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                <span class="small fw-bold text-primary">1. Pemetaan Awal (Setelah Daftar)</span>
+                                <span class="badge-21st">Sekali di Awal</span>
                             </div>
-                            <div class="mentora-sim-goal-group" data-sliding-group role="group" aria-labelledby="simGoalLabel">
-                                <span class="mentora-sliding-pill" aria-hidden="true"></span>
-                                <button type="button" class="mentora-sim-goal-btn active" data-goal="utbk" aria-pressed="true">Persiapan UTBK</button>
-                                <button type="button" class="mentora-sim-goal-btn" data-goal="rapor" aria-pressed="false">Nilai Rapor</button>
-                                <button type="button" class="mentora-sim-goal-btn" data-goal="olimpiade" aria-pressed="false">Olimpiade</button>
-                            </div>
-                        </div>
-
-                        <!-- Langkah 2: Geser Nilai Pretest -->
-                        <div class="mentora-diag-box mb-3">
-                            <div class="d-flex justify-content-between align-items-baseline mb-1">
-                                <label for="simPretestRange" class="small fw-bold text-dark mb-0">
-                                    2. Geser contoh nilai tes awalmu
-                                </label>
-                                <span id="simScoreValue" class="font-tabular fw-bold fs-5 text-success text-nowrap flex-shrink-0">88 / 100</span>
-                            </div>
-                            <input
-                                type="range"
-                                class="form-range mentora-range-input"
-                                id="simPretestRange"
-                                min="40"
-                                max="100"
-                                step="1"
-                                value="88"
-                            >
-                            <div class="mentora-range-meta font-tabular">
-                                <span>40 (Penguatan fondasi)</span>
-                                <span>Batas lompat modul: {{ ambang_pretest|default:85 }}</span>
-                                <span>100</span>
-                            </div>
-                        </div>
-
-                        <!-- Hasil Rekomendasi -->
-                        <div id="simRecommendationCard" class="mentora-rec-box mb-3">
-                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                <span class="small fw-bold text-primary">Saran Fokus Belajar</span>
-                                <span id="simSourceBadge" class="badge-21st badge-21st-emerald">
-                                    Jalur Cepat
-                                </span>
-                            </div>
-                            <div id="simRecommendedMapel" class="fw-bold text-dark mb-1">
-                                Matematika &amp; Fisika (Kelas XII)
-                            </div>
-                            <p id="simRecommendationReason" class="small text-secondary mb-0">
-                                Nilai tes awalmu sudah sangat baik. Kamu bisa langsung fokus berlatih soal-soal tingkat lanjutan untuk persiapan UTBK.
+                            <div class="fw-bold text-dark mb-1">Kuesioner Minat &amp; 7 Tes Diagnostik</div>
+                            <p class="small text-secondary mb-0">
+                                Pilih target belajarmu, lalu kerjakan tes diagnostik pilihan ganda untuk menentukan mata pelajaran prioritas dan level awalmu.
                             </p>
                         </div>
 
-                        <!-- Status Modul -->
+                        <!-- Tahap 2: Jalur Modul Adaptif -->
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-dark">Status Modul (<span id="simRuleLabel" class="text-success">Langsung Lanjutan</span>)</span>
+                                <span class="small fw-bold text-dark">2. Pembukaan Modul Otomatis</span>
+                                <span class="small text-secondary font-tabular">Ambang &ge; {{ ambang_pretest|default:85 }}</span>
                             </div>
-                            <div id="simModuleTrack" class="mentora-module-track">
-                                <div class="mentora-module-node is-unlocked">
+                            <div class="mentora-module-track">
+                                <div class="mentora-module-node">
                                     <div>
                                         <div class="fw-bold small text-dark">Modul 1 &middot; Tingkat Dasar</div>
-                                        <div class="mentora-module-desc">Materi bacaan, rangkuman PDF, &amp; kuis latihan dasar</div>
+                                        <div class="mentora-module-desc">Materi bacaan, modul PDF, kuis latihan, &amp; tugas esai</div>
                                     </div>
-                                    <span class="mentora-status-badge unlocked">Terbuka</span>
+                                    <span class="badge-21st badge-21st-primary">Tahap Awal</span>
                                 </div>
 
-                                <div id="simAdvancedNode" class="mentora-module-node is-unlocked">
+                                <div class="mentora-module-node is-locked">
                                     <div>
                                         <div class="fw-bold small text-dark">Modul 2 &middot; Tingkat Lanjutan</div>
-                                        <div id="simAdvancedDesc" class="mentora-module-desc">
-                                            Langsung terbuka karena skor pretest minimal {{ ambang_pretest|default:85 }}
+                                        <div class="mentora-module-desc">
+                                            Terbuka setelah skor diagnostik &ge; {{ ambang_pretest|default:85 }}, atau lulus Kuis Dasar &ge; {{ ambang_kuis_dasar|default:75 }}
                                         </div>
                                     </div>
-                                    <span id="simAdvancedBadge" class="mentora-status-badge unlocked">Terbuka</span>
+                                    <span class="mentora-status-badge locked">Syarat &ge; {{ ambang_pretest|default:85 }}</span>
                                 </div>
                             </div>
                         </div>
-                        <p id="simLiveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+
+                        <!-- Tahap 3: Transparansi Orang Tua / Akses Cepat -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                            {% if user.is_authenticated %}
+                                <span class="small text-secondary">
+                                    Masuk sebagai <strong class="text-dark">{{ user.nama }}</strong>
+                                </span>
+                                {% if user.peran == 'admin' %}
+                                    <a href="{% url 'kelola_guru' %}" class="mentora-step-link py-0">Buka Panel Admin <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
+                                {% elif user.peran == 'guru' %}
+                                    <a href="{% url 'dasbor_guru' %}" class="mentora-step-link py-0">Buka Dasbor Guru <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
+                                {% else %}
+                                    <a href="{% url 'dasbor_siswa' %}" class="mentora-step-link py-0">Lanjut di Ruang Belajar <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
+                                {% endif %}
+                            {% else %}
+                                <span class="small text-secondary">
+                                    Rapor nilai &amp; lencana dikirim ke orang tua tiap <strong class="text-dark font-tabular">{{ interval_laporan_hari|default:14 }} hari</strong>.
+                                </span>
+                                <a href="{% url 'daftar' %}" class="mentora-step-link py-0">Mulai Pemetaan <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -212,7 +188,7 @@
                         Belajar Sesuai Kecepatanmu Sendiri
                     </h3>
                     <p id="roleDescription" class="mentora-role-desc text-secondary mb-0">
-                        Pilih fokus belajarmu—apakah mengejar UTBK, memperbaiki nilai rapor, atau olimpiade—lalu kerjakan pretest singkat. Kamu bisa mempelajari materi teks dan PDF, mengerjakan kuis latihan, mengumpulkan tugas esai, serta memantau progres di buku nilai.
+                        Pilih target belajarmu, mulai dari UTBK, perbaikan nilai rapor, hingga olimpiade, lalu kerjakan tes diagnostik singkat. Pelajari materi teks dan PDF, kerjakan kuis serta tugas esai, dan pantau perkembanganmu langsung di buku nilai.
                     </p>
                 </div>
                 <div class="col-lg-4">
@@ -244,7 +220,7 @@
                             <h3 class="h5 fw-bold mb-0">Rekomendasi Mapel Sesuai Target</h3>
                         </div>
                         <p class="text-secondary small mb-0">
-                            Berdasarkan pilihan minat dan hasil pretest di 7 mata pelajaran, Mentora mengurutkan mata pelajaran prioritas yang paling perlu kamu pelajari lebih dulu.
+                            Berdasarkan pilihan minat dan hasil tes diagnostik di 7 mata pelajaran, Mentora mengurutkan mata pelajaran prioritas yang paling perlu kamu pelajari lebih dulu.
                         </p>
                     </div>
                     <div class="mentora-feature-meta">
@@ -267,11 +243,11 @@
                             <h3 class="h5 fw-bold mb-0">Modul Dasar &amp; Lanjutan yang Adaptif</h3>
                         </div>
                         <p class="text-secondary small mb-0">
-                            Bila skor pretest mencapai minimal <span class="font-tabular fw-semibold">{{ ambang_pretest|default:85 }}</span>, Modul Lanjutan langsung terbuka. Bila belum, kamu memperkuat fondasi dan membukanya setelah lulus kuis dasar minimal <span class="font-tabular fw-semibold">{{ ambang_kuis_dasar|default:75 }}</span>.
+                            Bila skor tes diagnostik mencapai minimal <span class="font-tabular fw-semibold">{{ ambang_pretest|default:85 }}</span>, Modul Lanjutan langsung terbuka. Bila belum, kamu memperkuat fondasi dan membukanya setelah lulus kuis dasar minimal <span class="font-tabular fw-semibold">{{ ambang_kuis_dasar|default:75 }}</span>.
                         </p>
                     </div>
                     <div class="mentora-feature-meta font-tabular">
-                        <span>Pretest &ge; {{ ambang_pretest|default:85 }} (Jalur Cepat)</span>
+                        <span>Tes Diagnostik &ge; {{ ambang_pretest|default:85 }} (Jalur Cepat)</span>
                         <span class="fw-semibold text-primary">Kuis Dasar &ge; {{ ambang_kuis_dasar|default:75 }} (Bertahap)</span>
                     </div>
                 </div>
@@ -385,13 +361,13 @@
                                     <line x1="16" y1="17" x2="8" y2="17"></line>
                                 </svg>
                             </div>
-                            <h3 class="h5 fw-bold mb-2">Kerjakan Pretest</h3>
+                            <h3 class="h5 fw-bold mb-2">Kerjakan Tes Diagnostik</h3>
                             <p class="text-secondary small mb-3">
                                 Jawab soal diagnostik singkat untuk memetakan penguasaan awalmu dan melihat rekomendasi mapel prioritas.
                             </p>
                         </div>
                         <div class="pt-2 border-top">
-                            <a href="#simulasi-adaptif" class="mentora-step-link">Coba Simulasi <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
+                            <a href="#fitur-utama" class="mentora-step-link">Lihat Jalur Adaptif <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -902,7 +878,7 @@
                         {% if user.is_authenticated %}
                             {% if user.peran == 'siswa' %}
                                 <p class="mentora-calc-meta mb-3">
-                                    Kamu masuk sebagai <strong class="text-white">{{ user.nama }}</strong>. Pilihan paketmu (<span id="calcHandoffHint" class="text-white fw-semibold">BDL-SAINS &middot; 12 Bulan</span>) siap dilanjutkan ke halaman pemesanan.
+                                    Kamu masuk sebagai <strong class="text-white">{{ user.nama }}</strong>. Pilihan paketmu (<span id="calcHandoffHint" class="text-white fw-semibold">Bundel Sains &middot; 12 Bulan</span>) siap dilanjutkan ke halaman pemesanan.
                                 </p>
                                 <div class="d-grid gap-2" style="grid-template-columns: 1fr 1fr;">
                                     <a id="calcPesanBtn" href="{% url 'keranjang' %}?paket=BDL-SAINS&amp;durasi=12" data-base-href="{% url 'keranjang' %}" class="btn btn-mentora-primary">
@@ -914,7 +890,7 @@
                                 </div>
                             {% elif user.peran == 'guru' %}
                                 <p class="mentora-calc-meta mb-3">
-                                    Simulasi harga paket (<span id="calcHandoffHint" class="text-white fw-semibold">BDL-SAINS &middot; 12 Bulan</span>) untuk referensi bimbingan siswa.
+                                    Simulasi harga paket (<span id="calcHandoffHint" class="text-white fw-semibold">Bundel Sains &middot; 12 Bulan</span>) untuk referensi bimbingan siswa.
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="{% url 'dasbor_guru' %}" class="btn btn-mentora-primary flex-grow-1">
@@ -923,7 +899,7 @@
                                 </div>
                             {% else %}
                                 <p class="mentora-calc-meta mb-3">
-                                    Simulasi harga paket (<span id="calcHandoffHint" class="text-white fw-semibold">BDL-SAINS &middot; 12 Bulan</span>) pada katalog aktif.
+                                    Simulasi harga paket (<span id="calcHandoffHint" class="text-white fw-semibold">Bundel Sains &middot; 12 Bulan</span>) pada katalog aktif.
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="{% url 'kelola_guru' %}" class="btn btn-mentora-primary flex-grow-1">
@@ -933,7 +909,7 @@
                             {% endif %}
                         {% else %}
                             <p class="mentora-calc-meta mb-3">
-                                Pilihan paketmu (<span id="calcHandoffHint" class="text-white fw-semibold">BDL-SAINS &middot; 12 Bulan</span>) akan otomatis dibawa saat kamu mendaftar atau masuk akun.
+                                Pilihan paketmu (<span id="calcHandoffHint" class="text-white fw-semibold">Bundel Sains &middot; 12 Bulan</span>) akan otomatis dibawa saat kamu mendaftar atau masuk akun.
                             </p>
                             <div class="d-flex flex-wrap gap-2">
                                 <a id="calcDaftarBtn" href="{% url 'daftar' %}?paket=BDL-SAINS&amp;durasi=12" data-base-href="{% url 'daftar' %}" class="btn btn-mentora-outline-light flex-grow-1">
@@ -1257,193 +1233,7 @@
     }
 
     /* ======================================================================
-       1. SIMULASI JALUR BELAJAR ADAPTIF
-       ====================================================================== */
-    var goalButtons = document.querySelectorAll(".mentora-sim-goal-btn");
-    var kelasSelect = document.getElementById("simKelasSelect");
-    var pretestRange = document.getElementById("simPretestRange");
-    var scoreValueEl = document.getElementById("simScoreValue");
-    var recommendedMapelEl = document.getElementById("simRecommendedMapel");
-    var recommendationReasonEl = document.getElementById("simRecommendationReason");
-    var sourceBadgeEl = document.getElementById("simSourceBadge");
-    var ruleLabelEl = document.getElementById("simRuleLabel");
-    var advancedNodeEl = document.getElementById("simAdvancedNode");
-    var advancedDescEl = document.getElementById("simAdvancedDesc");
-    var advancedBadgeEl = document.getElementById("simAdvancedBadge");
-
-    var currentGoal = "utbk";
-    var lastUnlockedState = true;
-
-    var goalRecommendations = {
-        utbk: {
-            high: {
-                mapel: "Matematika & Fisika",
-                reason: "Nilai tes awalmu sudah sangat baik. Kamu bisa langsung fokus berlatih soal-soal tingkat lanjutan untuk persiapan UTBK.",
-                source: "Jalur Cepat"
-            },
-            low: {
-                mapel: "Matematika & Bahasa Indonesia",
-                reason: "Disarankan memperkuat konsep dasar aljabar dan pemahaman bacaan di Modul Dasar terlebih dahulu.",
-                source: "Penguatan Dasar"
-            }
-        },
-        rapor: {
-            high: {
-                mapel: "Kimia & Biologi",
-                reason: "Pemahaman konsep dasar sudah matang. Kamu dapat langsung mempelajari materi lanjutan untuk mendongkrak nilai rapor.",
-                source: "Jalur Cepat"
-            },
-            low: {
-                mapel: "Fisika & Kimia",
-                reason: "Pelajari materi Modul Dasar secara bertahap dan selesaikan kuis latihan dengan skor minimal " + BATAS_KUIS + ".",
-                source: "Penguatan Dasar"
-            }
-        },
-        olimpiade: {
-            high: {
-                mapel: "Matematika & Fisika",
-                reason: "Skor tes awal mencapai batas " + BATAS_PRETEST + ". Modul Lanjutan langsung terbuka untuk latihan soal eksplorasi.",
-                source: "Jalur Cepat"
-            },
-            low: {
-                mapel: "Matematika & Kimia",
-                reason: "Tuntaskan materi fondasi di Modul Dasar hingga mencapai skor kuis minimal " + BATAS_KUIS + " sebelum masuk ke materi lanjutan.",
-                source: "Penguatan Dasar"
-            }
-        }
-    };
-
-    function updateAdaptiveSimulation(animateCard) {
-        if (!pretestRange) return;
-        var score = parseInt(pretestRange.value, 10);
-        var kelas = kelasSelect ? kelasSelect.value : "XII";
-        var isUnlocked = score >= BATAS_PRETEST;
-
-        var minVal = parseFloat(pretestRange.min) || 40;
-        var maxVal = parseFloat(pretestRange.max) || 100;
-        var pct = Math.max(0, Math.min(100, ((score - minVal) / (maxVal - minVal)) * 100));
-        pretestRange.style.setProperty("--range-fill-pct", pct.toFixed(1) + "%");
-        pretestRange.style.setProperty(
-            "--range-fill-color",
-            isUnlocked ? "var(--color-status-success-fg)" : "var(--palette-midnight)"
-        );
-
-        scoreValueEl.textContent = score + " / 100";
-        scoreValueEl.classList.toggle("text-success", isUnlocked);
-        scoreValueEl.classList.toggle("text-primary", !isUnlocked);
-        if (isUnlocked) {
-            sourceBadgeEl.className = "badge-21st badge-21st-emerald";
-        } else {
-            sourceBadgeEl.className = "badge-21st badge-21st-amber";
-        }
-        pretestRange.setAttribute(
-            "aria-valuetext",
-            score + " dari 100 — " + (isUnlocked ? "Langsung membuka Modul Lanjutan" : "Mulai dari Modul Dasar")
-        );
-
-        var recGroup = goalRecommendations[currentGoal] || goalRecommendations.utbk;
-        var rec = isUnlocked ? recGroup.high : recGroup.low;
-
-        recommendedMapelEl.textContent = rec.mapel + " (Kelas " + kelas + ")";
-        recommendationReasonEl.textContent = rec.reason;
-        sourceBadgeEl.textContent = rec.source;
-
-        if (animateCard || isUnlocked !== lastUnlockedState) {
-            triggerContentGlide(recommendedMapelEl);
-            triggerContentGlide(recommendationReasonEl);
-            triggerContentGlide(sourceBadgeEl);
-        }
-
-        var simLiveStatusEl = document.getElementById("simLiveStatus");
-        if (simLiveStatusEl && (animateCard || isUnlocked !== lastUnlockedState)) {
-            if (window._simLiveTimer) clearTimeout(window._simLiveTimer);
-            window._simLiveTimer = setTimeout(function () {
-                simLiveStatusEl.textContent = "Skor " + score + " dari 100. Fokus: " + rec.mapel + ". " + (isUnlocked ? "Modul Lanjutan langsung terbuka." : "Mulai dari Modul Dasar.");
-            }, 260);
-        }
-
-        if (isUnlocked !== lastUnlockedState) {
-            triggerContentGlide(advancedDescEl);
-            var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (!reducedMotion && isUnlocked && advancedNodeEl && typeof advancedNodeEl.animate === "function") {
-                advancedNodeEl.animate(
-                    [
-                        { transform: "scale(0.985)", opacity: 0.72 },
-                        { transform: "scale(1)", opacity: 1 }
-                    ],
-                    { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-                );
-            }
-            lastUnlockedState = isUnlocked;
-        }
-
-        if (isUnlocked) {
-            ruleLabelEl.textContent = "Langsung Lanjutan";
-            ruleLabelEl.className = "text-success";
-            advancedNodeEl.classList.remove("is-locked");
-            advancedNodeEl.classList.add("is-unlocked");
-            advancedDescEl.textContent = "Langsung terbuka karena skor pretest minimal " + BATAS_PRETEST;
-            advancedBadgeEl.textContent = "Terbuka";
-            advancedBadgeEl.className = "mentora-status-badge unlocked";
-        } else {
-            ruleLabelEl.textContent = "Penguatan Fondasi";
-            ruleLabelEl.className = "text-secondary";
-            advancedNodeEl.classList.remove("is-unlocked");
-            advancedNodeEl.classList.add("is-locked");
-            advancedDescEl.textContent = "Terbuka otomatis setelah lulus Kuis Dasar minimal " + BATAS_KUIS;
-            advancedBadgeEl.textContent = "Bertahap";
-            advancedBadgeEl.className = "mentora-status-badge locked";
-        }
-    }
-
-    var simRecommendationCard = document.getElementById("simRecommendationCard");
-    var goalButtonsArr = Array.prototype.slice.call(goalButtons);
-    var lastGoalIdx = Math.max(0, goalButtonsArr.findIndex(function (b) { return b.classList.contains("active"); }));
-
-    goalButtonsArr.forEach(function (btn, idx) {
-        btn.addEventListener("click", function () {
-            if (idx === lastGoalIdx && btn.classList.contains("active")) return;
-            var dir = idx >= lastGoalIdx ? 1 : -1;
-            lastGoalIdx = idx;
-            goalButtonsArr.forEach(function (b) {
-                b.classList.remove("active");
-                b.setAttribute("aria-pressed", "false");
-            });
-            btn.classList.add("active");
-            btn.setAttribute("aria-pressed", "true");
-            syncSlidingPill(btn.closest("[data-sliding-group]"), false);
-            currentGoal = btn.getAttribute("data-goal");
-            if (typeof window.mentoraSlideSwap === "function" && simRecommendationCard) {
-                window.mentoraSlideSwap(simRecommendationCard, dir, function () {
-                    updateAdaptiveSimulation(false);
-                }, { distance: 14, outDuration: 120, inDuration: 220 });
-            } else {
-                updateAdaptiveSimulation(true);
-            }
-        });
-    });
-
-    if (pretestRange) {
-        pretestRange.addEventListener("input", function () { updateAdaptiveSimulation(false); });
-    }
-    if (kelasSelect) {
-        var lastKelasIdx = kelasSelect.selectedIndex;
-        kelasSelect.addEventListener("change", function () {
-            var dir = kelasSelect.selectedIndex >= lastKelasIdx ? 1 : -1;
-            lastKelasIdx = kelasSelect.selectedIndex;
-            if (typeof window.mentoraSlideSwap === "function" && simRecommendationCard) {
-                window.mentoraSlideSwap(simRecommendationCard, dir, function () {
-                    updateAdaptiveSimulation(false);
-                }, { distance: 12, outDuration: 120, inDuration: 220 });
-            } else {
-                updateAdaptiveSimulation(true);
-            }
-        });
-    }
-    updateAdaptiveSimulation(false);
-
-    /* ======================================================================
-       2. PEMILIH PERAN PENGGUNA (WAI-ARIA TABLIST + ARROW KEYBOARD SUPPORT)
+       1. PEMILIH PERAN PENGGUNA (WAI-ARIA TABLIST + ARROW KEYBOARD SUPPORT)
        ====================================================================== */
     var roleTabs = Array.prototype.slice.call(document.querySelectorAll(".mentora-role-tab"));
     var roleHighlightBox = document.getElementById("roleHighlightBox");
@@ -1457,7 +1247,7 @@
         siswa: {
             badge: "Untuk Siswa SMA (Kelas X, XI, XII)",
             title: "Belajar Sesuai Kecepatanmu Sendiri",
-            desc: "Pilih fokus belajarmu—apakah mengejar UTBK, memperbaiki nilai rapor, atau olimpiade—lalu kerjakan pretest singkat. Kamu bisa mempelajari materi teks dan PDF, mengerjakan kuis latihan, mengumpulkan tugas esai, serta memantau progres di buku nilai.",
+            desc: "Pilih target belajarmu, mulai dari UTBK, perbaikan nilai rapor, hingga olimpiade, lalu kerjakan tes diagnostik singkat. Pelajari materi teks dan PDF, kerjakan kuis serta tugas esai, dan pantau perkembanganmu langsung di buku nilai.",
             header: "Yang didapat siswa:",
             items: [
                 "Rekomendasi mata pelajaran prioritas",
@@ -1740,7 +1530,7 @@
         }
 
         if (handoffHintEl) {
-            handoffHintEl.textContent = selectedPaket.kode + " \u00B7 " + durasi + " Bulan";
+            handoffHintEl.textContent = selectedPaket.nama + " \u00B7 " + durasi + " Bulan";
         }
         var calcLiveStatusEl = document.getElementById("calcLiveStatus");
         if (calcLiveStatusEl && animateReceipt) {

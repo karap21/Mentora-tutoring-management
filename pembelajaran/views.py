@@ -393,6 +393,11 @@ def detail_tugas_view(request, tugas_id: int):
     riwayat_kiriman = list(
         PengumpulanTugas.objects.filter(tugas=tugas_obj, siswa=siswa).order_by("-dikumpulkan_pada")
     )
+    tenggat_aware = (
+        timezone.make_aware(tugas_obj.tenggat)
+        if timezone.is_naive(tugas_obj.tenggat)
+        else tugas_obj.tenggat
+    )
     return render(
         request,
         "pembelajaran/tugas.html",
@@ -401,7 +406,7 @@ def detail_tugas_view(request, tugas_id: int):
             "form": form,
             "riwayat_kiriman": riwayat_kiriman,
             "pesan_galat": pesan_galat,
-            "lewat_tenggat": timezone.now() > tugas_obj.tenggat,
+            "lewat_tenggat": timezone.now() > tenggat_aware,
         },
     )
 
