@@ -118,7 +118,9 @@ def keranjang_view(request):
         aksi = request.POST.get("aksi", "buat_tagihan")
         if aksi == "kirim_ulang":
             id_lama = request.POST.get("tagihan_id", "")
-            tagihan_lama = get_object_or_404(Tagihan, pk=id_lama, siswa=request.user)
+            if not id_lama.isdigit():
+                raise Http404("Tagihan tidak ditemukan.")
+            tagihan_lama = get_object_or_404(Tagihan, pk=int(id_lama), siswa=request.user)
             try:
                 layanan_bayar.kirim_ulang_email_tagihan(tagihan_lama)
                 messages.success(
@@ -178,7 +180,8 @@ def keranjang_view(request):
             "tagihan_baru": tagihan_baru,
             "pesan_galat": pesan_galat,
             "daftar_paket": daftar_paket,
-            "tampilkan_link_bayar_lokal": bool(settings.DEBUG),
+            "tampilkan_link_bayar_lokal": bool(settings.DEBUG)
+            and request.META.get("REMOTE_ADDR") in settings.INTERNAL_IPS,
         },
     )
 
@@ -187,7 +190,7 @@ def keranjang_view(request):
 def cari_token_bayar_view(request):
     """Halaman bantu `/langganan/bayar/` untuk mengarahkan token dari email ke `/bayar/<token>/`."""
     token_q = (request.GET.get("token") or request.POST.get("token") or "").strip()
-    if token_q:
+    if token_q and "/" not in token_q and "\\" not in token_q:
         return redirect("bayar_tagihan", token=token_q)
     return render(request, "langganan/bayar.html", {"mode_input_token": True})
 
@@ -257,10 +260,22 @@ def bayar_bertoken_view(request, token: str):
     )
 
 
+def _apakah_token_lewat_batas(tagihan: Tagihan) -> bool:
+    """Memeriksa apakah masa berlaku 72 jam token tagihan sudah terlewati."""
+    batas = (
+        timezone.make_aware(tagihan.token_berlaku_sampai)
+        if timezone.is_naive(tagihan.token_berlaku_sampai)
+        else tagihan.token_berlaku_sampai
+    )
+    return timezone.now() > batas
+
+
 @require_GET
 def bayar_selesai_view(request, token: str):
     """Realisasi UC-08: Menampilkan status Lunas, total, nominal bayar, kembalian, & tombol unduh invoice."""
     tagihan = get_object_or_404(Tagihan.objects.select_related("siswa"), token=token)
+    if _apakah_token_lewat_batas(tagihan):
+        raise Http404("Tautan pembayaran telah kedaluwarsa.")
     if tagihan.status != StatusTagihan.LUNAS:
         return redirect("bayar_tagihan", token=token)
     detail_item = tagihan.detail_utama
@@ -286,6 +301,8 @@ def bayar_selesai_view(request, token: str):
 def unduh_invoice_ortu_view(request, token: str):
     """Mengizinkan orang tua mengunduh Invoice PDF dari halaman selesai pembayaran menggunakan token lunas."""
     tagihan = get_object_or_404(Tagihan, token=token, status=StatusTagihan.LUNAS)
+    if _apakah_token_lewat_batas(tagihan):
+        raise Http404("Tautan unduh invoice telah kedaluwarsa.")
     return _kirim_respon_pdf_invoice(tagihan)
 
 
@@ -309,7 +326,8 @@ def riwayat_transaksi_view(request):
         "langganan/riwayat_transaksi.html",
         {
             "tagihan_list": tagihan_list,
-            "tampilkan_link_bayar_lokal": bool(settings.DEBUG),
+            "tampilkan_link_bayar_lokal": bool(settings.DEBUG)
+            and request.META.get("REMOTE_ADDR") in settings.INTERNAL_IPS,
         },
     )
 
@@ -358,7 +376,10 @@ def kelola_paket_view(request):
     if request.method == "POST":
         aksi = request.POST.get("aksi", "simpan")
         if aksi == "toggle_status":
-            target = get_object_or_404(Paket, pk=request.POST.get("paket_id"))
+            pkt_id = request.POST.get("paket_id", "")
+            if not pkt_id.isdigit():
+                raise Http404("Paket tidak ditemukan.")
+            target = get_object_or_404(Paket, pk=int(pkt_id))
             status_baru = not target.aktif
             layanan.ubah_status_aktif(target, aktif=status_baru)
             label = "diaktifkan" if status_baru else "dinonaktifkan"

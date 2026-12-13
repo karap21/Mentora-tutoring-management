@@ -225,7 +225,7 @@
                                 <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-1">
                                     {% for tgs in mod.tugas.all %}
                                         <li class="d-flex justify-content-between align-items-center gap-3">
-                                            <span><strong>{{ tgs.judul }}</strong> &mdash; Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</span>
+                                            <span><strong>{{ tgs.judul }}</strong> &middot; Tenggat: {{ tgs.tenggat|date:"d M Y, H:i" }}</span>
                                             <form method="post" class="m-0" data-confirm-message="Hapus tugas mandiri &quot;{{ tgs.judul }}&quot; secara permanen?">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="jenis_form" value="hapus_tugas">

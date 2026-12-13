@@ -172,3 +172,28 @@ class TransaksiDanLanggananTest(TestCase):
         tgh_exp.refresh_from_db()
         self.assertEqual(tgh_exp.status, StatusTagihan.KEDALUWARSA)
         self.assertContains(resp_riwayat, f"/bayar/{tgh_aktif.token}/")
+
+    def test_bayar_selesai_dan_unduh_ortu_ditolak_jika_token_kedaluwarsa(self):
+        """Keamanan: Token lunas yang melewati batas 72 jam tidak dapat diakses lagi lewat rute publik."""
+        layanan = PembayaranService()
+        tagihan = layanan.buat_tagihan(self.siswa, self.paket_mtk, 1)
+        layanan.proses_pembayaran(tagihan.token, tagihan.total, True)
+        tagihan.token_berlaku_sampai = timezone.now() - timedelta(minutes=5)
+        tagihan.save(update_fields=["token_berlaku_sampai"])
+
+        resp_selesai = self.client.get(reverse("bayar_selesai", args=[tagihan.token]))
+        resp_invoice = self.client.get(reverse("unduh_invoice_ortu", args=[tagihan.token]))
+        self.assertEqual(resp_selesai.status_code, 404)
+        self.assertEqual(resp_invoice.status_code, 404)
+
+    def test_proses_pembayaran_ditolak_jika_paket_dinonaktifkan(self):
+        """Keamanan: Tagihan tidak dapat dibayar jika paketnya sudah dinonaktifkan oleh Admin."""
+        layanan = PembayaranService()
+        tagihan = layanan.buat_tagihan(self.siswa, self.paket_mtk, 1)
+        self.paket_mtk.aktif = False
+        self.paket_mtk.save(update_fields=["aktif"])
+
+        with self.assertRaises(ValidationError):
+            layanan.proses_pembayaran(tagihan.token, tagihan.total, True)
+        tagihan.refresh_from_db()
+        self.assertEqual(tagihan.status, StatusTagihan.MENUNGGU)

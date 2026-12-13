@@ -41,7 +41,7 @@
                                 <td class="ps-4 font-mono-code fw-bold text-primary">{{ t.nomor_invoice }}</td>
                                 <td>
                                     {% if t.paket %}
-                                        <span class="font-mono-code small text-secondary">{{ t.paket.kode }}</span> &mdash;
+                                        <span class="font-mono-code small text-secondary">{{ t.paket.kode }}</span> &middot;
                                         <strong class="text-dark">{{ t.paket.nama }}</strong>
                                     {% else %}-{% endif %}
                                 </td>
@@ -67,7 +67,7 @@
                                         </a>
                                     {% elif t.status == 'menunggu' %}
                                         <div class="d-inline-flex flex-wrap justify-content-end gap-1">
-                                            {% if tampilkan_link_bayar_lokal or debug %}
+                                            {% if tampilkan_link_bayar_lokal %}
                                                 <a href="{% url 'bayar_tagihan' t.token %}" class="btn btn-mentora-primary py-1 px-2 small">
                                                     Link Bayar
                                                 </a>

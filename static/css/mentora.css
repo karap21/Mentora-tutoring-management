@@ -3149,15 +3149,51 @@ html:not(.js-sliding-ready) .mentora-admin-tabs .nav-link.active {
    Responsivitas Tablet & Mobile (Termasuk 360px NFR-09)
    ========================================================================== */
 @media (max-width: 1199.98px) {
+    .mentora-floating-pill {
+        position: static;
+    }
+    .mentora-floating-pill .navbar-collapse,
+    .mentora-floating-pill .navbar-collapse.collapsing {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1029;
+        background-color: rgba(247, 246, 242, 0.98);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        border-bottom: 1px solid var(--color-border-strong);
+        box-shadow: 0 14px 32px -8px rgba(10, 37, 51, 0.14);
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .mentora-floating-pill .navbar-collapse.show {
+        display: flow-root;
+    }
+    .mentora-floating-pill .navbar-collapse:not(.show) .mentora-dropdown-menu:not(.show),
+    .mentora-floating-pill .navbar-collapse.collapsing .mentora-dropdown-menu:not(.show) {
+        display: none;
+    }
     .mentora-nav-track {
-        padding-top: 0.65rem;
+        padding: 0.65rem 0 0.45rem;
+        margin: 0;
         gap: 0.2rem;
     }
     .mentora-nav-actions {
-        padding-top: 0.65rem;
-        margin-top: 0.5rem;
+        padding: 0.75rem 0 0.95rem;
+        margin-top: 0;
         border-top: 1px solid var(--color-border-subtle);
         flex-wrap: wrap;
+    }
+    .mentora-nav-actions .mentora-dropdown-menu {
+        max-width: calc(100vw - 2rem);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mentora-nav-actions .mentora-dropdown-menu {
+        left: 0;
+        right: auto;
     }
 }
 
@@ -3411,31 +3447,157 @@ html:not(.js-sliding-ready) .mentora-admin-tabs .nav-link.active {
     }
 }
 
-/* Top 2.5px Loading Progress Bar (Palet Midnight -> Marigold) */
+/* Top 2.5px Loading Progress Bar (Palet Midnight -> Marigold + Shimmer) */
 .mentora-top-progress {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    height: 2.5px;
+    height: 3px;
     z-index: 2500;
     pointer-events: none;
-    background: linear-gradient(90deg, #013D5A 0%, #0B5070 68%, #F4A258 100%);
+    background: linear-gradient(90deg, #013D5A 0%, #0B5070 50%, #F4A258 75%, #013D5A 100%);
+    background-size: 200% 100%;
     transform-origin: left center;
     transform: scaleX(0);
     opacity: 0;
-    transition: opacity 150ms ease-out;
+    transition: opacity 160ms ease-out;
 }
 
 .mentora-top-progress.is-loading {
     opacity: 1;
-    animation: mentoraTopProgressCrawl 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: mentoraTopProgressCrawl 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+               mentoraProgressShimmer 1.3s linear infinite;
 }
 
 @keyframes mentoraTopProgressCrawl {
-    0%   { transform: scaleX(0.06); }
-    45%  { transform: scaleX(0.62); }
-    100% { transform: scaleX(0.88); }
+    0%   { transform: scaleX(0.08); }
+    35%  { transform: scaleX(0.58); }
+    75%  { transform: scaleX(0.82); }
+    100% { transform: scaleX(0.92); }
+}
+
+@keyframes mentoraProgressShimmer {
+    0%   { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
+@keyframes mentoraSpin {
+    to { transform: rotate(360deg); }
+}
+
+.mentora-spinner,
+.mentora-btn-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: mentoraSpin 650ms linear infinite;
+    flex-shrink: 0;
+}
+
+.mentora-spinner {
+    border-color: rgba(1, 61, 90, 0.2);
+    border-top-color: var(--palette-midnight);
+}
+
+.mentora-spinner-lg {
+    width: 28px;
+    height: 28px;
+    border-width: 2.5px;
+    border-color: rgba(1, 61, 90, 0.16);
+    border-top-color: var(--palette-midnight);
+    border-right-color: #F4A258;
+}
+
+.is-btn-loading {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+/* Tier 2: Floating Pill saat navigasi > 1.2 detik (client ngelag) */
+.mentora-slow-pill {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 2450;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--palette-celeste);
+    box-shadow: 0 10px 28px rgba(1, 61, 90, 0.14);
+    color: var(--palette-midnight);
+    font-size: 0.84rem;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    transition: opacity 200ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mentora-slow-pill.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Tier 3: Soft Overlay khusus aksi berat (Bayar+PDF, Diagnostik, Unggah File) */
+.mentora-busy-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2480;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background-color: rgba(247, 246, 242, 0.72);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+}
+
+.mentora-busy-overlay.is-visible {
+    opacity: 1;
+}
+
+.mentora-busy-card {
+    width: 100%;
+    max-width: 340px;
+    padding: 1.5rem 1.4rem;
+    border-radius: var(--primitive-radius-md, 12px);
+    background-color: #ffffff;
+    border: 1px solid var(--palette-celeste);
+    box-shadow: 0 16px 40px rgba(1, 61, 90, 0.14);
+    text-align: center;
+}
+
+.mentora-busy-spinner-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--palette-celeste-soft);
+    margin-bottom: 0.85rem;
+}
+
+.mentora-busy-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--palette-midnight);
+    margin-bottom: 0.3rem;
+}
+
+.mentora-busy-sub {
+    font-size: 0.8rem;
+    color: var(--color-text-secondary, #4A5568);
 }
 
 /* Elevasi Navbar Saat Halaman Digulir & Mobile Collapse Halus */
@@ -3804,26 +3966,66 @@ button:focus-visible > .mentora-ico-arrow-l {
     background-color: var(--primitive-rose-50);
 }
 
+@keyframes mentoraGuruRowFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.js-guru-siswa-row.is-row-entering > td {
+    animation: mentoraGuruRowFade 160ms ease-out both;
+}
+
 .mentora-quick-chip {
     min-height: var(--touch-target-min);
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.4rem 0.85rem;
+    padding: 0.42rem 0.9rem;
     font-size: 0.82rem;
     font-weight: 600;
     border-radius: var(--primitive-radius-sm);
     border: 1px solid var(--palette-celeste);
-    background-color: var(--palette-celeste-soft);
+    background-color: #ffffff;
     color: var(--palette-midnight);
     cursor: pointer;
-    transition: background-color var(--primitive-duration-fast) var(--primitive-ease-out),
-                border-color var(--primitive-duration-fast) var(--primitive-ease-out);
+    user-select: none;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mentora-quick-chip:hover {
-    background-color: var(--palette-celeste);
+    background-color: var(--palette-celeste-soft);
     border-color: var(--palette-midnight);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(1, 61, 90, 0.08);
+}
+
+.mentora-quick-chip:active {
+    transform: scale(0.97);
+}
+
+.mentora-quick-chip:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(1, 61, 90, 0.18);
+}
+
+.mentora-quick-chip[aria-pressed="true"] {
+    background-color: var(--palette-midnight);
+    border-color: var(--palette-midnight);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(1, 61, 90, 0.18);
+}
+
+.mentora-quick-chip[aria-pressed="true"]:hover {
+    background-color: var(--palette-midnight-hover, #024d70);
+    color: #ffffff;
 }
 
 .mentora-owned-pill,

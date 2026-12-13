@@ -235,6 +235,9 @@
             try { localStorage.removeItem(draftKey); } catch (e) {}
             if (btnFinalSubmit) { btnFinalSubmit.disabled = true; btnFinalSubmit.textContent = "Menyimpan..."; }
             if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.textContent = "Menyimpan Pemetaan..."; }
+            if (typeof window.mentoraShowOverlay === "function") {
+                window.mentoraShowOverlay("Menyimpan jawaban & menghitung pemetaan adaptif...", 120);
+            }
             form.submit();
         });
     }

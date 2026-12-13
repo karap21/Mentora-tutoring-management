@@ -33,8 +33,9 @@ INSTALLED_APPS = [
     "pembelajaran.apps.PembelajaranConfig",
     "rekomendasi.apps.RekomendasiConfig",
     "notifikasi.apps.NotifikasiConfig",
-    "django_browser_reload",
 ]
+if DEBUG:
+    INSTALLED_APPS.append("django_browser_reload")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -44,8 +45,9 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "django_browser_reload.middleware.BrowserReloadMiddleware",
 ]
+if DEBUG:
+    MIDDLEWARE.append("django_browser_reload.middleware.BrowserReloadMiddleware")
 
 ROOT_URLCONF = "config.urls"
 
@@ -117,10 +119,16 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Konfigurasi Keamanan HTTP & Sesi (Defensive Programming & NFR-03)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "akun.views.csrf_failure_view"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "SAMEORIGIN"
+if os.environ.get("USE_HTTPS", "False").lower() in ("true", "1", "yes"):
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
 
 # Konfigurasi Server SMTP Lokal Mailpit (SKPL Bab 2.5 & 3.1.4)
 EMAIL_BACKEND = os.environ.get(

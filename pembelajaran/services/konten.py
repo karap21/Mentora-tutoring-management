@@ -222,18 +222,35 @@ class KontenPembelajaranService:
                 )
         return soal_baru
 
+    def _hapus_berkas_media_aman(self, rel_path: str) -> None:
+        """Menghapus berkas fisik di bawah MEDIA_ROOT secara aman (anti-path-traversal)."""
+        if not rel_path:
+            return
+        media_root = Path(settings.MEDIA_ROOT).resolve()
+        target = (media_root / rel_path).resolve()
+        if media_root in target.parents and target.is_file():
+            target.unlink(missing_ok=True)
+
     @transaction.atomic
     def hapus_materi(self, materi: Materi) -> str:
-        """+ Public: Menghapus materi pembelajaran dari modul terkait (UC-10)."""
+        """+ Public: Menghapus materi pembelajaran dari modul terkait (UC-10) beserta berkas PDF-nya."""
         judul = materi.judul
+        rel_pdf = materi.file_pdf
         materi.delete()
+        if rel_pdf:
+            transaction.on_commit(lambda p=rel_pdf: self._hapus_berkas_media_aman(p))
         return judul
 
     @transaction.atomic
     def hapus_tugas(self, tugas: Tugas) -> str:
-        """+ Public: Menghapus instruksi tugas mandiri dari modul terkait (UC-10)."""
+        """+ Public: Menghapus instruksi tugas mandiri dari modul terkait (UC-10) beserta berkas pengumpulannya."""
         judul = tugas.judul
+        daftar_berkas = list(tugas.pengumpulan.values_list("file", flat=True))
         tugas.delete()
+        if daftar_berkas:
+            transaction.on_commit(
+                lambda berkas_list=daftar_berkas: [self._hapus_berkas_media_aman(p) for p in berkas_list]
+            )
         return judul
 
     @transaction.atomic

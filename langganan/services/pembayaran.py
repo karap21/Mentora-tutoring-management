@@ -104,6 +104,8 @@ class PembayaranService:
         """+ Public: Mengirim ulang tautan pembayaran tagihan aktif ke email orang tua (Alur Alternatif UC-06)."""
         if not tagihan.apakah_token_valid():
             raise LinkTidakBerlaku("Link pembayaran tidak berlaku")
+        if tagihan.detail.filter(paket__aktif=False).exists():
+            raise LinkTidakBerlaku("Paket pada tagihan ini sudah tidak aktif.")
         return self.__kirim_email_tagihan(tagihan)
 
     def ambil_tagihan_bertoken(self, token: str) -> Tagihan:
@@ -124,29 +126,48 @@ class PembayaranService:
 
     def proses_pembayaran(self, token: str, nominal_bayar: int, setuju: bool) -> Tagihan:
         """+ Public: Memvalidasi persetujuan & nominal orang tua, melunasi tagihan, cetak PDF, & aktifkan langganan."""
-        tagihan = self.ambil_tagihan_bertoken(token)
-        if tagihan.status != StatusTagihan.MENUNGGU:
-            raise LinkTidakBerlaku("Link pembayaran tidak berlaku")
-        if not setuju:
-            raise ValidationError("Persetujuan Syarat dan Ketentuan serta Kebijakan Privasi wajib dicentang.")
-        if isinstance(nominal_bayar, bool) or not isinstance(nominal_bayar, int):
-            raise ValidationError("Nominal pembayaran harus berupa bilangan bulat.")
-        if nominal_bayar < tagihan.total:
-            kekurangan = tagihan.total - nominal_bayar
-            teks_kurang = f"{kekurangan:,}".replace(",", ".")
-            raise ValidationError(f"Nominal kurang Rp{teks_kurang} dari total tagihan.")
-
+        token_bersih = (token or "").strip()
         with transaction.atomic():
+            tagihan = (
+                Tagihan.objects.select_for_update()
+                .select_related("siswa")
+                .filter(token=token_bersih)
+                .first()
+            )
+            if tagihan is None:
+                raise LinkTidakBerlaku("Link pembayaran tidak berlaku")
+            batas = (
+                timezone.make_aware(tagihan.token_berlaku_sampai)
+                if timezone.is_naive(tagihan.token_berlaku_sampai)
+                else tagihan.token_berlaku_sampai
+            )
+            if tagihan.status == StatusTagihan.MENUNGGU and timezone.now() > batas:
+                tagihan.status = StatusTagihan.KEDALUWARSA
+                tagihan.save(update_fields=["status"])
+            if tagihan.status != StatusTagihan.MENUNGGU:
+                raise LinkTidakBerlaku("Link pembayaran tidak berlaku")
+            if not setuju:
+                raise ValidationError("Persetujuan Syarat dan Ketentuan serta Kebijakan Privasi wajib dicentang.")
+            if isinstance(nominal_bayar, bool) or not isinstance(nominal_bayar, int):
+                raise ValidationError("Nominal pembayaran harus berupa bilangan bulat.")
+            if nominal_bayar < tagihan.total:
+                kekurangan = tagihan.total - nominal_bayar
+                teks_kurang = f"{kekurangan:,}".replace(",", ".")
+                raise ValidationError(f"Nominal kurang Rp{teks_kurang} dari total tagihan.")
+            if tagihan.detail.filter(paket__aktif=False).exists():
+                raise ValidationError("Paket pada tagihan ini sudah tidak aktif sehingga pembayaran tidak dapat diproses.")
+
             waktu_lunas = timezone.now()
             tagihan.nominal_bayar = nominal_bayar
             tagihan.kembalian = nominal_bayar - tagihan.total
             tagihan.status = StatusTagihan.LUNAS
             tagihan.persetujuan_ortu_pada = waktu_lunas
             tagihan.dibayar_pada = waktu_lunas
-            tagihan.file_invoice = self.__invoice.buat_pdf(tagihan)
             tagihan.save()
             self._aktifkan_langganan(tagihan)
 
+        tagihan.file_invoice = self.__invoice.buat_pdf(tagihan)
+        tagihan.save(update_fields=["file_invoice"])
         self.__kirim_email_invoice(tagihan)
         return tagihan
 

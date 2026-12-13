@@ -6,6 +6,7 @@ Keterunutan: SKPL FR-29, UC-18.
 """
 
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from akun.decorators import peran_wajib
 from notifikasi.models import Notifikasi
@@ -26,7 +27,11 @@ def baca_notifikasi_view(request, notifikasi_id: int):
     """Menandai satu notifikasi milik pengguna menjadi dibaca lalu mengarahkan ke tautannya."""
     notif = get_object_or_404(Notifikasi, pk=notifikasi_id, pengguna=request.user)
     notif.tandai_dibaca()
-    if notif.tautan and notif.tautan.startswith("/"):
+    if notif.tautan and url_has_allowed_host_and_scheme(
+        notif.tautan,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         return redirect(notif.tautan)
     return redirect(_rute_dasbor_peran(request.user))
 

@@ -11,11 +11,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{% static 'css/mentora.css' %}?v=63" rel="stylesheet">
+    <link href="{% static 'css/mentora.css' %}?v=71" rel="stylesheet">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
     <div id="mentoraTopProgress" class="mentora-top-progress" aria-hidden="true"></div>
+    <div id="mentoraSlowPill" class="mentora-slow-pill" role="status" aria-live="polite" hidden>
+        <span class="mentora-spinner" aria-hidden="true"></span>
+        <span id="mentoraSlowPillText">Memuat halaman...</span>
+    </div>
+    <div id="mentoraBusyOverlay" class="mentora-busy-overlay" role="alertdialog" aria-modal="true" aria-labelledby="mentoraBusyText" hidden>
+        <div class="mentora-busy-card">
+            <div class="mentora-busy-spinner-wrap" aria-hidden="true">
+                <span class="mentora-spinner mentora-spinner-lg"></span>
+            </div>
+            <div id="mentoraBusyText" class="mentora-busy-title">Memproses permintaan...</div>
+            <div class="mentora-busy-sub">Mohon tunggu sebentar, jangan tutup halaman ini.</div>
+        </div>
+    </div>
     <a class="mentora-skip-link" href="#main-content">Lewati ke konten utama</a>
 
     <!-- Header & Navigasi Utama Sesuai Peran -->
@@ -39,7 +52,7 @@
 
                 <div class="collapse navbar-collapse" id="mentoraNavbar">
                     {% with current_url=request.resolver_match.url_name %}
-                    <ul class="navbar-nav mx-auto my-2 my-xl-0 mentora-nav-track">
+                    <ul class="navbar-nav mx-auto mentora-nav-track">
                         {% if user.is_authenticated and current_url != 'beranda' %}
                             {% if user.peran == 'admin' %}
                                 <li class="nav-item">
@@ -125,7 +138,12 @@
                                         <li><a class="dropdown-item" href="{% url 'kelola_materi' %}">Kelola Materi &amp; Kuis</a></li>
                                     {% endif %}
                                     <li><hr class="dropdown-divider my-1"></li>
-                                    <li><a class="dropdown-item text-danger fw-semibold" href="{% url 'keluar' %}">Keluar</a></li>
+                                    <li>
+                                        <form method="post" action="{% url 'keluar' %}" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger fw-semibold">Keluar</button>
+                                        </form>
+                                    </li>
                                 </ul>
                             </div>
                         {% else %}
@@ -431,9 +449,83 @@
             outAnim.onfinish = runIn;
         };
 
-        /* 3. Top Progress Bar 2.5px saat respon server > 70ms */
+        /* 3. Smart 3-Tier Loading (NN/g Thresholds: 250ms Bar -> 1.2s Pill -> 4.5s Slow Notice) */
         var topProgressEl = document.getElementById("mentoraTopProgress");
+        var slowPillEl = document.getElementById("mentoraSlowPill");
+        var slowPillTextEl = document.getElementById("mentoraSlowPillText");
+        var busyOverlayEl = document.getElementById("mentoraBusyOverlay");
+        var busyTextEl = document.getElementById("mentoraBusyText");
         var topProgressTimer = null;
+        var slowPillTimer = null;
+        var verySlowTimer = null;
+        var overlayTimer = null;
+
+        function clearLoadingTimers() {
+            if (topProgressTimer) { clearTimeout(topProgressTimer); topProgressTimer = null; }
+            if (slowPillTimer) { clearTimeout(slowPillTimer); slowPillTimer = null; }
+            if (verySlowTimer) { clearTimeout(verySlowTimer); verySlowTimer = null; }
+            if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
+        }
+
+        function startNavLoading(label) {
+            clearLoadingTimers();
+            if (topProgressEl && !reduced) {
+                topProgressTimer = setTimeout(function () {
+                    topProgressEl.classList.add("is-loading");
+                }, 250);
+            }
+            if (slowPillEl) {
+                slowPillTimer = setTimeout(function () {
+                    if (busyOverlayEl && !busyOverlayEl.hidden) return;
+                    if (slowPillTextEl) slowPillTextEl.textContent = label || "Memuat halaman...";
+                    slowPillEl.hidden = false;
+                    requestAnimationFrame(function () { slowPillEl.classList.add("is-visible"); });
+                }, 1200);
+                verySlowTimer = setTimeout(function () {
+                    if (slowPillEl && !slowPillEl.hidden && slowPillTextEl) {
+                        slowPillTextEl.textContent = "Koneksi agak lambat, masih memuat...";
+                    }
+                }, 4500);
+            }
+        }
+
+        window.mentoraShowOverlay = function (message, delayMs) {
+            if (!busyOverlayEl) return;
+            var wait = typeof delayMs === "number" ? delayMs : 150;
+            if (overlayTimer) clearTimeout(overlayTimer);
+            overlayTimer = setTimeout(function () {
+                if (slowPillEl) {
+                    slowPillEl.classList.remove("is-visible");
+                    slowPillEl.hidden = true;
+                }
+                if (busyTextEl) busyTextEl.textContent = message || "Memproses permintaan...";
+                busyOverlayEl.hidden = false;
+                requestAnimationFrame(function () { busyOverlayEl.classList.add("is-visible"); });
+            }, wait);
+        };
+
+        window.mentoraResetLoading = function () {
+            clearLoadingTimers();
+            if (topProgressEl) topProgressEl.classList.remove("is-loading");
+            if (slowPillEl) {
+                slowPillEl.classList.remove("is-visible");
+                slowPillEl.hidden = true;
+            }
+            if (busyOverlayEl) {
+                busyOverlayEl.classList.remove("is-visible");
+                busyOverlayEl.hidden = true;
+            }
+            document.querySelectorAll('form[data-submitting="1"]').forEach(function (f) {
+                f.removeAttribute("data-submitting");
+            });
+            document.querySelectorAll("button.is-btn-loading").forEach(function (b) {
+                b.disabled = false;
+                b.removeAttribute("aria-busy");
+                b.classList.remove("is-btn-loading");
+                if (b.dataset.origHtml) b.innerHTML = b.dataset.origHtml;
+            });
+        };
+
         document.addEventListener("click", function (ev) {
             if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
             var link = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
@@ -447,17 +539,13 @@
             try { url = new URL(link.href, window.location.href); } catch (e) { return; }
             if (url.origin !== window.location.origin) return;
             if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+            if (url.pathname.indexOf("/invoice/") !== -1 || url.pathname.indexOf("/media/") === 0) return;
 
-            if (topProgressEl && !reduced) {
-                if (topProgressTimer) clearTimeout(topProgressTimer);
-                topProgressTimer = setTimeout(function () {
-                    topProgressEl.classList.add("is-loading");
-                }, 70);
-            }
+            startNavLoading("Memuat halaman...");
         });
         var vtHandled = false;
         window.addEventListener("pagereveal", function (ev) {
-            if (topProgressEl) topProgressEl.classList.remove("is-loading");
+            window.mentoraResetLoading();
             if (ev && ev.viewTransition) {
                 vtHandled = true;
                 return;
@@ -470,8 +558,7 @@
             }
         });
         window.addEventListener("pageshow", function () {
-            if (topProgressTimer) clearTimeout(topProgressTimer);
-            if (topProgressEl) topProgressEl.classList.remove("is-loading");
+            window.mentoraResetLoading();
             if (!("onpagereveal" in window) && !vtHandled && !reduced) {
                 var mainEl = document.getElementById("main-content");
                 if (mainEl && typeof window.mentoraGlide === "function") {
@@ -535,14 +622,17 @@
                 submitter.disabled = true;
                 submitter.setAttribute("aria-busy", "true");
                 var loadingText = submitter.getAttribute("data-loading-text") || "Memproses...";
-                if (submitter.tagName === "BUTTON") submitter.textContent = loadingText;
+                if (submitter.tagName === "BUTTON") {
+                    if (!submitter.dataset.origHtml) submitter.dataset.origHtml = submitter.innerHTML;
+                    submitter.classList.add("is-btn-loading");
+                    submitter.innerHTML = '<span class="mentora-btn-spinner" aria-hidden="true"></span><span>' + loadingText + '</span>';
+                }
             }
-            if (topProgressEl && !reduced) {
-                if (topProgressTimer) clearTimeout(topProgressTimer);
-                topProgressTimer = setTimeout(function () {
-                    topProgressEl.classList.add("is-loading");
-                }, 70);
+            var overlayMsg = (submitter && submitter.getAttribute("data-loading-overlay")) || form.getAttribute("data-loading-overlay");
+            if (overlayMsg) {
+                window.mentoraShowOverlay(overlayMsg, 150);
             }
+            startNavLoading(loadingText || "Memproses...");
         });
 
         /* 4. Elevasi Navbar Halus Saat Halaman Digulir */
@@ -560,6 +650,27 @@
             };
             window.addEventListener("scroll", onScrollNav, { passive: true });
             onScrollNav();
+        }
+
+        /* 4b. Auto-close Mobile Navbar saat klik link, klik luar, atau tekan Escape */
+        var navCollapseEl = document.getElementById("mentoraNavbar");
+        if (navCollapseEl && window.bootstrap && window.bootstrap.Collapse) {
+            var closeMobileNav = function () {
+                if (!navCollapseEl.classList.contains("show")) return;
+                window.bootstrap.Collapse.getOrCreateInstance(navCollapseEl, { toggle: false }).hide();
+            };
+            navCollapseEl.addEventListener("click", function (ev) {
+                var navLink = ev.target && ev.target.closest ? ev.target.closest("a.mentora-nav-link") : null;
+                if (navLink) closeMobileNav();
+            });
+            document.addEventListener("click", function (ev) {
+                if (!navCollapseEl.classList.contains("show")) return;
+                if (navShell && navShell.contains(ev.target)) return;
+                closeMobileNav();
+            });
+            document.addEventListener("keydown", function (ev) {
+                if (ev.key === "Escape") closeMobileNav();
+            });
         }
 
         if (reduced) return;

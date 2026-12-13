@@ -31,13 +31,13 @@
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="{% url 'riwayat_transaksi' %}" class="btn btn-mentora-outline py-1 px-3 small">Lihat Riwayat Tagihan</a>
-                                    {% if tampilkan_link_bayar_lokal or debug %}
+                                    {% if tampilkan_link_bayar_lokal %}
                                         <a href="{% url 'bayar_tagihan' tagihan_baru.token %}" class="btn btn-mentora-primary py-1 px-3 small">
                                             Simulasi Buka Link Orang Tua <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                         </a>
                                     {% endif %}
                                 </div>
-                                {% if tampilkan_link_bayar_lokal or debug %}
+                                {% if tampilkan_link_bayar_lokal %}
                                     <div class="small text-secondary mt-2">
                                         Token Pembayaran (Mode Lokal): <code class="font-mono-code text-dark">{{ tagihan_baru.token }}</code>
                                     </div>
@@ -60,7 +60,7 @@
                                         <input type="hidden" name="tagihan_id" value="{{ tagihan_menunggu_lama.id }}">
                                         <button type="submit" class="btn btn-mentora-primary py-1 px-3 small">Kirim Ulang Email ke Orang Tua</button>
                                     </form>
-                                    {% if tampilkan_link_bayar_lokal or debug %}
+                                    {% if tampilkan_link_bayar_lokal %}
                                         <a href="{% url 'bayar_tagihan' tagihan_menunggu_lama.token %}" class="btn btn-mentora-outline py-1 px-3 small">
                                             Buka Link Pembayaran <svg class="mentora-ico mentora-ico-arrow-r" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-right"/></svg>
                                         </a>
@@ -80,14 +80,14 @@
                                     <optgroup label="Paket Bundel Hemat">
                                         {% for p in daftar_paket %}
                                             {% if p.jenis == 'bundel' %}
-                                                <option value="{{ p.kode }}">{{ p.nama }} ({{ p.kode }}) &mdash; {{ p.harga_per_bulan|rupiah }}/bln</option>
+                                                <option value="{{ p.kode }}">{{ p.nama }} ({{ p.kode }}) - {{ p.harga_per_bulan|rupiah }}/bln</option>
                                             {% endif %}
                                         {% endfor %}
                                     </optgroup>
                                     <optgroup label="Mata Pelajaran Satuan">
                                         {% for p in daftar_paket %}
                                             {% if p.jenis != 'bundel' %}
-                                                <option value="{{ p.kode }}">{{ p.nama }} ({{ p.kode }}) &mdash; {{ p.harga_per_bulan|rupiah }}/bln</option>
+                                                <option value="{{ p.kode }}">{{ p.nama }} ({{ p.kode }}) - {{ p.harga_per_bulan|rupiah }}/bln</option>
                                             {% endif %}
                                         {% endfor %}
                                     </optgroup>
@@ -162,7 +162,7 @@
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="small text-secondary">Paket Terpilih</span>
                                     <span class="fw-bold text-dark" id="jsNamaPaket">
-                                        {% if paket_terpilih %}{{ paket_terpilih.kode }} &mdash; {{ paket_terpilih.nama }}{% else %}-{% endif %}
+                                        {% if paket_terpilih %}{{ paket_terpilih.kode }} &middot; {{ paket_terpilih.nama }}{% else %}-{% endif %}
                                     </span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center mb-2">

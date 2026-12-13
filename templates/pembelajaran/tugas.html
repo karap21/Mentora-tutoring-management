@@ -45,7 +45,7 @@
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
                         <a href="{% url 'detail_mapel' tugas.modul.mapel.kode %}" class="btn btn-mentora-outline"><svg class="mentora-ico mentora-ico-arrow-l" aria-hidden="true"><use href="{% static 'img/icons/sprite.svg' %}#mentora-icon-arrow-left"/></svg> Kembali ke Modul</a>
-                        <button type="submit" class="btn btn-mentora-primary">Unggah Tugas</button>
+                        <button type="submit" data-loading-text="Mengunggah..." data-loading-overlay="Mengunggah &amp; memverifikasi berkas tugas..." class="btn btn-mentora-primary">Unggah Tugas</button>
                     </div>
                 </form>
             </div>
@@ -76,7 +76,7 @@
                                     </div>
                                 </div>
                                 <div class="small">
-                                    <a href="{{ MEDIA_URL }}{{ pt.file }}" target="_blank" rel="noopener" class="fw-semibold text-primary">Lihat Berkas Terunggah</a>
+                                    <a href="{{ MEDIA_URL }}{{ pt.file }}" target="_blank" rel="noopener" download class="fw-semibold text-primary">Lihat Berkas Terunggah</a>
                                 </div>
                                 {% if pt.catatan %}
                                     <div class="small text-secondary mt-1">

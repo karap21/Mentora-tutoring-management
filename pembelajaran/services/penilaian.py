@@ -37,6 +37,7 @@ class PenilaianService:
     def kumpulkan_kuis(self, siswa: Pengguna, kuis: Kuis, jawaban_input: dict) -> PercobaanKuis:
         """+ Public: Menyimpan PercobaanKuis & JawabanSiswa semua soal (termasuk kosong) lalu menilai otomatis."""
         if kuis.jenis == JenisKuis.DIAGNOSTIK:
+            Pengguna.objects.select_for_update().get(pk=siswa.pk)
             sudah_pernah = PercobaanKuis.objects.filter(siswa=siswa, kuis=kuis).exists()
             if sudah_pernah:
                 raise ValidationError("Tes diagnostik untuk mata pelajaran ini hanya dapat dikerjakan satu kali (BR-14).")
@@ -146,7 +147,7 @@ class PenilaianService:
         jawaban.dinilai_pada = timezone.now()
         jawaban.save()
 
-        percobaan = jawaban.percobaan
+        percobaan = PercobaanKuis.objects.select_for_update().get(pk=jawaban.percobaan_id)
         self.perbarui_skor_akhir(percobaan)
 
         if percobaan.status == StatusPercobaan.SELESAI:

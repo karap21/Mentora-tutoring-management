@@ -350,3 +350,46 @@ class IntegrasiPenuh27HalamanDanSeedTest(TestCase):
             resp = client.get(url)
             self.assertEqual(resp.status_code, 200, f"Gagal merender rute admin: {url}")
             self.assertNotIn("<style>", resp.content.decode("utf-8"))
+
+    def test_guru_ditolak_lihat_progres_siswa_tanpa_langganan_aktif(self):
+        """Keamanan: Guru tidak boleh mengakses gradebook siswa yang tidak memiliki langganan aktif di mapelnya."""
+        from akun.models import GuruMapel
+
+        mapel_mtk = Mapel.objects.create(kode="MTK", nama="Matematika")
+        guru = Pengguna.objects.create_user(
+            email="guru.uji@mentora.id", nama="Guru Uji", peran="guru", password="Mentora123!"
+        )
+        GuruMapel.objects.create(guru=guru, mapel=mapel_mtk)
+        siswa_tanpa_langganan = Pengguna.objects.create_user(
+            email="siswa.nol@mentora.id", nama="Siswa Nol", peran="siswa", password="Mentora123!"
+        )
+        client = Client()
+        self.assertTrue(client.login(username="guru.uji@mentora.id", password="Mentora123!"))
+        resp = client.get(f"/guru/siswa/{siswa_tanpa_langganan.id}/MTK/")
+        self.assertEqual(resp.status_code, 403)
+
+    def test_hapus_materi_menghapus_berkas_fisik(self):
+        """Keamanan: Menghapus materi juga membersihkan berkas PDF fisik di MEDIA_ROOT."""
+        from pathlib import Path
+        from django.conf import settings
+        from pembelajaran.models import TipeMateri
+
+        mapel_mtk = Mapel.objects.create(kode="MTK", nama="Matematika")
+        mod_mtk = Modul.objects.create(mapel=mapel_mtk, judul="Dasar MTK", level="dasar", urutan=1)
+        rel_path = "materi/test_hapus_aman.pdf"
+        full_path = Path(settings.MEDIA_ROOT) / rel_path
+        full_path.parent.mkdir(parents=True, exist_ok=True)
+        full_path.write_bytes(b"%PDF-1.4\n%test\n")
+
+        materi = Materi.objects.create(
+            modul=mod_mtk,
+            judul="Materi Uji Hapus",
+            tipe=TipeMateri.PDF,
+            konten_teks="Konten",
+            file_pdf=rel_path,
+            urutan=99,
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            KontenPembelajaranService().hapus_materi(materi)
+
+        self.assertFalse(full_path.exists())

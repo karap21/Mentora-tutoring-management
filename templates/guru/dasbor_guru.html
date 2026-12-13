@@ -89,6 +89,11 @@
                                             </td>
                                         </tr>
                                     {% endfor %}
+                                    <tr class="js-guru-empty-filter" hidden>
+                                        <td colspan="5" class="text-center py-4 small text-secondary">
+                                            Tidak ada siswa yang sesuai dengan filter ini.
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -116,21 +121,42 @@
     var searchEl = document.getElementById("jsGuruCariSiswa");
     var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".js-guru-filter"));
     var rows = Array.prototype.slice.call(document.querySelectorAll(".js-guru-siswa-row"));
+    var sections = Array.prototype.slice.call(document.querySelectorAll("section.mentora-workbench"));
     if (!rows.length) return;
     var activeFilter = "all";
 
     function applyFilter() {
         var q = searchEl ? (searchEl.value || "").trim().toLowerCase() : "";
-        rows.forEach(function (row) {
-            var hay = row.getAttribute("data-search") || "";
-            var locked = row.getAttribute("data-locked") === "1";
-            var persen = parseInt(row.getAttribute("data-persen") || "0", 10);
-            var matchText = !q || hay.indexOf(q) !== -1;
-            var matchStatus =
-                activeFilter === "all" ||
-                (activeFilter === "locked" && locked) ||
-                (activeFilter === "low" && persen < 50);
-            row.hidden = !(matchText && matchStatus);
+        sections.forEach(function (section) {
+            var secRows = Array.prototype.slice.call(section.querySelectorAll(".js-guru-siswa-row"));
+            var emptyRow = section.querySelector(".js-guru-empty-filter");
+            var visibleCount = 0;
+
+            secRows.forEach(function (row) {
+                var hay = row.getAttribute("data-search") || "";
+                var locked = row.getAttribute("data-locked") === "1";
+                var persen = parseInt(row.getAttribute("data-persen") || "0", 10);
+                var matchText = !q || hay.indexOf(q) !== -1;
+                var matchStatus =
+                    activeFilter === "all" ||
+                    (activeFilter === "locked" && locked) ||
+                    (activeFilter === "low" && persen < 50);
+                var show = matchText && matchStatus;
+
+                row.classList.remove("is-row-entering");
+                if (show) {
+                    if (row.hidden) {
+                        row.hidden = false;
+                        void row.offsetWidth;
+                        row.classList.add("is-row-entering");
+                    }
+                    visibleCount += 1;
+                } else {
+                    row.hidden = true;
+                }
+            });
+
+            if (emptyRow) emptyRow.hidden = visibleCount > 0;
         });
     }
 
@@ -138,10 +164,7 @@
         btn.addEventListener("click", function () {
             activeFilter = btn.getAttribute("data-filter") || "all";
             filterBtns.forEach(function (b) {
-                var on = b === btn;
-                b.setAttribute("aria-pressed", on ? "true" : "false");
-                b.style.borderColor = on ? "var(--palette-midnight)" : "";
-                b.style.backgroundColor = on ? "var(--palette-celeste)" : "";
+                b.setAttribute("aria-pressed", b === btn ? "true" : "false");
             });
             applyFilter();
         });

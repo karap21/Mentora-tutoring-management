@@ -13,6 +13,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Max
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
@@ -43,6 +44,7 @@ from pembelajaran.models import (
     PercobaanKuis,
     ProgresMateri,
     Soal,
+    StatusPercobaan,
     Tugas,
 )
 from pembelajaran.services.achievement import AchievementService
@@ -201,7 +203,7 @@ def detail_mapel_view(request, kode_mapel: str):
                     "obj": k_obj,
                     "skor_terbaik": terbaik_oto,
                     "lulus_unlock": (terbaik_oto is not None and terbaik_oto >= 75),
-                    "menunggu_guru": bool(terbaru and terbaru.status == "menunggu_guru"),
+                    "menunggu_guru": bool(terbaru and terbaru.status == StatusPercobaan.MENUNGGU_PENILAIAN),
                     "percobaan_terakhir_id": terbaru.id if terbaru else None,
                 }
             )
@@ -597,6 +599,8 @@ def detail_progres_siswa_guru_view(request, siswa_id: int, kode_mapel: str):
         raise PermissionDenied("Anda tidak mengampu mata pelajaran ini.")
 
     siswa_obj = get_object_or_404(Pengguna, pk=siswa_id, peran="siswa")
+    if not KontenPembelajaranService().siswa_punya_akses_mapel(siswa_obj, mapel_obj):
+        raise PermissionDenied("Siswa tidak memiliki langganan aktif pada mata pelajaran ini.")
     rekap = _susun_gradebook_siswa(siswa_obj, filter_mapel=mapel_obj)
     return render(
         request,
@@ -649,7 +653,20 @@ def form_penilaian_view(request, item_id: int, jenis_item: str = None):
     """Realisasi UC-14 & FR-20: Formulir penilaian esai (0..bobot) atau tugas (0..100) oleh Guru."""
     tipe = (jenis_item or request.GET.get("jenis") or "").strip().lower()
     if tipe not in ("esai", "tugas"):
-        if JawabanSiswa.objects.filter(pk=item_id, soal__tipe="esai").exists():
+        id_mapel_guru = list(GuruMapel.objects.filter(guru=request.user).values_list("mapel_id", flat=True))
+        ada_esai = JawabanSiswa.objects.filter(
+            pk=item_id, soal__tipe="esai", percobaan__kuis__mapel_id__in=id_mapel_guru
+        ).exists()
+        ada_tugas = PengumpulanTugas.objects.filter(
+            pk=item_id, tugas__modul__mapel_id__in=id_mapel_guru
+        ).exists()
+        if ada_esai and not ada_tugas:
+            tipe = "esai"
+        elif ada_tugas and not ada_esai:
+            tipe = "tugas"
+        elif ada_esai and ada_tugas:
+            raise Http404("Item penilaian ambigu; sertakan parameter jenis.")
+        elif JawabanSiswa.objects.filter(pk=item_id, soal__tipe="esai").exists():
             tipe = "esai"
         else:
             tipe = "tugas"
@@ -846,12 +863,18 @@ def kelola_materi_view(request):
                     return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
                 messages.error(request, "Gagal menyimpan tugas mandiri. Lengkapi judul, instruksi, dan tenggat.")
             elif jenis_form == "hapus_materi":
-                mat_hapus = get_object_or_404(Materi, pk=request.POST.get("materi_id"), modul__mapel=mapel_aktif)
+                mat_id = request.POST.get("materi_id", "")
+                if not mat_id.isdigit():
+                    raise Http404("Materi tidak ditemukan.")
+                mat_hapus = get_object_or_404(Materi, pk=int(mat_id), modul__mapel=mapel_aktif)
                 judul_hapus = layanan.hapus_materi(mat_hapus)
                 messages.success(request, f"Materi '{judul_hapus}' berhasil dihapus.")
                 return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
             elif jenis_form == "hapus_tugas":
-                tgs_hapus = get_object_or_404(Tugas, pk=request.POST.get("tugas_id"), modul__mapel=mapel_aktif)
+                tgs_id = request.POST.get("tugas_id", "")
+                if not tgs_id.isdigit():
+                    raise Http404("Tugas tidak ditemukan.")
+                tgs_hapus = get_object_or_404(Tugas, pk=int(tgs_id), modul__mapel=mapel_aktif)
                 judul_hapus = layanan.hapus_tugas(tgs_hapus)
                 messages.success(request, f"Tugas '{judul_hapus}' berhasil dihapus.")
                 return redirect(f"/admin-panel/materi/?mapel={mapel_aktif.kode}")
@@ -953,7 +976,10 @@ def kelola_kuis_view(request, modul_id: int = None, kode_mapel: str = None):
                     return redirect(request.path)
                 messages.error(request, "Gagal menambahkan soal. Periksa kembali pertanyaan, bobot, dan pilihan jawaban.")
             elif aksi == "hapus_soal":
-                soal_hapus = get_object_or_404(Soal, pk=request.POST.get("soal_id"), kuis__mapel=mapel_obj)
+                soal_id = request.POST.get("soal_id", "")
+                if not soal_id.isdigit():
+                    raise Http404("Soal tidak ditemukan.")
+                soal_hapus = get_object_or_404(Soal, pk=int(soal_id), kuis__mapel=mapel_obj)
                 no_hapus = layanan.hapus_soal(soal_hapus)
                 messages.success(request, f"Butir soal #{no_hapus} berhasil dihapus dari kuis.")
                 return redirect(request.path)

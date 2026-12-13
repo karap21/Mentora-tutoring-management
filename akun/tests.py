@@ -109,9 +109,17 @@ class LandingPageDanAutentikasiTest(TestCase):
         self.assertContains(response, "Email atau kata sandi salah")
 
     def test_login_gagal_akun_nonaktif(self):
-        """Memastikan akun yang dinonaktifkan ditolak dengan pesan yang sesuai."""
+        """Memastikan akun yang dinonaktifkan ditolak dengan pesan yang sesuai tanpa membocorkan status saat sandi salah."""
         self.siswa.is_active = False
         self.siswa.save()
+
+        resp_wrong_pw = self.client.post(
+            reverse("masuk"),
+            {"email": "siswa.test@mentora.id", "password": "SalahPassword123!"},
+        )
+        self.assertEqual(resp_wrong_pw.status_code, 200)
+        self.assertNotContains(resp_wrong_pw, "dinonaktifkan")
+        self.assertContains(resp_wrong_pw, "Email atau kata sandi salah")
 
         response = self.client.post(
             reverse("masuk"),
@@ -121,9 +129,11 @@ class LandingPageDanAutentikasiTest(TestCase):
         self.assertContains(response, "Akun Anda telah dinonaktifkan oleh Admin.")
 
     def test_keluar_menghapus_sesi_dan_redirect_ke_login(self):
-        """Memastikan /akun/keluar/ mengakhiri sesi dan mengarahkan kembali ke login."""
+        """Memastikan /akun/keluar/ menolak GET (405) dan mengakhiri sesi via POST."""
         self.client.login(username="siswa.test@mentora.id", password="Mentora123!")
-        response = self.client.get(reverse("keluar"))
+        get_resp = self.client.get(reverse("keluar"))
+        self.assertEqual(get_resp.status_code, 405)
+        response = self.client.post(reverse("keluar"))
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse("masuk"))
 

@@ -9,6 +9,7 @@ Keterunutan:
 """
 
 from django.conf import settings
+from urllib.parse import quote
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
@@ -17,7 +18,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from akun.decorators import peran_wajib
 from akun.forms import KelolaGuruForm, LoginForm, RegistrasiSiswaForm
@@ -180,18 +181,19 @@ def masuk_view(request):
         email = form.cleaned_data["email"].strip().lower()
         password = form.cleaned_data["password"]
 
+        user = authenticate(request, username=email, password=password)
+        if user is not None:
+            login(request, user)
+            kode_handoff, durasi_handoff = _simpan_handoff_paket(request)
+            if kode_handoff and user.adalah_siswa() and user.sudah_selesai_onboarding():
+                q_durasi = f"&durasi={durasi_handoff}" if durasi_handoff else ""
+                return redirect(f"/langganan/keranjang/?paket={quote(kode_handoff, safe='')}{q_durasi}")
+            return _arahkan_sesuai_peran(user)
+
         pengguna_db = Pengguna.objects.filter(email__iexact=email).first()
-        if pengguna_db and not pengguna_db.is_active:
+        if pengguna_db and not pengguna_db.is_active and pengguna_db.check_password(password):
             pesan_galat = "Akun Anda telah dinonaktifkan oleh Admin."
         else:
-            user = authenticate(request, username=email, password=password)
-            if user is not None:
-                login(request, user)
-                kode_handoff, durasi_handoff = _simpan_handoff_paket(request)
-                if kode_handoff and user.adalah_siswa() and user.sudah_selesai_onboarding():
-                    q_durasi = f"&durasi={durasi_handoff}" if durasi_handoff else ""
-                    return redirect(f"/langganan/keranjang/?paket={kode_handoff}{q_durasi}")
-                return _arahkan_sesuai_peran(user)
             pesan_galat = "Email atau kata sandi salah"
 
     return render(
@@ -206,7 +208,7 @@ def masuk_view(request):
     )
 
 
-@require_http_methods(["GET", "POST"])
+@require_POST
 def keluar_view(request):
     """Realisasi UC-02: Menghapus sesi pengguna aktif dan mengarahkan kembali ke halaman login."""
     logout(request)
@@ -320,6 +322,8 @@ def profil_siswa_view(request):
             galat_profil = "Pilih jenjang kelas SMA yang valid (X, XI, atau XII)."
         elif not email_ortu_baru:
             galat_profil = "Alamat email orang tua/wali wajib diisi."
+        elif len(email_ortu_baru) > 255:
+            galat_profil = "Alamat email orang tua/wali maksimal 255 karakter."
         else:
             try:
                 validate_email(email_ortu_baru)
@@ -374,8 +378,11 @@ def kelola_guru_view(request):
     if request.method == "POST":
         aksi = request.POST.get("aksi", "simpan")
         if aksi == "toggle_status":
-            target_id = request.POST.get("guru_id", "")
-            guru_target = get_object_or_404(Pengguna, pk=target_id, peran="guru")
+            target_id = (request.POST.get("guru_id") or "").strip()
+            if not target_id.isdigit():
+                messages.error(request, "ID akun guru tidak valid.")
+                return redirect("kelola_guru")
+            guru_target = get_object_or_404(Pengguna, pk=int(target_id), peran="guru")
             status_baru = not guru_target.is_active
             layanan.ubah_status_aktif_guru(guru_target, aktif=status_baru)
             label_status = "diaktifkan" if status_baru else "dinonaktifkan"
